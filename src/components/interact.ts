@@ -1,12 +1,12 @@
 /**
  * Diskrete effekter med musen (kun på computer, aldrig på Rolex-indhold):
  * - kort vipper let i 3D og får et lysskær, der følger musen
- * - knapper trækkes en anelse mod musen (magnetisk)
+ * - ikoner trækkes en anelse mod musen (knapper står stille, så de reagerer med det samme)
  * - mørke sektioner får et blødt lys, der følger musen
  * Alt indhold er synligt hele tiden; effekterne lægger sig kun ovenpå.
  */
 const TILT = ".card, .hp-jw__tile, .jw-type, .story-card, .ed-tile, .news-card, .cmp__media";
-const MAG = ".btn, .link-arrow, .icon-btn, .lang-switch";
+const MAG = ".icon-btn, .lang-switch";
 const GLOW = ".section--dark, .site-footer, .wish-share";
 const isRolex = (el: Element) => !!el.closest(".rx, .rolex-banner, .rx-pos, [href^='/rolex'], .bs--rolex");
 

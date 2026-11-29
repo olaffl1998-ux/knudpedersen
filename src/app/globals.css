@@ -2341,3 +2341,9 @@ p { color: inherit; }
   .svc-facts { grid-template-columns: 1fr; gap: var(--s3); }
   .svc-facts span { font-size: 11px; }
 }
+
+/* Hurtig respons på knapper: kort overgang, ingen forsinkelse ved tryk */
+.btn, .link-arrow, .icon-btn, .lang-switch, a, button, summary { touch-action: manipulation; }
+.btn, .link-arrow { transition: background-color .15s, color .15s, border-color .15s !important; transform: none !important; }
+.btn::before, .btn:not(.btn--sm):not(.rx .btn)::after { transition-duration: .22s !important; }
+.btn:active { opacity: .85; }
