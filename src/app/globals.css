@@ -2347,3 +2347,13 @@ p { color: inherit; }
 .btn, .link-arrow { transition: background-color .15s, color .15s, border-color .15s !important; transform: none !important; }
 .btn::before, .btn:not(.btn--sm):not(.rx .btn)::after { transition-duration: .22s !important; }
 .btn:active { opacity: .85; }
+
+/* Varekort: hele kortet kan klikkes stabilt.
+   Ingen 3D-dybde (gav billedet forrang for linket), billedet tager ikke imod klik,
+   og kortet løfter sig ikke væk under musen ved kanten. */
+.card, .hp-jw__tile, .jw-type, .story-card, .ed-tile, .news-card { transform-style: flat !important; }
+.card__media img, .card__media .alt { pointer-events: none; }
+.card__name::before { z-index: 2; }
+.card .heart, .card .cmp-btn { z-index: 3; }
+.card:hover { transform: none; }
+.fx-tilt.fx-tilt.fx-tilt { transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); }
