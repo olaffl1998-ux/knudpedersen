@@ -11,6 +11,7 @@ import { rolexAssets } from "@/data/rolexAssets";
 import { todayText } from "./OpeningToday";
 import { SearchIcon, HeartIcon } from "./Icons";
 import { WishlistCount } from "./Wishlist";
+import { CompareLink } from "./Compare";
 const otherBrands = nonRolexBrands.filter((b) => b.slug !== "tudor");
 /** Rolex-uret leveres af Rolex (iframe med API-nøgle) og linker til Udforsk Rolex. Indtil nøglen er sat vises en pladsholder. */
 function RolexClock() {
@@ -101,7 +102,7 @@ function Mega({ id, onClose }) {
       {col("Om Knud Pedersen", [{ href: "/om-os", label: "Vores historie" }, { href: "/om-os#vaerksted", label: "Værkstedet" }, { href: "/om-os#job", label: "Job hos os" }])}
       {col("Besøg os", [{ href: "/kontakt", label: "Kontakt og åbningstider" }, { href: "/book-tid", label: "Book et møde" }])}
       {col("Rolex", [{ href: "/rolex/knud-pedersen", label: "Rolex hos Knud Pedersen" }])}
-      {col("Mere", [{ href: "/oenskeliste", label: "Ønskeliste" }, { href: "/handelsbetingelser", label: "Handelsbetingelser" }])}
+      {col("Mere", [{ href: "/oenskeliste", label: "Ønskeliste" }, { href: "/sammenlign", label: "Sammenlign ure" }, { href: "/handelsbetingelser", label: "Handelsbetingelser" }])}
     </>);
     return (<div className="mega" id={`mega-${id}`} onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <div className="container mega__in">{body}</div>
@@ -182,6 +183,7 @@ export default function Header() {
           <div className="head-actions">
             <span className="hide-m"><RolexClock /></span>
             <Link className="icon-btn" href="/soeg" aria-label="Søg"><SearchIcon /></Link>
+            <CompareLink />
             <Link className="icon-btn hide-m" href="/oenskeliste" aria-label="Ønskeliste"><HeartIcon /><WishlistCount /></Link>
             <Link className="lang-switch" href={daToEn[path] ?? "/en"} hrefLang="en" lang="en" aria-label="English version">EN</Link>
             <Link className="btn btn--sm hide-m" href="/book-tid">Book tid</Link>
@@ -208,6 +210,7 @@ export default function Header() {
             <Link href="/om-os">Om os</Link>
             <Link href="/kontakt">Kontakt</Link>
             <Link href="/oenskeliste">Ønskeliste</Link>
+            <Link href="/sammenlign">Sammenlign ure</Link>
           </nav>
           <div className="mobile-menu__foot">
             <RolexClock />

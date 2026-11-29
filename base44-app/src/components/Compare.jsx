@@ -58,3 +58,11 @@ export function CompareBar() {
       </span>
     </div>);
 }
+/** Ikon i toppen. Vises kun, når der er valgt ure til sammenligning */
+export function CompareLink() {
+    const { ids } = useCompare();
+    if (!ids.length)
+        return null;
+    return <Link className="icon-btn hide-m cmp-head" href="/sammenlign" aria-label={`Sammenlign ${ids.length} ure`} title="Sammenlign ure"><CompareIcon /><span className="count">{ids.length}</span></Link>;
+}
+export const CompareIcon = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="3" y="5" width="7.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.2"/></svg>);

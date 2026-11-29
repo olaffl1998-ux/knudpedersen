@@ -4,14 +4,14 @@ import { jewelleryBrandList, piecesFor, pieces } from "@/data/jewellery";
 import { Breadcrumbs } from "@/components/Seo";
 import { jewelleryCategories, piecesOfType } from "@/data/categories";
 import { thumb } from "@/lib/site";
-const T = "/billeder/pics/_thumbs/";
-/** Mærkernes egne kampagnebilleder (kvadratiske udgaver) */
+/** Ét signatursmykke pr. mærke på samme lyse baggrund (som på forsiden), så billederne står ens */
 const brandImg = {
-    marselis: `${T}0641-0554-4-Marselis--banner_mobile.w640.h640.jpg`,
-    "georg-jensen": `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg`,
-    chopard: "/brands/chopard/happy-poster.jpg",
-    gucci: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg`,
+    marselis: "/billeder/shop/R-ASO4-S-GG-Aisling-Ring-Oval-Center-Round-Sides-GG-standing-1200.webp",
+    "georg-jensen": "/billeder/shop/20000332.webp",
+    chopard: "/billeder/shop/798232-9001.webp",
+    gucci: "/billeder/shop/YBD786563002_001.webp",
 };
+const brandZoom = { "georg-jensen": 1.12, gucci: 1.3 };
 export const metadata = {
     title: "Smykker i Aarhus – Marselis, Georg Jensen, Chopard og Gucci",
     description: "Smykker i ædle metaller med certificerede diamanter hos Knud Pedersen i Aarhus. Ringe, øreringe, armbånd og halskæder samt omtrækning af perlekæder.",
@@ -31,7 +31,7 @@ export default function Smykker() {
         <ul className="hp-jw__tiles">
           {jewelleryBrandList.map((b) => (<li key={b.slug}>
               <Link href={`/smykker/${b.slug}`} className="hp-jw__tile">
-                                <span className="hp-jw__img">{brandImg[b.slug] && <img src={brandImg[b.slug]} alt={b.name} loading="eager"/>}</span>
+                                <span className="hp-jw__img" style={brandZoom[b.slug] ? { ["--z"]: brandZoom[b.slug] } : undefined}>{brandImg[b.slug] && <img src={brandImg[b.slug]} alt={b.name} loading="eager" decoding="async"/>}</span>
                 <span className="hp-jw__name">{b.name}</span>
                 <span className="hp-jw__line">{piecesFor(b.slug).length} smykker</span>
               </Link>

@@ -2215,3 +2215,77 @@ p { color: inherit; }
 @media (max-width:860px){.news-grid{grid-template-columns:1fr}.news-empty{grid-template-columns:1fr;gap:20px;padding:24px}}
 .ring-hint{text-align:center;margin:32px 0 0}
 .ring-hint a{color:inherit;text-underline-offset:4px}
+.cmp-head { animation: cmp-pop .4s ease; } @keyframes cmp-pop { from { transform: scale(.6); opacity: 0 } to { transform: none; opacity: 1 } }
+
+/* ================= Effekter v8 (ingen skjult indhold, intet på Rolex) ================= */
+/* 3D-vip og lysskær på kort */
+.fx-tilt.fx-tilt.fx-tilt { transform: perspective(900px) translateY(-4px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); transition: transform .25s ease-out; will-change: transform; }
+.card, .hp-jw__tile, .jw-type, .story-card, .ed-tile, .news-card { transition: transform .7s cubic-bezier(.2,.7,.2,1); transform-style: preserve-3d; }
+.card__media, .hp-jw__img, .jw-type__img, .story-card__media, .news-card { position: relative; }
+.fx-tilt .card__media::after, .fx-tilt .hp-jw__img::before, .fx-tilt .jw-type__img::after, .fx-tilt.news-card::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.38), rgba(255,255,255,0) 45%);
+  mix-blend-mode: soft-light; opacity: 1; transition: opacity .3s;
+}
+/* Guldskær, der glider hen over billedet ved hover */
+.card__media, .story-card__media, .jw-type__img { overflow: hidden; }
+.card__media::before, .story-card__media::before, .jw-type__img::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: 2; pointer-events: none;
+  background: linear-gradient(105deg, transparent, rgba(255,236,190,.35), transparent); transform: skewX(-18deg); transition: left 0s;
+}
+.card:hover .card__media::before, .story-card:not([href^="/rolex"]):hover .story-card__media::before, .jw-type:hover .jw-type__img::before { left: 130%; transition: left 1.1s cubic-bezier(.2,.7,.2,1); }
+.card__media img { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.card:hover .card__media img { transform: scale(1.06); }
+
+/* Magnetiske knapper og fyld, der glider ind */
+.fx-mag { transform: translate(var(--tx, 0), var(--ty, 0)); transition: transform .2s ease-out; }
+.btn, .link-arrow, .icon-btn, .lang-switch { transition: transform .5s cubic-bezier(.2,.7,.2,1), background-color .3s, color .3s, border-color .3s; }
+.btn:not(.btn--sm):not(.rx .btn) { position: relative; overflow: hidden; isolation: isolate; }
+.btn:not(.btn--sm):not(.rx .btn)::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, #a98024, #d6b46a 50%, #a98024); transform: translateX(-101%); transition: transform .55s cubic-bezier(.7,0,.2,1); }
+.btn:not(.btn--sm):not(.rx .btn):hover::after { transform: none; }
+.btn:not(.btn--sm):not(.rx .btn):hover { color: #1e130b; border-color: #a98024; }
+.btn--outline:not(.rx .btn)::after { background: #2a1a10 !important; }
+.btn--outline:not(.rx .btn):hover { color: #f6f1ea !important; border-color: #2a1a10 !important; }
+.link-arrow { position: relative; }
+.link-arrow::after { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.link-arrow:hover::after { transform: translateX(6px); }
+
+/* Blødt lys, der følger musen i mørke sektioner */
+.section--dark, .site-footer, .wish-share { position: relative; }
+.fx-glow::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(600px circle at var(--gx) var(--gy), rgba(214,180,106,.10), transparent 60%); }
+.section--dark > *, .site-footer > *, .wish-share > * { position: relative; z-index: 1; }
+
+/* Overskrifter: tynd guldlinje tegnes under, og ord løfter sig ved indlæsning */
+.page-head h1 { animation: fx-rise 1s cubic-bezier(.2,.7,.2,1) both; }
+.page-head .lead { animation: fx-rise 1s .12s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes fx-rise { from { transform: translateY(18px); opacity: .001; } to { transform: none; opacity: 1; } }
+
+/* Scroll-styrede effekter (moderne browsere): billeder glider i parallakse, intet skjules */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .split__media img, .fx__media img, .feature__media img, .ed-tile img, .story-card:not([href^="/rolex"]) .story-card__media img, .news-card img {
+      animation: fx-parallax linear both; animation-timeline: view(); animation-range: cover 0% cover 100%;
+    }
+    @keyframes fx-parallax { from { transform: translateY(-5%) scale(1.12); } to { transform: translateY(5%) scale(1.12); } }
+    .hp-jw__img img, .jw-type__img img { animation: fx-float linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+    @keyframes fx-float { from { translate: 0 14px; } to { translate: 0 -14px; } }
+    .section-head h2, .hp-jw__head h2, .ed-head h2 { animation: fx-track linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    @keyframes fx-track { from { letter-spacing: .06em; } to { letter-spacing: 0; } }
+    .ed-facts--gold li { animation: fx-lift linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    @keyframes fx-lift { from { transform: translateY(22px); } to { transform: none; } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-head h1, .page-head .lead { animation: none; }
+  .fx-tilt, .fx-mag { transform: none !important; }
+}
+
+/* Topbjælke i Knud Pedersens beige (#CCBFAC) og header i lys beige (Lars, 29. nov. 2026) */
+.topbar { background: #CCBFAC; color: #452C1E; border-bottom-color: rgba(69,44,30,.12); }
+.topbar a:hover { color: #1e130b; }
+.site-header, .site-header.is-scrolled { background: rgba(239, 231, 219, .97); }
+.site-header .lang-switch { background: rgba(255,255,255,.55); }
+/* Rolex-materiale animeres aldrig */
+.rx img, .rx video, .rolex-banner img, .rx-pos img, [href^="/rolex"] img, .bs--rolex img { animation: none !important; translate: none !important; }
+.rx .btn::after, .rolex-banner::before, .rx-pos::before { display: none !important; }

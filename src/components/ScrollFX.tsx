@@ -2,12 +2,15 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { startInteract } from "./interact";
 
 /** Tynd messinglinje øverst, der viser hvor langt man er på siden, og en blød overgang mellem sider (ikke på Rolex-siderne). */
 export default function ScrollFX() {
   const path = usePathname() || "/";
   const first = useRef(true);
   const bar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => startInteract(), []);
 
   useEffect(() => {
     let raf = 0;
