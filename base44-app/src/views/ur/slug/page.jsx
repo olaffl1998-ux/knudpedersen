@@ -61,7 +61,7 @@ export default function WatchPage({ params }) {
       {b.slug === "tudor" ? (
         // Tudor: samme opbygning som tudorwatch.com (stort produktbillede, navn med versaler, varianter og garanti)
         <div className="td td-pdp">
-          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..900&display=swap" precedence="default"/>
+          <link rel="stylesheet" href="/fonts/archivo-wdth-wght-75-100-600-900.css" precedence="default"/>
           <WatchDetail brand={b.name} brandSlug={b.slug} name={m.name} variants={variants} initial={group.indexOf(m)} phone={business.phone} phoneE164={business.phoneE164} street={business.street}/>
           <ul className="container td-pdp__checks">
             <li><span aria-hidden="true">✓</span>Tudors femårige garanti, som kan overdrages</li>

@@ -240,8 +240,8 @@ function Grid({ brands }: { brands: BrandEntry[] }) {
           <Link className="bx-cell__in" href={b.href} data-see onClick={(e) => expandAndGo(e, b.name)}>
             {b.image && (
               <span className="bx-cell__img" aria-hidden="true">
-                <img className="g" src={b.image} alt="" loading="eager" decoding="async" />
-                <span className="c"><img src={b.image} alt="" loading="eager" decoding="async" /></span>
+                <img className="g" src={b.image} alt="" loading="lazy" decoding="async" />
+                <span className="c"><img src={b.image} alt="" loading="lazy" decoding="async" /></span>
               </span>
             )}
             <span className="bx-cell__glare" aria-hidden="true" />

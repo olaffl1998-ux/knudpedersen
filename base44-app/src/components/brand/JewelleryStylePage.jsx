@@ -42,7 +42,7 @@ export default function JewelleryStylePage({ b, s }) {
           <TudorRail label={s.featuredTitle}>
             {featured.map((p) => (<li key={p.slug}>
                 <Link className="bs-card" href={pieceHref(p)}>
-                                    <span className="bs-card__img"><img src={thumb(p.image)} alt={`${b.name} ${p.name}`} loading="eager"/></span>
+                                    <span className="bs-card__img"><img src={thumb(p.image)} alt={`${b.name} ${p.name}`} loading="lazy"/></span>
                   <span className="bs-card__text">
                     <small>{p.type}</small>
                     <strong>{p.name}</strong>
@@ -59,7 +59,7 @@ export default function JewelleryStylePage({ b, s }) {
             {types.map((t) => {
                 const g = byPrice.filter((p) => p.type === t);
                 return (<li key={t}><a className="bs-tile" href={`#${anchor(t)}`}>
-                                    <span className="bs-tile__img">{g[0] && <img src={thumb(g[0].image)} alt="" loading="eager"/>}</span>
+                                    <span className="bs-tile__img">{g[0] && <img src={thumb(g[0].image)} alt="" loading="lazy"/>}</span>
                   <span className="bs-tile__text">
                     <strong>{t}</strong>
                     <span>{(() => { const n = list.filter((p) => p.type === t).length; return `${n} ${n === 1 ? "smykke" : "smykker"}`; })()}</span>

@@ -16,7 +16,7 @@ import { SHOW_PREVIEW_BANNER } from "@/lib/site";
 import globalsCss from "@/styles/globals.css?url";
 import rolexCss from "@/styles/rolex.css?url";
 
-const FONTS = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap";
+const FONTS = "/fonts/cormorant-garamond-wght-300-400-500-family-inter-wght-300-400-500.css"; // egen server, ikke Google (GDPR)
 
 export const Route = createRootRoute({
   head: () => ({
@@ -35,8 +35,6 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: FONTS },
       { rel: "stylesheet", href: globalsCss },
       { rel: "stylesheet", href: rolexCss },

@@ -111,7 +111,7 @@ export default function Catalog({ items, bandOrder }: { items: Item[]; bandOrder
         )}
         {list.length ? (
           <ul className="cards" style={{ gridTemplateColumns: undefined }}>
-            {list.slice(0, n).map((i, k) => <li key={i.m.brand + i.m.slug}><ModelCard model={i.m} eager={k < 4} /></li>)}
+            {list.slice(0, n).map((i, k) => <li key={i.m.brand + i.m.slug}><ModelCard model={i.m} eager={k < 8} /></li>)}
           </ul>
         ) : (
           <div className="empty"><p>Ingen ure matcher dine filtre.</p></div>

@@ -128,7 +128,7 @@ export default function Home() {
               <li key={st.title}>
                 <Link href={st.href} className="story-card">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <span className="story-card__media"><img src={st.img} alt={st.alt} loading="eager" /></span>
+                  <span className="story-card__media"><img src={st.img} alt={st.alt} loading="lazy" /></span>
                   <h3>{st.title}</h3>
                   <p>{st.text}</p>
                   <span className="link-arrow">{st.cta}</span>
@@ -161,7 +161,7 @@ export default function Home() {
               <li key={t.href}>
                 <Link href={t.href} className="hp-jw__tile">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <span className="hp-jw__img" style={"zoom" in t ? ({ ["--z" as string]: t.zoom } as React.CSSProperties) : undefined}><img src={t.img} alt={t.alt} loading="eager" decoding="async" /></span>
+                  <span className="hp-jw__img" style={"zoom" in t ? ({ ["--z" as string]: t.zoom } as React.CSSProperties) : undefined}><img src={t.img} alt={t.alt} loading="lazy" decoding="async" /></span>
                   <span className="hp-jw__name">{t.name}</span>
                   <span className="hp-jw__line">{t.line}</span>
                 </Link>

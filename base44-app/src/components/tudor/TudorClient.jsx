@@ -71,7 +71,7 @@ export function TudorHero({ slides }) {
         <div className="td-hero__shade"/>
         <div className="td-hero__text" key={s.key}>
           <p className="td-eyebrow">{s.eyebrow}</p>
-          <h1 className="td-h1">{s.title}</h1>
+          <p className="td-h1" role="heading" aria-level={2}>{s.title}</p>
           <Link className="td-pill" href={s.cta.href}>{s.cta.label}</Link>
         </div>
         <button type="button" className="td-hero__play" onClick={() => setPlaying(!playing)} aria-label={playing ? "Sæt videoen på pause" : "Afspil videoen"}>
@@ -113,7 +113,7 @@ export function TudorRail({ children, label }) {
     };
     return (<div className="td-rail">
       <ul ref={ref} className="td-rail__track" tabIndex={0} aria-label={label}>{children}</ul>
-      {!end.start && <button type="button" className="td-rail__btn td-rail__btn--prev" onClick={() => go(-1)} aria-label="Forrige"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2"/></svg></button>}
-      {!end.end && <button type="button" className="td-rail__btn" onClick={() => go(1)} aria-label="Næste"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2"/></svg></button>}
+      {!end.start && <button type="button" className="td-rail__btn td-rail__btn--prev" onClick={() => go(-1)} aria-label={`Vis forrige i ${label}`}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2"/></svg></button>}
+      {!end.end && <button type="button" className="td-rail__btn" onClick={() => go(1)} aria-label={`Vis flere i ${label}`}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2"/></svg></button>}
     </div>);
 }

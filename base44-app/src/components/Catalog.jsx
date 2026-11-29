@@ -100,7 +100,7 @@ export default function Catalog({ items, bandOrder }) {
             <button type="button" className="linklike" onClick={() => setSel({ maerke: [], koen: [], materiale: [], stoerrelse: [], urskive: [], urvaerk: [], pris: [] })}>Ryd alle</button>
           </div>)}
         {list.length ? (<ul className="cards" style={{ gridTemplateColumns: undefined }}>
-            {list.slice(0, n).map((i, k) => <li key={i.m.brand + i.m.slug}><ModelCard model={i.m} eager={k < 4}/></li>)}
+            {list.slice(0, n).map((i, k) => <li key={i.m.brand + i.m.slug}><ModelCard model={i.m} eager={k < 8}/></li>)}
           </ul>) : (<div className="empty"><p>Ingen ure matcher dine filtre.</p></div>)}
         {n < list.length && (<p className="center" style={{ marginTop: 48 }}>
             <button type="button" className="btn btn--outline" onClick={() => setN(n + PAGE)}>Vis flere ure</button>

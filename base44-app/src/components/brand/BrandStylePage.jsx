@@ -61,7 +61,7 @@ export default function BrandStylePage({ b, s }) {
           <TudorRail label={s.featuredTitle}>
             {featured.map((m) => (<li key={m.slug}>
                 <Link className="bs-card" href={modelHref(m)}>
-                                    <span className="bs-card__img"><img src={m.image} alt={`${b.name} ${m.name}, ${m.ref}`} loading="eager"/></span>
+                                    <span className="bs-card__img"><img src={m.image} alt={`${b.name} ${m.name}, ${m.ref}`} loading="lazy"/></span>
                   <span className="bs-card__text">
                     {m.collection && m.collection !== m.name && <small>{m.collection}</small>}
                     <strong>{m.name}{m.name === m.collection && ` ${m.ref}`}</strong>
@@ -78,7 +78,7 @@ export default function BrandStylePage({ b, s }) {
               {collections.map((c) => {
                     const x = colCard(c);
                     return (<li key={c}><Link className="bs-col" href={x.href}>
-                                    <span className={`bs-col__img${x.own ? " is-photo" : ""}`}><img src={x.img} alt="" loading="eager"/></span>
+                                    <span className={`bs-col__img${x.own ? " is-photo" : ""}`}><img src={x.img} alt="" loading="lazy"/></span>
                   <strong>{c}</strong>
                   <span>{s.collectionText?.[c] ?? `${x.g.length} ${x.g.length === 1 ? "ur" : "ure"}`}</span>
                 </Link></li>);
@@ -87,7 +87,7 @@ export default function BrandStylePage({ b, s }) {
               {collections.map((c, i) => {
                     const x = colCard(c);
                     return (<Link key={c} className={`bs-row${i % 2 ? " is-rev" : ""}`} href={x.href}>
-                                    <span className={`bs-row__img${x.own ? " is-photo" : ""}`}><img src={x.img} alt="" loading="eager"/></span>
+                                    <span className={`bs-row__img${x.own ? " is-photo" : ""}`}><img src={x.img} alt="" loading="lazy"/></span>
                   <span className="bs-row__text">
                     <h3 className="bs-h3">{c}</h3>
                     {s.collectionText?.[c] && <p>{s.collectionText[c]}</p>}
@@ -99,7 +99,7 @@ export default function BrandStylePage({ b, s }) {
               {collections.map((c) => {
                     const x = colCard(c);
                     return (<li key={c}><Link className="bs-tile" href={x.href}>
-                                    <span className={`bs-tile__img${x.own ? " is-photo" : ""}`}><img src={x.img} alt="" loading="eager"/></span>
+                                    <span className={`bs-tile__img${x.own ? " is-photo" : ""}`}><img src={x.img} alt="" loading="lazy"/></span>
                   <span className="bs-tile__text">
                     <strong>{c}</strong>
                     <span>{s.collectionText?.[c] ?? `${x.g.length} ${x.g.length === 1 ? "ur" : "ure"}`}</span>

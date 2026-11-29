@@ -7,7 +7,8 @@ const LG = "https://cms.longines.com/media/";
 const GO = "https://www.glashuette-original.com/app/uploads/";
 const BM = "https://www.baume-et-mercier.com/content/dam/ric-import-ocp/bem/";
 const ext = (src, poster) => ({ h264: src, mobile: src, poster });
-const gf = (q) => `https://fonts.googleapis.com/css2?${q}&display=swap`;
+/** Skrifterne ligger på vores egen server (public/fonts, hentet med scripts/self-host-fonts.mjs), ikke hos Google */
+const gf = (q) => `/fonts/${q.replace(/^family=/, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 90)}.css`;
 export const brandStyles = {
     breitling: {
         font: gf("family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500"),

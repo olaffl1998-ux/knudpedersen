@@ -146,7 +146,7 @@ export const priceBands = [
 // Billederne er kopieret fra den gamle webshop til public/billeder (konverteret til webp, maks. 1000 px).
 const OLD_HOST = "https://shop16933.sfstatic.io/upload_dir/";
 const localImage = (img: string) =>
-  (img.startsWith("http") ? img.replace(OLD_HOST, "/billeder/") : "/billeder/shop/" + img).replace(/\.(jpe?g|png|webp)$/i, ".webp");
+  img.startsWith("/") ? img : (img.startsWith("http") ? img.replace(OLD_HOST, "/billeder/") : "/billeder/shop/" + img).replace(/\.(jpe?g|png|webp)$/i, ".webp");
 
 const slugify = (t: string) =>
   t.toLowerCase().replace(/[æ]/g, "ae").replace(/[ø]/g, "oe").replace(/[å]/g, "aa").replace(/&/g, "og")

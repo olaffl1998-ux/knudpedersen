@@ -2289,3 +2289,4 @@ p { color: inherit; }
 /* Rolex-materiale animeres aldrig */
 .rx img, .rx video, .rolex-banner img, .rx-pos img, [href^="/rolex"] img, .bs--rolex img { animation: none !important; translate: none !important; }
 .rx .btn::after, .rolex-banner::before, .rx-pos::before { display: none !important; }
+.td-crumbs { padding-top: 4px; padding-bottom: 4px; }

@@ -34,7 +34,7 @@ export default async function CollectionPage({ params }: P) {
   const tudor = b.slug === "tudor";
   return (
     <div className={tudor ? "td td-col" : undefined}>
-      {tudor && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..900&display=swap" precedence="default" />}
+      {tudor && <link rel="stylesheet" href="/fonts/archivo-wdth-wght-75-100-600-900.css" precedence="default" />}
       <div className="container"><Breadcrumbs items={[{ name: b.name, href: `/maerker/${b.slug}` }, { name, href: `/maerker/${b.slug}/${kollektion}` }]} /></div>
       <section className="container page-head">
         <span className="label">{b.name}</span>

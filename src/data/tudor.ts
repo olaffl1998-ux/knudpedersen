@@ -18,7 +18,7 @@ export const tudorSlides: TudorSlide[] = [
   },
   {
     key: "northflag", eyebrow: "Nyhed 2026", title: "Tudor Northflag",
-    cta: { label: "Book en tid", href: "/book-tid?maerke=tudor" },
+    cta: { label: "Se Tudor Northflag", href: "/maerker/tudor/northflag" },
     video: V("northflag"),
   },
   {
@@ -35,7 +35,11 @@ export const tudorFamilyTone: Record<string, string> = {
   Pelagos: "linear-gradient(160deg, #10304a 0%, #06121d 100%)",
   "1926": "linear-gradient(160deg, #e9e2d6 0%, #cfc4b2 100%)",
   Ranger: "linear-gradient(160deg, #3a3a2a 0%, #15150e 100%)",
+  Northflag: "linear-gradient(160deg, #2a2d33 0%, #0d0f12 100%)",
+  Monarch: "linear-gradient(160deg, #5a4a33 0%, #241c12 100%)",
 };
+/** Kollektioner uden egen farve får en neutral mørk tone (ikke Black Bays) */
+export const tudorDefaultTone = "linear-gradient(160deg, #2c2a27 0%, #121110 100%)";
 
 export const tudorFamilyText: Record<string, string> = {
   "Black Bay": "Arven fra Tudors dykkerure",
@@ -43,13 +47,37 @@ export const tudorFamilyText: Record<string, string> = {
   Pelagos: "Bygget til dybet",
   "1926": "Klassisk og tidløs",
   Ranger: "Til eventyret",
+  Northflag: "Nyhed 2026 med GMT",
+  Monarch: "Nyhed 2026",
 };
 
-/** Sportsure og klassiske ure. Sportsure vises med UTMB-videoen, klassiske med Tudors Monarch-kampagne */
+/** Sportsure og klassiske ure. Sportsure vises med UTMB-videoen, klassiske med Tudors Monarch-kampagne (fører til Monarch) */
 export const tudorStyles = [
   { key: "sport", eyebrow: "Din urstil", title: "Sportsure", href: "/maerker/tudor/pelagos", video: tudorSlides[2].video },
-  { key: "classic", eyebrow: "Din urstil", title: "Klassiske ure", href: "/maerker/tudor/1926", image: "/billeder/pics/_thumbs/tudor-monarch-computer.w2400.h880.jpg" },
+  { key: "classic", eyebrow: "Klassiske ure", title: "Tudor Monarch", href: "/maerker/tudor/monarch", image: "/billeder/pics/_thumbs/tudor-monarch-computer.w2400.h880.jpg" },
 ] as const;
 
 /** Banneret "Tudor gennem årtierne" */
 export const tudorCentury = { eyebrow: "Et århundrede med Tudor", title: "Oplev Tudor gennem årtierne", cta: { label: "Læs mere hos Tudor", href: "https://www.tudorwatch.com/da" }, video: V("century") };
+
+/** "Udvalgte Tudor-ure": valgt i hånden blandt nyhederne og de mest efterspurgte stålmodeller (ikke de dyreste) */
+export const tudorFeaturedRefs = [
+  "M9140G1A0U-0001", // Northflag (nyhed 2026)
+  "M2639W1A0U-0001", // Monarch (nyhed 2026)
+  "M7941A1A0RU-0001", // Black Bay 41
+  "M79830RB-0001", // Black Bay GMT
+  "M79000N-0001", // Black Bay 54
+  "M25407N-0001", // Pelagos 39
+  "M79470-0001", // Black Bay Pro
+  "M79950-0001", // Ranger
+  "M91550-0002", // 1926 39 mm
+];
+/** Billedet på hver kollektions kort: den klassiske model i stedet for den dyreste */
+export const tudorFamilyCover: Record<string, string> = {
+  "Black Bay": "M7941A1A0RU-0001",
+  Pelagos: "M25407N-0001",
+  "1926": "M91550-0002",
+  Ranger: "M79950-0001",
+  Northflag: "M9140G1A0U-0001",
+  Monarch: "M2639W1A0U-0001",
+};

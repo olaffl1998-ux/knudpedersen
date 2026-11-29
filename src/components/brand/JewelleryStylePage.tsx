@@ -49,7 +49,7 @@ export default function JewelleryStylePage({ b, s }: { b: JewelleryBrand; s: Jew
               <li key={p.slug}>
                 <Link className="bs-card" href={pieceHref(p)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <span className="bs-card__img"><img src={thumb(p.image!)} alt={`${b.name} ${p.name}`} loading="eager" /></span>
+                  <span className="bs-card__img"><img src={thumb(p.image!)} alt={`${b.name} ${p.name}`} loading="lazy" /></span>
                   <span className="bs-card__text">
                     <small>{p.type}</small>
                     <strong>{p.name}</strong>
@@ -71,7 +71,7 @@ export default function JewelleryStylePage({ b, s }: { b: JewelleryBrand; s: Jew
               return (
                 <li key={t}><a className="bs-tile" href={`#${anchor(t)}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <span className="bs-tile__img">{g[0] && <img src={thumb(g[0].image!)} alt="" loading="eager" />}</span>
+                  <span className="bs-tile__img">{g[0] && <img src={thumb(g[0].image!)} alt="" loading="lazy" />}</span>
                   <span className="bs-tile__text">
                     <strong>{t}</strong>
                     <span>{(() => { const n = list.filter((p) => p.type === t).length; return `${n} ${n === 1 ? "smykke" : "smykker"}`; })()}</span>

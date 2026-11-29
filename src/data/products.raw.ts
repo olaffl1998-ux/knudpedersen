@@ -7,6 +7,7 @@
  *
  * Breitling-urene (mærke "breitling") er Knud Pedersens Breitling-udvalg fra Breitlings forhandlermodul på knudpedersen.dk/shop/10-breitling
  * (27. nov. 2026), med Breitlings vejledende priser og produktbilleder i public/billeder/shop/breitling.
+ * Tudor Northflag og Monarch (nyheder 2026) er tilføjet 29. nov. 2026 med data og vejl. pris fra tudorwatch.com; billederne ligger i public/brands/tudor.
  * Billedfil uden https:// ligger på https://shop16933.sfstatic.io/upload_dir/shop/<fil>.
  * Billederne skal flyttes til det nye site, før den gamle webshop lukkes.
  */
@@ -146,7 +147,7 @@ tudor|359|Black Bay Bronze|M79250BA-0002|38350|79250ba-0002-1.jpg|Black Bay|43 m
 tudor|923|Black Bay Chrono|M79360N-0001|48750|M79360N-0001-1.jpg|Black Bay|41 mm|Lænke|Stål|Automatik|20 atm|
 tudor|920|Black Bay Chrono|M79360N-0002|48750|M79360N-0002-1.jpg|Black Bay|41 mm|Lænke|Stål|Automatik|20 atm|
 tudor|380|Black Bay Chrono S&G|M79363N-0001|76700|79363n-0001-1.jpg|Black Bay|41 mm|Lænke|Stål og guld|Automatik|20 atm|
-tudor|381|Black Bay Chrono S&G|M79363N-0002|59150|79363n-0002-1.jpg|Black Bay|41 mm|Rem|Stål og guld|Automatik|20 atm|
+tudor|381|Black Bay Chrono S&G|M79363N-0002|60350|79363n-0002-1.jpg|Black Bay|41 mm|Rem|Stål og guld|Automatik|20 atm|
 tudor|886|Black Bay Chrono S&G|M79363N-0003|60350|M79363N-0003-1.jpg|Black Bay|41 mm|Rem|Stål og guld|Automatik|20 atm|
 tudor|889|Black Bay Chrono S&G|M79363N-0006|60350|M79363N-0006-1.jpg|Black Bay|41 mm|Rem|Stål og guld|Automatik|20 atm|
 tudor|887|Black Bay Chrono S&G|M79363N-0007|76700|M79363N-0007-1.jpg|Black Bay|41 mm|Lænke|Stål og guld|Automatik|20 atm|
@@ -214,15 +215,17 @@ tudor|411|1926|M91550-0005|18300|91550-0005-1.jpg|1926|39 mm|Lænke|Stål|Automa
 tudor|415|1926|M91551-0001|32600|91551-0001-1.jpg|1926|39 mm|Lænke|Stål og guld|Automatik|10 atm|Sølv
 tudor|417|1926|M91551-0002|37400|91551-0002-1.jpg|1926|39 mm|Lænke|Stål og guld|Automatik|10 atm|Sølv med diamanter
 tudor|414|1926|M91551-0003|32600|91551-0003-1.jpg|1926|39 mm|Lænke|Stål og guld|Automatik|10 atm|Sort
-tudor|416|1926|M91551-0004|36800|91551-0004-1.jpg|1926|39 mm|Lænke|Stål og guld|Automatik|10 atm|Sort med diamanter
+tudor|416|1926|M91551-0004|37400|91551-0004-1.jpg|1926|39 mm|Lænke|Stål og guld|Automatik|10 atm|Sort med diamanter
 tudor|401|1926|M91650-0001|18700|91650-0001-1.jpg|1926|41 mm|Lænke|Stål|Automatik|10 atm|Sølv
 tudor|400|1926|M91650-0002|18700|91650-0002-1.jpg|1926|41 mm|Lænke|Stål|Automatik|10 atm|Sort
-tudor|404|1926|M91650-0003|23100|91650-0003-1.jpg|1926|41 mm|Lænke|Stål|Automatik|10 atm|Sølv med diamanter
-tudor|402|1926|M91650-0005|18400|91650-0005-1.jpg|1926|41 mm|Lænke|Stål|Automatik|10 atm|Opalin
+tudor|404|1926|M91650-0003|23500|91650-0003-1.jpg|1926|41 mm|Lænke|Stål|Automatik|10 atm|Sølv med diamanter
+tudor|402|1926|M91650-0005|18700|91650-0005-1.jpg|1926|41 mm|Lænke|Stål|Automatik|10 atm|Opalin
 tudor|406|1926|M91651-0001|33100|91651-0001-1.jpg|1926|41 mm|Lænke|Stål og guld|Automatik|10 atm|Sølv
 tudor|408|1926|M91651-0002|37900|91651-0002-1.jpg|1926|41 mm|Lænke|Stål og guld|Automatik|10 atm|Sølv med diamanter
 tudor|405|1926|M91651-0003|33100|91651-0003-1.jpg|1926|41 mm|Lænke|Stål og guld|Automatik|10 atm|Sort
 tudor|407|1926|M91651-0004|37900|91651-0004-1.jpg|1926|41 mm|Lænke|Stål og guld|Automatik|10 atm|Sort med diamanter
+tudor|0|Northflag|M9140G1A0U-0001|39150|/brands/tudor/northflag-m9140g1a0u-0001.webp|Northflag|40 mm|Lænke|Stål|Automatik, GMT, Master Chronometer (MT5652-U)|10 atm|Sort
+tudor|0|Monarch|M2639W1A0U-0001|41850|/brands/tudor/monarch-m2639w1a0u-0001.webp|Monarch|39 mm|Lænke|Stål|Automatik, Master Chronometer (MT5662-2U)|10 atm|Mørk champagne
 chopard|2467|Mille Miglia Classic Racing|168619-3004|80000|168619-3004.png|Mille Miglia|40,5 mm|Rem||Automatik||
 chopard|2468|Mille Miglia Classic Racing Chronograph|168619-4001|102000|168619-4001.png|Mille Miglia|40,5 mm|Rem||Automatik||
 chopard|500|Mille Miglia Racing Sport|168589-3002|57000|168589-3002.jpg|Mille Miglia|42 mm|Rem|Stål|Automatik|5 atm|Sort

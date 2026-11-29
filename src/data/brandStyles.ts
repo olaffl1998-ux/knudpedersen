@@ -14,7 +14,8 @@ const LG = "https://cms.longines.com/media/";
 const GO = "https://www.glashuette-original.com/app/uploads/";
 const BM = "https://www.baume-et-mercier.com/content/dam/ric-import-ocp/bem/";
 const ext = (src: string, poster: string): SiteVideo => ({ h264: src, mobile: src, poster });
-const gf = (q: string) => `https://fonts.googleapis.com/css2?${q}&display=swap`;
+/** Skrifterne ligger på vores egen server (public/fonts, hentet med scripts/self-host-fonts.mjs), ikke hos Google */
+const gf = (q: string) => `/fonts/${q.replace(/^family=/, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 90)}.css`;
 
 export type BrandMediaBlock = {
   video?: SiteVideo; image?: string; imageMobile?: string;

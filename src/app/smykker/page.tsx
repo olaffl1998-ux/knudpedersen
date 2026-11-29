@@ -59,7 +59,7 @@ export default function Smykker() {
                 <li key={c.href}>
                   <Link href={c.href} className="jw-type">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <span className="jw-type__img">{top?.image && <img src={thumb(top.image)} alt="" loading="eager" />}</span>
+                    <span className="jw-type__img">{top?.image && <img src={thumb(top.image)} alt="" loading="lazy" />}</span>
                     <strong>{c.label}</strong>
                     <span>{n ? `${n} ${n === 1 ? "smykke" : "smykker"}` : "Book en tid"}</span>
                   </Link>
@@ -73,7 +73,7 @@ export default function Smykker() {
 
       <section className="section">
         <div className="container split">
-          <div className="split__media">{/* [Foto: smykker i vinduet på Skt. Clemens Torv] */}{(() => { const r = pieces.find((p) => p.image && /Aisling-Ring-Oval/.test(p.image)); return r ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.image} alt={r.name} loading="eager" className="on-stage" /> : null; })()}</div>
+          <div className="split__media">{/* [Foto: smykker i vinduet på Skt. Clemens Torv] */}{(() => { const r = pieces.find((p) => p.image && /Aisling-Ring-Oval/.test(p.image)); return r ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.image} alt={r.name} loading="lazy" className="on-stage" /> : null; })()}</div>
           <div className="split__text">
             <span className="label">Værkstedet</span>
             <h2>Vielsesringe, omtrækning og tilpasning</h2>

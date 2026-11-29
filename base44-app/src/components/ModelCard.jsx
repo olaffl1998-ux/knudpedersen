@@ -9,7 +9,7 @@ export default function ModelCard({ model, eager }) {
     return (<article className="card">
       <div className="card__media">
         {model.image ? (
-        <img src={thumb(model.image)} alt={`${label}, reference ${model.ref}`} loading="eager" fetchPriority={eager ? "high" : "auto"} decoding="async"/>) : <div className="ph" aria-hidden="true">[Produktbillede]</div>}
+        <img src={thumb(model.image)} alt={`${label}, reference ${model.ref}`} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async"/>) : <div className="ph" aria-hidden="true">[Produktbillede]</div>}
         <HeartButton id={`ur:${modelKey(model)}`} label={label}/>
       </div>
       <div className="card__body">
