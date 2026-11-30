@@ -1,8 +1,3 @@
-export const zoneLabels = {
-    "rolex-tudor": "Rolex & Tudor",
-    ure: "Ure",
-    smykker: "Smykker",
-};
 const S = "/billeder/showroom/";
 export const showroomBrands = [
     // Zone 1: Rolex & Tudor

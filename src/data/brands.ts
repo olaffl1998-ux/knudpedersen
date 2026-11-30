@@ -29,12 +29,6 @@ export type ShowroomBrand = {
   framed?: boolean;
 };
 
-export const zoneLabels: Record<ShowroomZone, string> = {
-  "rolex-tudor": "Rolex & Tudor",
-  ure: "Ure",
-  smykker: "Smykker",
-};
-
 const S = "/billeder/showroom/";
 
 export const showroomBrands: ShowroomBrand[] = [

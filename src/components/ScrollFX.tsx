@@ -12,6 +12,27 @@ export default function ScrollFX() {
 
   useEffect(() => startInteract(), []);
 
+  // Ny side starter altid i toppen (med det samme, uden glidende scroll).
+  // Ved tilbage/frem-knapperne beholder browseren den tidligere position.
+  const popped = useRef(false);
+  const firstNav = useRef(true);
+  useEffect(() => {
+    const on = () => { popped.current = true; };
+    window.addEventListener("popstate", on);
+    return () => window.removeEventListener("popstate", on);
+  }, []);
+  useEffect(() => {
+    if (firstNav.current) { firstNav.current = false; return; }
+    if (popped.current) { popped.current = false; return; }
+    if (window.location.hash) return;
+    const html = document.documentElement;
+    const top = () => { html.style.scrollBehavior = "auto"; window.scrollTo(0, 0); };
+    top();
+    const raf = requestAnimationFrame(top);
+    const t = window.setTimeout(() => { top(); html.style.scrollBehavior = ""; }, 120);
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(t); html.style.scrollBehavior = ""; };
+  }, [path]);
+
   // Billeder længere nede hentes i baggrunden lige efter, at siden er vist,
   // så de allerede er klar, når man scroller ned til dem
   useEffect(() => {
