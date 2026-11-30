@@ -58,7 +58,7 @@ export default function BrandShowroom({ plaque }: { plaque: string }) {
   const [manual, setManual] = useState(false);
   // Scenen tegnes kun, når den er på skærmen, så resten af siden scroller glat og batteriet spares
   const [onScreen, setOnScreen] = useState(true);
-  // 3D-pakken (ca. 1 MB) hentes først, når man nærmer sig showroomet, så forsiden åbner med det samme
+  // 3D-pakken (ca. 1 MB) hentes lige efter, at forsiden er vist (eller før, hvis man scroller derned), så forsiden åbner med det samme
   const [near, setNear] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
@@ -77,6 +77,10 @@ export default function BrandShowroom({ plaque }: { plaque: string }) {
     const el = stage.current;
     if (!el) return;
     if (!("IntersectionObserver" in window)) { setNear(true); return; }
+    // Hentes også i baggrunden kort efter, at siden er vist, så intet dukker op ved scroll
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const bg = () => window.setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(() => setNear(true), { timeout: 2000 }) : setNear(true)), 1200);
+    if (document.readyState === "complete") bg(); else window.addEventListener("load", bg, { once: true });
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "700px 0px" });
     io.observe(el);
     return () => io.disconnect();
