@@ -58,6 +58,8 @@ export default function BrandShowroom({ plaque }: { plaque: string }) {
   const [manual, setManual] = useState(false);
   // Scenen tegnes kun, når den er på skærmen, så resten af siden scroller glat og batteriet spares
   const [onScreen, setOnScreen] = useState(true);
+  // 3D-pakken (ca. 1 MB) hentes først, når man nærmer sig showroomet, så forsiden åbner med det samme
+  const [near, setNear] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
 
@@ -71,6 +73,14 @@ export default function BrandShowroom({ plaque }: { plaque: string }) {
     setMobile(window.matchMedia("(max-width: 767px)").matches);
     setMode(ok ? "3d" : "list");
   }, []);
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) { setNear(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "700px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [mode]);
   useEffect(() => {
     const el = stage.current;
     if (!el || !("IntersectionObserver" in window)) return;
@@ -158,7 +168,7 @@ export default function BrandShowroom({ plaque }: { plaque: string }) {
             if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
             touchX.current = null;
           }}>
-          {can3d && (
+          {can3d && near && (
             <Suspense fallback={null}>
               <ShowroomScene brands={brands} active={active} hover={hover ?? (manual && !mobile ? current : null)} lookAngle={lookAngle} mobile={mobile} current={current} paused={!onScreen && ready} calm={calm || manual}
                 onHover={setHover} onSelect={open} onReady={() => setReady(true)} />

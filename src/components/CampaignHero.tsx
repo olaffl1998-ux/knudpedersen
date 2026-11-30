@@ -16,6 +16,14 @@ function Cta({ c, children, className, tabIndex }: { c: Campaign; children: Reac
 
 /** Forsidens hero i fuld bredde: mærkernes officielle kampagnebilleder, der skifter roligt.
     Teksten står under billedet, så mærkernes egne logoer og billeder forbliver uberørte. */
+
+/** Mindre WebP-udgaver af kampagnebillederne (lavet af scripts i public/billeder/pics/_thumbs) */
+function webp(src: string): string {
+  if (!src.startsWith("/billeder/pics/_thumbs/") || !src.endsWith(".jpg")) return "";
+  const base = src.slice(0, -4);
+  return src.includes(".w2400") ? `${base}.1280.webp 1280w, ${base}.1920.webp 1920w` : `${base}.webp`;
+}
+
 export default function CampaignHero({ slides }: { slides: Campaign[] }) {
   const [i, setI] = useState(0);
   // Det forrige billede bliver liggende fuldt synligt under det nye, så overgangen aldrig "dykker" gennem baggrunden
@@ -25,6 +33,13 @@ export default function CampaignHero({ slides }: { slides: Campaign[] }) {
   // (heroen fylder hele skærmen, så den ellers aldrig ville skifte), og "reducér bevægelse" i
   // Windows/macOS giver bare et roligt skift uden fade i stedet for at stoppe slideshowet.
   const [paused, setPaused] = useState(false);
+  // De øvrige kampagnebilleder hentes først, når resten af siden er indlæst
+  const [later, setLater] = useState(false);
+  useEffect(() => {
+    const go = () => window.setTimeout(() => setLater(true), 200);
+    if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+    return () => window.removeEventListener("load", go);
+  }, []);
   const n = slides.length;
   const root = useRef<HTMLElement>(null);
 
@@ -72,11 +87,15 @@ export default function CampaignHero({ slides }: { slides: Campaign[] }) {
       <div className="cx__stage">
         {slides.map((c, k) => (
           <Cta key={c.desktop} c={c} className={`cx__slide${k === i ? " is-on" : k === prev ? " is-prev" : ""}${prev < 0 ? " is-still" : ""}`} tabIndex={k === i ? 0 : -1}>
-            <picture>
-              <source media="(max-width: 767px)" srcSet={c.mobile} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.desktop} alt={`${c.brand}: ${c.title}`} loading="eager" fetchPriority={k === 0 ? "high" : "low"} />
-            </picture>
+            {k === 0 || later ? (
+              <picture>
+                {webp(c.mobile) && <source media="(max-width: 767px)" type="image/webp" srcSet={webp(c.mobile)} />}
+                <source media="(max-width: 767px)" srcSet={c.mobile} />
+                {webp(c.desktop) && <source type="image/webp" srcSet={webp(c.desktop)} sizes="100vw" />}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.desktop} alt={`${c.brand}: ${c.title}`} loading="eager" fetchPriority={k === 0 ? "high" : "low"} decoding={k === 0 ? "sync" : "async"} />
+              </picture>
+            ) : <span className="cx__wait" aria-hidden="true" />}
           </Cta>
         ))}
       </div>
