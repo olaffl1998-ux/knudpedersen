@@ -8,6 +8,34 @@ export default function ScrollFX() {
     const first = useRef(true);
     const bar = useRef(null);
     useEffect(() => startInteract(), []);
+    // Billeder længere nede hentes i baggrunden lige efter, at siden er vist,
+    // så de allerede er klar, når man scroller ned til dem
+    useEffect(() => {
+        let mo = null;
+        let t = 0;
+        const warm = (root) => {
+            root.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
+        };
+        const start = () => {
+            warm(document);
+            mo = new MutationObserver((list) => {
+                for (const m of list)
+                    m.addedNodes.forEach((n) => {
+                        if (n instanceof HTMLImageElement && n.loading === "lazy")
+                            n.loading = "eager";
+                        else if (n instanceof Element)
+                            warm(n);
+                    });
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+        };
+        const later = () => { t = window.setTimeout(start, 300); };
+        if (document.readyState === "complete")
+            later();
+        else
+            window.addEventListener("load", later, { once: true });
+        return () => { window.removeEventListener("load", later); window.clearTimeout(t); mo?.disconnect(); };
+    }, []);
     useEffect(() => {
         let raf = 0;
         const on = () => {

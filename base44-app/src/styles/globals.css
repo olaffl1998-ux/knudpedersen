@@ -2357,3 +2357,8 @@ p { color: inherit; }
 .card .heart, .card .cmp-btn { z-index: 3; }
 .card:hover { transform: none; }
 .fx-tilt.fx-tilt.fx-tilt { transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); }
+
+/* Glat scroll: ingen effekter, der ændrer layout for hvert billede under scroll */
+@supports (animation-timeline: view()) {
+  .section-head h2, .hp-jw__head h2, .ed-head h2 { animation: none !important; }
+}
