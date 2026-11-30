@@ -2,7 +2,6 @@ import { daAlternates } from "@/data/en";
 import Link from "@/lib/next/link";
 import { models } from "@/data/catalog";
 import { showroomBrands } from "@/data/brands";
-import BrandOverview from "@/components/BrandOverview";
 import { rolexAssets } from "@/data/rolexAssets";
 import CampaignHero from "@/components/CampaignHero";
 import FeatureWatch from "@/components/FeatureWatch";
@@ -121,8 +120,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. Mærker */}
-      <BrandOverview plaque={rolexAssets.plaque}/>
 
       {/* 7. Rolex-banner #2 og point of sale-banner */}
       <section className="ed-bleed" aria-label="Rolex hos Knud Pedersen">
