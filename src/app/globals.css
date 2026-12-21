@@ -2341,3 +2341,16 @@ body *:not(.rx *, .cx__dots span, .mbar), body *:not(.rx *)::before, body *:not(
   .heart.is-new svg path:first-child, .nf-watch__sec { animation: none; }
 }
 @media (max-width: 480px) { .logo .logo__tag-en { display: none; } }
+
+/* Booking modtaget: skjold og flueben */
+.cfm { --kpl-h: 76px; --kpl-w: 3.4; gap: 18px; margin-bottom: var(--s3); }
+.cfm__v { width: 40px; height: 32px; overflow: visible; }
+.cfm__v path { stroke: var(--kp-gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: kp-stroke .45s var(--kp-ease) 1.15s forwards; }
+@media (prefers-reduced-motion: reduce) { .cfm__v path { animation: none; stroke-dashoffset: 0; } }
+.cal-add { position: relative; margin: 0 0 var(--s2); max-width: 420px; }
+.cal-add summary { list-style: none; width: 100%; }
+.cal-add summary::-webkit-details-marker { display: none; }
+.cal-add__m { display: grid; border: 1px solid var(--ink); border-top: 0; background: var(--white); }
+.cal-add__m a { display: flex; align-items: center; min-height: 48px; padding: 8px 20px; text-decoration: none; }
+.cal-add__m a + a { border-top: 1px solid var(--line); }
+.cal-add__m a:hover { background: var(--sand); }

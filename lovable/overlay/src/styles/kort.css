@@ -1,0 +1,15 @@
+.kort { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--cream); }
+.kort__ark { width: 100%; max-width: 420px; padding: 32px 24px; background: var(--white); border-top: 2px solid var(--kp-gold); box-shadow: 0 1px 0 var(--line), 0 18px 40px -28px rgb(31 28 26 / .5); text-align: center; }
+.kort__ark > img { height: 84px; width: auto; margin: 0 auto 20px; }
+.kort h1 { font-size: clamp(30px, 8.6vw, 38px); margin: 0 0 14px; }
+.kort h1 span { display: block; font-size: .82em; white-space: nowrap; }
+.kort__status { display: inline-block; margin: 0 0 14px; padding: 5px 14px; font-size: 14px; font-weight: 500; border: 1px solid var(--kp-gold); }
+.kort__status.er-ok { border-color: var(--ok); color: var(--ok); }
+.kort__status.er-af { border-color: var(--error); color: var(--error); }
+.kort dl { margin: 24px 0; text-align: left; border-top: 1px solid var(--line); }
+.kort dl > div { display: grid; grid-template-columns: 4.5em 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
+.kort dt { color: var(--grey); }
+.kort dd { margin: 0; overflow-wrap: anywhere; }
+.kort__knapper { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kort__knapper .btn, .kort .cal-add .btn { padding-inline: 12px; }
+.kort s { text-decoration-thickness: 1px; color: var(--grey); }

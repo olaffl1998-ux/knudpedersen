@@ -3,8 +3,8 @@ import { getRolexPrice, submitInquiry, subscribeNewsletter } from "@/lib/server-
 /** Svarer som fetch (r.ok), så formularerne kan bruges uændret */
 export async function postBooking(payload) {
   try {
-    await submitInquiry({ data: payload });
-    return { ok: true };
+    const r = await submitInquiry({ data: payload });
+    return { ok: true, kort: r?.kort || undefined };
   } catch {
     return { ok: false };
   }

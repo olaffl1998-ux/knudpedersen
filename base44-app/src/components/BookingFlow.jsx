@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { business } from "@/lib/site";
 import { bookableDays, fmtDate, fmtKl, fmtTime, meetingSlots } from "@/data/hours";
 import { useEn } from "@/lib/useEn";
+import { googleCalendar, visitIcs } from "@/lib/calendar";
+import ConfirmMark from "./ConfirmMark";
 import { MonthCalendar } from "./MonthCalendar";
 const PURPOSES = [
     { key: "ur", da: "Se eller prøve et ur", en: "See or try on a watch" },
@@ -137,7 +139,7 @@ export default function BookingFlow({ brands }) {
                 return;
             }
             // Kvitteringen vises kun, når forespørgslen er modtaget og gemt
-            const receipt = { purpose: purposeLabel, brand: v.brand, subject: v.subject, date: v.date, time: v.time, name: v.name, email: v.email, phone: v.phone, en };
+            const receipt = { purpose: purposeLabel, brand: v.brand, subject: v.subject, date: v.date, time: v.time, name: v.name, email: v.email, phone: v.phone, en, kort: r.kort };
             try {
                 sessionStorage.setItem(RECEIPT, JSON.stringify(receipt));
                 sessionStorage.removeItem(DRAFT);
@@ -237,51 +239,67 @@ export default function BookingFlow({ brands }) {
       {state === "failed" && <p className="error" role="alert">{T(`Forespørgslen blev ikke sendt. Dine valg er gemt. Prøv igen, eller ring på ${business.phone}.`, `The request was not sent. Your choices are saved. Try again, or call +45 ${business.phone}.`)}</p>}
     </form>);
 }
+/** Status på besøget: Ny, Bekræftet eller Aflyst. Hentes med kundens hemmelige nøgle */
+const CARD_API = "/api/besoeg";
 /** Kvitteringssiden. Vises kun med en forespørgsel, der er sendt og gemt i denne browserfane */
 export function BookingReceipt() {
     const en = useEn();
     const T = (da, e) => (en ? e : da);
     const [r, setR] = useState(undefined);
+    const [s, setS] = useState(null);
     useEffect(() => { try {
         setR(JSON.parse(sessionStorage.getItem(RECEIPT) || "null"));
     }
     catch {
         setR(null);
     } }, []);
+    // Har butikken bekræftet i mellemtiden? Spørges ved visning, og når kunden vender tilbage til fanen
+    const kort = r?.kort;
+    useEffect(() => {
+        if (!kort)
+            return;
+        const ask = () => { if (document.visibilityState === "visible")
+            fetch(`${CARD_API}/${kort}`).then((x) => (x.ok ? x.json() : null)).then((x) => x && setS(x)).catch(() => null); };
+        ask();
+        document.addEventListener("visibilitychange", ask);
+        return () => document.removeEventListener("visibilitychange", ask);
+    }, [kort]);
     if (r === undefined)
         return null;
     if (!r)
         return (<div className="empty"><p>{T("Vi kan ikke finde en sendt forespørgsel i denne browser.", "We cannot find a sent request in this browser.")}</p><p className="btn-row" style={{ justifyContent: "center" }}><Link className="btn" href={en ? "/en/book" : "/book-tid"}>{T("Book en tid", "Book an appointment")}</Link></p></div>);
-    const [y, m, d] = r.date.split("-").map(Number);
-    const when = fmtDate(`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, en, { year: true });
-    const title = `${T("Møde hos Knud Pedersen", "Appointment at Knud Pedersen")}: ${r.purpose}${r.brand ? ` (${r.brand})` : ""}`;
-    return (<div className="ok-box" role="status">
-      <span className="label">{T("Tak", "Thank you")}, {r.name}</span>
-      <h2>{T("Vi har modtaget din forespørgsel", "We have received your request")}</h2>
+    const confirmed = s?.status === "Bekræftet";
+    const cancelled = s?.status === "Aflyst";
+    const date = s?.dato ?? r.date, time = s?.tid ?? r.time;
+    const visit = { date, time, what: [r.purpose, r.brand].filter(Boolean).join(", "), confirmed, en, id: r.kort?.slice(0, 16) ?? `${r.date}-${r.time.replace(/\D/g, "")}` };
+    return (<div className="ok-box">
+      {!cancelled && <ConfirmMark />}
+      <div role="status">
+        <h2>{cancelled ? T("Tiden er aflyst", "The appointment is cancelled") : confirmed ? T("Din tid er bekræftet. Vi glæder os til at se dig", "Your appointment is confirmed. We look forward to seeing you") : T("Tak, vi har modtaget din booking.", "Thank you, we have received your booking.")}</h2>
+      </div>
       <dl className="summary">
         <div><dt>{T("Formål", "Purpose")}</dt><dd>{r.purpose}{r.brand ? `, ${r.brand}` : ""}</dd></div>
         {r.subject && <div><dt>{T("Om", "About")}</dt><dd>{r.subject}</dd></div>}
-        <div><dt>{T("Ønsket tid", "Requested time")}</dt><dd>{when} <span className="nowrap">{T("kl.", "at")}{"\u00A0"}{fmtTime(r.time, en)}</span></dd></div>
+        <div><dt>{confirmed ? T("Tid", "Time") : T("Ønsket tid", "Requested time")}</dt><dd>{fmtDate(date, en, { year: true })} <span className="nowrap">{T("kl.", "at")}{"\u00A0"}{fmtTime(time, en)}</span></dd></div>
         <div><dt>{T("Sted", "Place")}</dt><dd>{business.name}, {business.street}, {business.postalCode} {business.city}</dd></div>
       </dl>
-      <p>{T(`Vi bekræfter tiden på e-mail til ${r.email}. Har du spørgsmål, så ring på ${business.phone}.`, `We will confirm the time by email to ${r.email}. If you have questions, call +45 ${business.phone}.`)}</p>
+      {cancelled ? <p>{T(`Ring på ${business.phone}, hvis du vil finde en ny tid.`, `Call +45 ${business.phone} if you would like to find a new time.`)}</p>
+            : !confirmed && <p>{T(`Tiden er foreløbig, til vi har bekræftet den på e-mail til ${r.email}. Har du spørgsmål, så ring på ${business.phone.replace(/ /g, "\u00A0")}.`, `The time is provisional until we confirm it by email to ${r.email}. If you have questions, call +45 ${business.phone}.`)}</p>}
+      {!cancelled && <AddToCalendar visit={visit} href={r.kort ? `${CARD_API}/${r.kort}?ics=1` : undefined}/>}
       <div className="btn-row">
-        <a className="btn" href={icsHref(r, title, en)} download="knud-pedersen.ics">{T("Føj til kalender", "Add to calendar")}</a>
+        {r.kort && <a className="btn" href={en ? `/en/visit-card/${r.kort}` : `/besoeg/${r.kort}`}>{T("Åbn dit besøgskort", "Open your visit card")}</a>}
         <Link className="btn btn--outline" href={en ? "/en" : "/"}>{T("Til forsiden", "Back to the home page")}</Link>
       </div>
     </div>);
 }
-function icsHref(r, title, en) {
-    const [y, m, d] = r.date.split("-").map(Number);
-    const h = parseInt(r.time);
-    const p = (n) => String(n).padStart(2, "0");
-    const dt = (hh) => `${y}${p(m)}${p(d)}T${p(hh)}${r.time.slice(3, 5)}00`;
-    const body = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Knud Pedersen//Booking//DA", "BEGIN:VEVENT",
-        `UID:${Date.now()}@knudpedersen.dk`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
-        `DTSTART;TZID=Europe/Copenhagen:${dt(h)}`, `DTEND;TZID=Europe/Copenhagen:${dt(h + 1)}`,
-        `SUMMARY:${title}`, `LOCATION:${business.legalName}\\, ${business.street}\\, ${business.postalCode} ${business.city}`,
-        `DESCRIPTION:${en ? "Requested appointment. Knud Pedersen confirms the time by email." : "Forespurgt møde. Knud Pedersen bekræfter tiden på e-mail."}`, "END:VEVENT", "END:VCALENDAR",
-    ].join("\r\n");
-    return `data:text/calendar;charset=utf-8,${encodeURIComponent(body)}`;
+/** "Læg i kalender": .ics-fil (Apple, Outlook) og Google Kalender */
+export function AddToCalendar({ visit, href }) {
+    const T = (da, e) => (visit.en ? e : da);
+    return (<details className="cal-add">
+      <summary className="btn btn--outline">{T("Læg i kalender", "Add to calendar")}</summary>
+      <div className="cal-add__m">
+        <a href={href ?? `data:text/calendar;charset=utf-8,${encodeURIComponent(visitIcs(visit))}`} download="knud-pedersen.ics">{T("Apple, Outlook og andre (.ics)", "Apple, Outlook and others (.ics)")}</a>
+        <a href={googleCalendar(visit)} target="_blank" rel="noopener noreferrer">{T("Google Kalender", "Google Calendar")}<span className="sr-only"> {T("(åbner i en ny fane)", "(opens in a new tab)")}</span></a>
+      </div>
+    </details>);
 }

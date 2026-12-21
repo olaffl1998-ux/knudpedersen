@@ -1,6 +1,6 @@
 import { HeadContent, Outlet, Scripts, createRootRoute, useRouterState } from "@tanstack/react-router";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -54,6 +54,11 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   const [queryClient] = useState(() => new QueryClient());
+  // Admin og kundernes besøgskort har deres egen ramme: ingen sidehoved, sidefod, cookieboks, målescripts eller effekter
+  const admin = useRouterState({ select: (s) => /^\/(admin|besoeg|en\/visit-card)(\/|$)/.test(s.location.pathname) });
+  // Et link til ny adgangskode, der lander på forsiden, sendes til den rigtige side
+  useEffect(() => { if (!admin && window.location.hash.includes("type=recovery")) window.location.replace(`/admin/ny-adgangskode${window.location.hash}`); }, [admin]);
+  if (admin) return <QueryClientProvider client={queryClient}><main id="indhold"><Outlet /></main></QueryClientProvider>;
   return (
     <QueryClientProvider client={queryClient}>
       <SkipLink />
