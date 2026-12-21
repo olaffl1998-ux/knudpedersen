@@ -11,6 +11,7 @@ import ScrollFX from "@/components/ScrollFX";
 import { ConsentProvider } from "@/components/Consent";
 import { JsonLd, storeJsonLd } from "@/components/Seo";
 import { SITE_URL, SHOW_PREVIEW_BANNER } from "@/lib/site";
+import { PreviewFlag, SkipLink } from "@/components/Shell";
 
 const display = Cormorant_Garamond({ weight: ["300", "400", "500"], subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ weight: ["300", "400", "500"], subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -30,11 +31,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="da" className={`${display.variable} ${body.variable}`}>
       <body>
-        <a className="skip" href="#indhold">Gå til indhold</a>
+        <SkipLink />
         <ConsentProvider>
-          {SHOW_PREVIEW_BANNER && (
-            <div className="preview-flag">Forhåndsvisning. Ure og priser er hentet fra den nuværende webshop og skal gennemgås før lancering.</div>
-          )}
+          {SHOW_PREVIEW_BANNER && <PreviewFlag />}
           <Chrome da={<Header />} en={<HeaderEn />} />
           <main id="indhold">{children}</main>
           <Chrome da={<Footer />} en={<FooterEn />} />

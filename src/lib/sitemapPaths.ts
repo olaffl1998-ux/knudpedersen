@@ -1,0 +1,43 @@
+import { NEWS_LIVE, SITE_URL } from "@/lib/site";
+import { collectionSlug, getModelsForBrand, modelHref, models, nonRolexBrands } from "@/data/catalog";
+import { jewelleryCategories, watchCategories } from "@/data/categories";
+import { jewelleryBrandList, pieces } from "@/data/jewellery";
+import { rolexAccessories, rolexCollections, rolexModels } from "@/data/rolex";
+import { enPathOf } from "@/lib/i18n";
+
+/** Alle sider til sitemap.xml. Sider, der findes på begge sprog, får hreflang til hinanden */
+export function sitemapEntries(): { url: string; alternates?: { da: string; en: string } }[] {
+  const da = [
+    "/", "/ure", "/maerker", "/smykker", "/vielsesringe", "/brugte-ure", "/service", "/om-os", "/kontakt", "/book-tid",
+    "/handelsbetingelser", "/privatlivspolitik", "/cookiepolitik", "/tilgaengelighed", "/ringstoerrelse", ...(NEWS_LIVE ? ["/nyheder"] : []),
+    ...nonRolexBrands.map((b) => `/maerker/${b.slug}`),
+    ...nonRolexBrands.flatMap((b) => Array.from(new Set(getModelsForBrand(b.slug).map((m) => m.collection).filter(Boolean) as string[])).map((c) => `/maerker/${b.slug}/${collectionSlug(c)}`)),
+    ...watchCategories.map((c) => `/ure/${c.slug}`),
+    ...jewelleryCategories.map((c) => `/smykker/${c.slug}`),
+    ...models.map(modelHref),
+    ...jewelleryBrandList.map((b) => `/smykker/${b.slug}`),
+    ...pieces.map((p) => `/smykker/${p.brand}/${p.slug}`),
+  ];
+  const rolex = [
+    ...["discover", "watches", "new-watches", "watchmaking", "servicing", "servicing-procedure", "servicing-prices", "world-of-rolex", "knud-pedersen", "contact-aarhus", "accessories"].map((p) => `/rolex/${p}`),
+    ...rolexCollections.map((c) => `/rolex/${c.slug}`),
+    ...rolexModels.map((m) => `/rolex/${m.slug}`),
+    ...rolexAccessories.map((a) => `/rolex/accessories/${a.slug}`),
+  ];
+  const abs = (p: string) => `${SITE_URL}${p === "/" ? "" : p}`;
+  const out: { url: string; alternates?: { da: string; en: string } }[] = [];
+  const seen = new Set<string>();
+  for (const p of da) {
+    if (seen.has(p)) continue;
+    seen.add(p);
+    // /maerker og /ure har samme engelske side; kun /ure får hreflang
+    const en = p === "/maerker" ? null : enPathOf(p);
+    if (en && !seen.has(en)) {
+      seen.add(en);
+      const alternates = { da: abs(p), en: abs(en) };
+      out.push({ url: abs(p), alternates }, { url: abs(en), alternates });
+    } else out.push({ url: abs(p) });
+  }
+  for (const p of rolex) out.push({ url: abs(p) });
+  return out;
+}

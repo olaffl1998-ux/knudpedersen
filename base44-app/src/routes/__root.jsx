@@ -1,9 +1,13 @@
-import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
+import { HeadContent, Outlet, Scripts, createRootRoute, useRouterState } from "@tanstack/react-router";
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { AuthProvider } from "@/lib/AuthContext";
 import { Base44Scripts } from "base44:document";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Chrome from "@/components/en/Chrome";
+import HeaderEn from "@/components/en/HeaderEn";
+import FooterEn from "@/components/en/FooterEn";
+import { PreviewFlag, SkipLink } from "@/components/Shell";
 import Reveal from "@/components/Reveal";
 import ScrollFX from "@/components/ScrollFX";
 import { ConsentProvider } from "@/components/Consent";
@@ -48,16 +52,14 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <AuthProvider>
-      <a className="skip" href="#indhold">Gå til indhold</a>
+      <SkipLink />
       <ConsentProvider>
-        {SHOW_PREVIEW_BANNER && (
-          <div className="preview-flag">Forhåndsvisning. Ure og priser er hentet fra den nuværende webshop og skal gennemgås før lancering.</div>
-        )}
-        <Header />
+        {SHOW_PREVIEW_BANNER && <PreviewFlag />}
+        <Chrome da={<Header />} en={<HeaderEn />} />
         <main id="indhold">
           <Outlet />
         </main>
-        <Footer />
+        <Chrome da={<Footer />} en={<FooterEn />} />
         <Reveal />
         <ScrollFX />
       </ConsentProvider>
@@ -67,8 +69,10 @@ function RootComponent() {
 }
 
 function RootDocument({ children }) {
+  // Sidens sprog sættes allerede på serveren, så skærmlæsere læser engelske sider på engelsk
+  const isEn = useRouterState({ select: (s) => s.location.pathname.startsWith("/en") });
   return (
-    <html lang="da">
+    <html lang={isEn ? "en" : "da"}>
       <head>
         <HeadContent />
       </head>

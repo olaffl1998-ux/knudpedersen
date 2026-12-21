@@ -5,6 +5,7 @@ import { collectionSlug, getModelsForBrand, modelHref, priceBands } from "@/data
 import { business, formatPrice } from "@/lib/site";
 import { toItems } from "@/lib/watchItems";
 import { TudorRail, TudorVideoEl } from "@/components/tudor/TudorClient";
+import { L, tr } from "@/lib/i18n";
 /** Billede eller film fra mærket. Toppen hentes med det samme, resten når man nærmer sig */
 export function Media({ m, top }) {
     if (m.video)
@@ -16,12 +17,15 @@ export function Media({ m, top }) {
             <img src={m.image} alt="" loading="eager" fetchPriority={top ? "high" : undefined}/>
     </picture>);
 }
-export function Cta({ c, cls = "bs-btn" }) {
+export function Cta({ c, cls = "bs-btn", en }) {
     if (!c)
         return null;
-    return c.href.startsWith("#") ? <a className={cls} href={c.href}>{c.label}</a> : <Link className={cls} href={c.href}>{c.label}</Link>;
+    return c.href.startsWith("#") ? <a className={cls} href={c.href}>{tr(c.label, en)}</a> : <Link className={cls} href={L(c.href, en)}>{tr(c.label, en)}</Link>;
 }
-export default function BrandStylePage({ b, s }) {
+export default function BrandStylePage({ b, s, en = false }) {
+    const T = (da, e) => (en ? e : da);
+    const book = `${en ? "/en/book" : "/book-tid"}?maerke=${b.slug}`;
+    const base = en ? "/en/watches" : "/maerker";
     const list = getModelsForBrand(b.slug);
     const withImg = list.filter((m) => m.image);
     const byPrice = [...withImg].sort((a, c) => c.price - a.price);
@@ -29,10 +33,11 @@ export default function BrandStylePage({ b, s }) {
     // Udvalgte: det dyreste ur fra hver kollektion først, derefter de næste
     const featured = [...collections.map((f) => byPrice.find((m) => m.collection === f)), ...byPrice].filter((m, i, a) => a.indexOf(m) === i).slice(0, 10);
     // Dansk genitiv: "Oris' kollektioner", "Omegas kollektioner"
-    const gen = /[sxz]$/i.test(b.name) ? `${b.name}'` : `${b.name}s`;
+    const gen = en ? `${b.name}'s` : /[sxz]$/i.test(b.name) ? `${b.name}'` : `${b.name}s`;
+    const ure = (n) => T(`${n} ${n === 1 ? "ur" : "ure"}`, `${n} ${n === 1 ? "watch" : "watches"}`);
     const colCard = (c) => {
         const g = byPrice.filter((m) => m.collection === c);
-        return { g, href: `/maerker/${b.slug}/${collectionSlug(c)}`, img: s.collectionImages?.[c] ?? g[0]?.image, own: !!s.collectionImages?.[c] };
+        return { g, href: `${base}/${b.slug}/${collectionSlug(c)}`, img: s.collectionImages?.[c] ?? g[0]?.image, own: !!s.collectionImages?.[c] };
     };
     return (<div className={`bs bs--${b.slug}`}>
       <link rel="stylesheet" href={s.font} precedence="default"/>
@@ -40,27 +45,27 @@ export default function BrandStylePage({ b, s }) {
       <section className={`bs-hero bs-hero--${s.heroLayout}`}>
         <div className={`bs-hero__media${!s.hero.image && !s.hero.video ? " is-pack" : ""}`}><Media m={!s.hero.image && !s.hero.video ? { ...s.hero, image: byPrice[0]?.image } : s.hero} top/></div>
         <div className="bs-hero__text">
-          <p className="bs-eyebrow">{s.hero.eyebrow}</p>
-          <h1 className="bs-h1">{s.hero.title}</h1>
-          {s.hero.text && <p className="bs-lead">{s.hero.text}</p>}
-          <Cta c={s.hero.cta}/>
+          <p className="bs-eyebrow">{tr(s.hero.eyebrow, en)}</p>
+          <h1 className="bs-h1">{tr(s.hero.title, en)}</h1>
+          {s.hero.text && <p className="bs-lead">{tr(s.hero.text, en)}</p>}
+          <Cta c={s.hero.cta} en={en}/>
         </div>
       </section>
-      <div className="container"><Breadcrumbs items={[{ name: "Mærker", href: "/maerker" }, { name: b.name, href: `/maerker/${b.slug}` }]}/></div>
+      <div className="container"><Breadcrumbs en={en} items={[{ name: T("Mærker", "Watches"), href: base }, { name: b.name, href: `${base}/${b.slug}` }]}/></div>
 
       <section className="bs-intro">
-        <p className="bs-eyebrow bs-eyebrow--dark">Autoriseret {b.name}-forhandler i Aarhus</p>
-        <p className="bs-intro__text">{b.intro}</p>
+        <p className="bs-eyebrow bs-eyebrow--dark">{T(`Autoriseret ${b.name}-forhandler i Aarhus`, `Authorised ${b.name} retailer in Aarhus`)}</p>
+        <p className="bs-intro__text">{tr(b.intro, en)}</p>
       </section>
 
       {featured.length > 1 && (<section className="bs-feat" id="udvalgte">
           <div className="bs-head">
-            <h2 className="bs-h2">{s.featuredTitle}</h2>
-            <a className="bs-link" href="#alle-ure">Se alle {list.length} ure</a>
+            <h2 className="bs-h2">{T(s.featuredTitle, `Selected ${b.name} watches`)}</h2>
+            <a className="bs-link" href="#alle-ure">{T(`Se alle ${list.length} ure`, `See all ${list.length} watches`)}</a>
           </div>
-          <TudorRail label={s.featuredTitle}>
+          <TudorRail label={T(s.featuredTitle, `Selected ${b.name} watches`)}>
             {featured.map((m) => (<li key={m.slug}>
-                <Link className="bs-card" href={modelHref(m)}>
+                <Link className="bs-card" href={L(modelHref(m), en)}>
                                     <span className="bs-card__img"><img src={m.image} alt={`${b.name} ${m.name}, ${m.ref}`} loading="lazy"/></span>
                   <span className="bs-card__text">
                     {m.collection && m.collection !== m.name && <small>{m.collection}</small>}
@@ -73,14 +78,14 @@ export default function BrandStylePage({ b, s }) {
         </section>)}
 
       {collections.length > 1 && (<section className={`bs-cols bs-cols--${s.collections}`}>
-          <div className="bs-head"><h2 className="bs-h2">{gen} kollektioner</h2></div>
-          {s.collections === "rail" ? (<TudorRail label={`${gen} kollektioner`}>
+          <div className="bs-head"><h2 className="bs-h2">{T(`${gen} kollektioner`, `${gen} collections`)}</h2></div>
+          {s.collections === "rail" ? (<TudorRail label={T(`${gen} kollektioner`, `${gen} collections`)}>
               {collections.map((c) => {
                     const x = colCard(c);
                     return (<li key={c}><Link className="bs-col" href={x.href}>
                                     <span className={`bs-col__img${x.own ? " is-photo" : ""}`}><img src={x.img} alt="" loading="lazy"/></span>
                   <strong>{c}</strong>
-                  <span>{s.collectionText?.[c] ?? `${x.g.length} ${x.g.length === 1 ? "ur" : "ure"}`}</span>
+                  <span>{s.collectionText?.[c] ? tr(s.collectionText[c], en) : ure(x.g.length)}</span>
                 </Link></li>);
                 })}
             </TudorRail>) : s.collections === "rows" ? (<div className="bs-rows">
@@ -90,8 +95,8 @@ export default function BrandStylePage({ b, s }) {
                                     <span className={`bs-row__img${x.own ? " is-photo" : ""}`}><img src={x.img} alt="" loading="lazy"/></span>
                   <span className="bs-row__text">
                     <h3 className="bs-h3">{c}</h3>
-                    {s.collectionText?.[c] && <p>{s.collectionText[c]}</p>}
-                    <em className="bs-link">Se {x.g.length} {x.g.length === 1 ? "ur" : "ure"}</em>
+                    {s.collectionText?.[c] && <p>{tr(s.collectionText[c], en)}</p>}
+                    <em className="bs-link">{T("Se", "See")} {ure(x.g.length)}</em>
                   </span>
                 </Link>);
                 })}
@@ -102,8 +107,8 @@ export default function BrandStylePage({ b, s }) {
                                     <span className={`bs-tile__img${x.own ? " is-photo" : ""}`}><img src={x.img} alt="" loading="lazy"/></span>
                   <span className="bs-tile__text">
                     <strong>{c}</strong>
-                    <span>{s.collectionText?.[c] ?? `${x.g.length} ${x.g.length === 1 ? "ur" : "ure"}`}</span>
-                    <em className="bs-link">Udforsk</em>
+                    <span>{s.collectionText?.[c] ? tr(s.collectionText[c], en) : ure(x.g.length)}</span>
+                    <em className="bs-link">{T("Udforsk", "Explore")}</em>
                   </span>
                 </Link></li>);
                 })}
@@ -113,10 +118,10 @@ export default function BrandStylePage({ b, s }) {
       {s.banner && (<section className={`bs-banner bs-banner--${s.banner.align ?? "l"}`}>
           <div className="bs-banner__media"><Media m={s.banner}/></div>
           <div className="bs-banner__text">
-            <p className="bs-eyebrow">{s.banner.eyebrow}</p>
-            <h2 className="bs-h2">{s.banner.title}</h2>
-            {s.banner.text && <p className="bs-lead">{s.banner.text}</p>}
-            <Cta c={s.banner.cta} cls="bs-btn bs-btn--light"/>
+            <p className="bs-eyebrow">{tr(s.banner.eyebrow, en)}</p>
+            <h2 className="bs-h2">{tr(s.banner.title, en)}</h2>
+            {s.banner.text && <p className="bs-lead">{tr(s.banner.text, en)}</p>}
+            <Cta c={s.banner.cta} cls="bs-btn bs-btn--light" en={en}/>
           </div>
         </section>)}
 
@@ -125,8 +130,8 @@ export default function BrandStylePage({ b, s }) {
       {list.length > 0 && (<section className="section bs-all" id="alle-ure">
         <div className="container">
           <div className="section-head">
-            <div><p className="bs-eyebrow bs-eyebrow--dark">Udvalget i butikken</p><h2 className="bs-h2">Alle {b.name}-ure</h2></div>
-            <Link className="bs-btn" href={`/book-tid?maerke=${b.slug}`}>Book en tid</Link>
+            <div><p className="bs-eyebrow bs-eyebrow--dark">{T("Udvalget i butikken", "In the store")}</p><h2 className="bs-h2">{T(`Alle ${b.name}-ure`, `All ${b.name} watches`)}</h2></div>
+            <Link className="bs-btn" href={book}>{T("Book en tid", "Book an appointment")}</Link>
           </div>
           <Catalog items={toItems(list)} bandOrder={priceBands.map((x) => x.label)}/>
         </div>
@@ -134,12 +139,12 @@ export default function BrandStylePage({ b, s }) {
 
       <section className="bs-retailer">
         <div className="container">
-          <p className="bs-eyebrow bs-eyebrow--dark">Autoriseret forhandler</p>
-          <h2 className="bs-h2">{b.name} hos Knud Pedersen</h2>
-          <p>Se og prøv {b.name}-urene i butikken på {business.street} i Aarhus. Alle ure leveres med {gen} internationale garanti.</p>
+          <p className="bs-eyebrow bs-eyebrow--dark">{T("Autoriseret forhandler", "Authorised retailer")}</p>
+          <h2 className="bs-h2">{T(`${b.name} hos Knud Pedersen`, `${b.name} at Knud Pedersen`)}</h2>
+          <p>{T(`Se og prøv ${b.name}-urene i butikken på ${business.street} i Aarhus. Alle ure leveres med ${gen} internationale garanti.`, `See and try on ${b.name} watches in our store on ${business.street} in Aarhus. All watches come with ${gen} international warranty.`)}</p>
           <p className="bs-retailer__btns">
-            <Link className="bs-btn" href={`/book-tid?maerke=${b.slug}`}>Book en tid</Link>
-            <a className="bs-btn bs-btn--line" href={`tel:${business.phoneE164}`}>Ring {business.phone}</a>
+            <Link className="bs-btn" href={book}>{T("Book en tid", "Book an appointment")}</Link>
+            <a className="bs-btn bs-btn--line" href={`tel:${business.phoneE164}`}>{T(`Ring ${business.phone}`, `Call +45 ${business.phone}`)}</a>
           </p>
         </div>
       </section>

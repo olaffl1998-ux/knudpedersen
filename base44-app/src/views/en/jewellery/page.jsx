@@ -22,7 +22,6 @@ export default function JewelleryEn() {
             </Link></li>))}
         </ul>
         <nav className="hp-jw__types" aria-label="Jewellery types">{enJewelleryTypes.map((l) => <Link key={l.label} href={l.href}>{l.label}</Link>)}</nav>
-        <p className="en-note">The jewellery catalogue is in Danish.</p>
       </section>
       <section className="section">
         <div className="container container--narrow center">

@@ -15,11 +15,11 @@ export const metadata: Metadata = {
 
 const T = "/billeder/pics/_thumbs/";
 const campaigns: Campaign[] = [
-  { brand: "Grand Seiko", title: "Snowflake, inspired by nature", href: "/maerker/grand-seiko", desktop: `${T}GS_Snowflake_logo_Desktop_2400x1100.w2400.h880.jpg`, mobile: `${T}GS_Snowflake_logo_Mobile_640x640-1.w640.h640.jpg` },
-  { brand: "Marselis Jewellery", title: "Diamonds in 18 carat gold", href: "/smykker/marselis", desktop: `${T}0641-0554-4-Marselis--banner_desktop.w2400.h880.jpg`, mobile: `${T}0641-0554-4-Marselis--banner_mobile.w640.h640.jpg` },
-  { brand: "TAG Heuer", title: "Designed to win", href: "/maerker/tag-heuer", desktop: `${T}2400x1100px_TAGH-DTW26-HolidaySeason_NESE_KnudPedersen.w2400.h880.jpg`, mobile: `${T}640x640px_TAGH-DTW26-HolidaySeason_NESE_KnudPedersen.w640.h640.jpg` },
-  { brand: "Georg Jensen", title: "Jewellery of the season", href: "/smykker/georg-jensen", desktop: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_2400x1100px-1.w2400.h880.jpg`, mobile: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg` },
-  { brand: "Gucci", title: "Interlocking G", href: "/maerker/gucci", desktop: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_2400x1100.w2400.h880.jpg`, mobile: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg` },
+  { brand: "Grand Seiko", title: "Snowflake, inspired by nature", href: "/en/watches/grand-seiko", desktop: `${T}GS_Snowflake_logo_Desktop_2400x1100.w2400.h880.jpg`, mobile: `${T}GS_Snowflake_logo_Mobile_640x640-1.w640.h640.jpg` },
+  { brand: "Marselis Jewellery", title: "Diamonds in 18 carat gold", href: "/en/jewellery/marselis", desktop: `${T}0641-0554-4-Marselis--banner_desktop.w2400.h880.jpg`, mobile: `${T}0641-0554-4-Marselis--banner_mobile.w640.h640.jpg` },
+  { brand: "TAG Heuer", title: "Designed to win", href: "/en/watches/tag-heuer", desktop: `${T}2400x1100px_TAGH-DTW26-HolidaySeason_NESE_KnudPedersen.w2400.h880.jpg`, mobile: `${T}640x640px_TAGH-DTW26-HolidaySeason_NESE_KnudPedersen.w640.h640.jpg` },
+  { brand: "Georg Jensen", title: "Jewellery of the season", href: "/en/jewellery/georg-jensen", desktop: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_2400x1100px-1.w2400.h880.jpg`, mobile: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg` },
+  { brand: "Gucci", title: "Interlocking G", href: "/en/watches/gucci", desktop: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_2400x1100.w2400.h880.jpg`, mobile: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg` },
 ];
 
 export default function HomeEn() {
@@ -63,7 +63,7 @@ export default function HomeEn() {
           <div className="hp-jw__head"><span className="label">Watches</span><h2 id="en-watches">Our watch brands</h2><p>Authorised dealer of the finest Swiss, German and Japanese watchmakers.</p></div>
           <ul className="en-brands">
             <li><Link href="/rolex/discover"><strong>Rolex</strong><span>Official Rolex Retailer</span></Link></li>
-            {enWatchBrands.map((b) => <li key={b.slug}><Link href={`/maerker/${b.slug}`}><strong>{b.name}</strong><span>{b.text}</span></Link></li>)}
+            {enWatchBrands.map((b) => <li key={b.slug}><Link href={`/en/watches/${b.slug}`}><strong>{b.name}</strong><span>{b.text}</span></Link></li>)}
           </ul>
           <div className="hp-jw__cta"><Link className="btn" href="/en/watches">All watch brands</Link></div>
         </div>

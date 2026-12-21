@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Seo";
 import { SearchClient } from "@/components/ProductList";
 import { productIndex } from "@/lib/productIndex";
+import { altFor } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Søg", alternates: { canonical: "/soeg" }, robots: { index: false, follow: true } };
+export const metadata: Metadata = { title: "Søg", alternates: altFor("/soeg", false), robots: { index: false, follow: true } };
 
 export default function Soeg() {
   return (

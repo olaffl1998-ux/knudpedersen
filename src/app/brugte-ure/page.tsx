@@ -3,11 +3,12 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Seo";
 import UsedWatchForm from "@/components/UsedWatchForm";
 import { brands } from "@/data/catalog";
+import { altFor } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Brugte ure i Aarhus – forespørg på et brugt ur",
   description: "Leder du efter et brugt ur? Fortæl os mærke, model og budget, så kontakter Knud Pedersen dig, når vi har et ur, der passer.",
-  alternates: { canonical: "/brugte-ure" },
+  alternates: altFor("/brugte-ure", false),
 };
 
 export default function BrugteUre() {

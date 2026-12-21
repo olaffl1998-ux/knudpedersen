@@ -1746,7 +1746,8 @@ p { color: inherit; }
 .hp-jw__tiles { grid-template-columns: repeat(2, 1fr); }
 }
 /* /smykker: typer med produktbillede */
-.jw-head { text-align: center; display: grid; justify-items: center; }
+.jw-head { text-align: center; display: grid; justify-items: center; grid-template-columns: minmax(0, 1fr); }
+.jw-head .subcats { max-width: 100%; min-width: 0; }
 .jw-head .lead { max-width: 640px; }
 .jw-types { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
 .jw-type { display: grid; justify-items: center; gap: 4px; text-decoration: none; color: var(--ink); text-align: center; }
@@ -2070,3 +2071,46 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .used-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
 .used-grid__aside { border-top: 1px solid var(--line); padding-top: var(--s3); }
 @media (max-width: 900px) { .used-grid { grid-template-columns: 1fr; } }
+
+/* Booking: månedskalender, tider som knapper, opsummering og fejloversigt */
+.booking__head:focus { outline: none; }
+.booking__legend { font-family: var(--font-display); margin: 0 0 16px; }
+.booking__when { display: grid; gap: var(--s4); }
+@media (min-width: 900px) { .booking__when { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
+.booking__hint { padding: var(--s3); border: 1px dashed var(--line); margin: 0; }
+.cal { background: var(--white); border: 1px solid var(--line); padding: 16px; max-width: 420px; }
+.cal.is-invalid { border-color: var(--error); }
+.cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal__title { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 400; text-transform: capitalize; }
+.cal__nav { width: 44px; height: 44px; border: 1px solid var(--line); background: transparent; font-size: 22px; cursor: pointer; transition: background-color .2s var(--ease); }
+.cal__nav:hover:not(:disabled) { background: var(--sand); }
+.cal__nav:disabled { opacity: .35; cursor: default; }
+.cal__grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cal__grid:focus { outline: none; }
+.cal__grid th { font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); padding: 6px 0; text-align: center; }
+.cal__grid td { padding: 2px; text-align: center; }
+.cal__day { width: 100%; aspect-ratio: 1; min-height: 40px; border: 1px solid transparent; background: var(--cream); font: inherit; font-size: 15px; cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease); }
+.cal__day:hover:not(.is-off) { border-color: var(--ink); }
+.cal__day:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cal__day.is-off { background: transparent; color: #9a9088; text-decoration: line-through; cursor: not-allowed; }
+.cal__day.is-on { background: var(--ink); color: var(--cream); }
+.cal__help { font-size: 13px; color: var(--grey); margin: 12px 0 0; }
+.slot { min-height: 48px; border: 1px solid #a89c8f; background: var(--white); font: inherit; cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease); }
+.slot:hover { border-color: var(--ink); }
+.slot:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.slot.is-on { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.summary { margin: 0 0 var(--s3); border-top: 1px solid var(--line); }
+.summary > div { display: grid; grid-template-columns: 9em 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.summary dt { color: var(--grey); }
+.summary dd { margin: 0; }
+.summary .linklike { margin-left: 8px; font-size: 14px; }
+@media (max-width: 520px) { .summary > div { grid-template-columns: 1fr; gap: 2px; } }
+.error-summary { border: 2px solid var(--error); background: var(--white); padding: 16px 20px; margin-bottom: var(--s3); }
+.error-summary p { margin: 0 0 8px; }
+.error-summary ul { margin: 0; padding-left: 20px; }
+.error-summary a { color: var(--error); }
+/* Ønskelisten øverst i mobilmenuen */
+.mobile-menu nav > a.mm-wish { justify-content: flex-start; gap: 12px; font-family: var(--font-body); font-size: 17px; letter-spacing: .04em; }
+.mm-wish svg { width: 22px; height: 22px; }
+.mm-wish .count { position: static; margin-left: auto; }
+.pdp__ask { margin: 16px 0 0; }

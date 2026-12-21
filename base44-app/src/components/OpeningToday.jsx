@@ -1,31 +1,25 @@
 "use client";
 import { useEffect, useState } from "react";
-import { business } from "@/lib/site";
-const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+import { addDays, dayInfo, dkNow, fmtTime, toMin } from "@/data/hours";
 const DA = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
 const EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const hoursFor = (dow) => business.openingHours.find((h) => h.days.includes(DAY[dow]));
-const toMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-const fmt = (t, en) => (en ? t : t.replace(":", "."));
-/** Åbent nu / lukket ud fra dansk tid og åbningstiderne i site.ts. */
+/** Åbent nu / lukket ud fra dansk tid (Europe/Copenhagen) og src/data/hours.ts, inkl. lukkedage */
 export function openStatus(now = new Date(), en = false) {
-    const dk = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Copenhagen" }));
-    const dow = dk.getDay();
-    const mins = dk.getHours() * 60 + dk.getMinutes();
-    const o = hoursFor(dow);
-    if (o && mins >= toMin(o.opens) && mins < toMin(o.closes)) {
-        const soon = toMin(o.closes) - mins <= 30;
-        return { open: true, text: en ? `Open now${soon ? ", closing soon" : ""} · closes at ${fmt(o.closes, en)}` : `Åbent nu · lukker kl. ${fmt(o.closes, en)}${soon ? " (snart)" : ""}` };
+    const t = dkNow(now);
+    const today = dayInfo(t.y, t.m, t.d);
+    const o = today.hours;
+    if (o && t.mins >= toMin(o.opens) && t.mins < toMin(o.closes)) {
+        return { open: true, text: en ? `Open now · closes at ${fmtTime(o.closes, en)}` : `Åbent nu · lukker kl. ${fmtTime(o.closes, en)}` };
     }
-    if (o && mins < toMin(o.opens))
-        return { open: false, text: en ? `Closed · opens today at ${fmt(o.opens, en)}` : `Lukket · åbner i dag kl. ${fmt(o.opens, en)}` };
-    for (let i = 1; i <= 7; i++) {
-        const d = (dow + i) % 7;
-        const n = hoursFor(d);
-        if (!n)
+    if (o && t.mins < toMin(o.opens))
+        return { open: false, text: en ? `Closed · opens today at ${fmtTime(o.opens, en)}` : `Lukket · åbner i dag kl. ${fmtTime(o.opens, en)}` };
+    for (let i = 1; i <= 14; i++) {
+        const x = addDays(t.y, t.m, t.d, i);
+        const n = dayInfo(x.y, x.m, x.d);
+        if (!n.hours)
             continue;
-        const when = i === 1 ? (en ? "tomorrow" : "i morgen") : (en ? EN[d] : DA[d]);
-        return { open: false, text: en ? `Closed · opens ${when} at ${fmt(n.opens, en)}` : `Lukket · åbner ${when} kl. ${fmt(n.opens, en)}` };
+        const when = i === 1 ? (en ? "tomorrow" : "i morgen") : (en ? EN[n.dow] : DA[n.dow]) + (i > 6 ? ` ${x.d}/${x.m}` : "");
+        return { open: false, text: en ? `Closed · opens ${when} at ${fmtTime(n.hours.opens, en)}` : `Lukket · åbner ${when} kl. ${fmtTime(n.hours.opens, en)}` };
     }
     return { open: false, text: en ? "Closed" : "Lukket" };
 }

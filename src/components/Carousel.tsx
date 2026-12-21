@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useEn } from "@/lib/useEn";
 
 /** Vandret karrusel med pile og en tynd fremdriftslinje. Kan også swipes; ingen automatisk bevægelse. */
-export default function Carousel({ title, eyebrow = "Udvalgt", children, action }: { title: string; eyebrow?: string; children: React.ReactNode; action?: React.ReactNode }) {
+export default function Carousel({ title, eyebrow, children, action }: { title: string; eyebrow?: string; children: React.ReactNode; action?: React.ReactNode }) {
+  const en = useEn();
+  eyebrow ??= en ? "Selected" : "Udvalgt";
   const ref = useRef<HTMLUListElement>(null);
   const [pos, setPos] = useState({ start: true, end: false, p: 0, w: 1 });
   useEffect(() => {
@@ -26,8 +29,8 @@ export default function Carousel({ title, eyebrow = "Udvalgt", children, action 
         <div className="carousel__actions">
           {action}
           <div className="carousel__nav">
-            <button type="button" onClick={() => go(-1)} aria-label="Forrige" disabled={pos.start}>←</button>
-            <button type="button" onClick={() => go(1)} aria-label="Næste" disabled={pos.end}>→</button>
+            <button type="button" onClick={() => go(-1)} aria-label={en ? "Previous" : "Forrige"} disabled={pos.start}>←</button>
+            <button type="button" onClick={() => go(1)} aria-label={en ? "Next" : "Næste"} disabled={pos.end}>→</button>
           </div>
         </div>
       </div>

@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import Chrome from "@/components/en/Chrome";
 import HeaderEn from "@/components/en/HeaderEn";
 import FooterEn from "@/components/en/FooterEn";
+import { PreviewFlag, SkipLink } from "@/components/Shell";
 import Reveal from "@/components/Reveal";
 import ScrollFX from "@/components/ScrollFX";
 import { ConsentProvider } from "@/components/Consent";
@@ -50,11 +51,9 @@ function RootComponent() {
   const [queryClient] = useState(() => new QueryClient());
   return (
     <QueryClientProvider client={queryClient}>
-      <a className="skip" href="#indhold">Gå til indhold</a>
+      <SkipLink />
       <ConsentProvider>
-        {SHOW_PREVIEW_BANNER && (
-          <div className="preview-flag">Forhåndsvisning. Ure og priser er hentet fra den nuværende webshop og skal gennemgås før lancering.</div>
-        )}
+        {SHOW_PREVIEW_BANNER && <PreviewFlag />}
         <Chrome da={<Header />} en={<HeaderEn />} />
         <main id="indhold">
           <Outlet />

@@ -6,11 +6,11 @@ import { rolexAssets } from "@/data/rolexAssets";
 import CampaignHero from "@/components/CampaignHero";
 import FeatureWatch from "@/components/FeatureWatch";
 import { CountUp, Words } from "@/components/Motion";
-import Hours from "@/components/Hours";
+import Hours, { SpecialHours } from "@/components/Hours";
 import { MapEmbed } from "@/components/Consent";
 export const metadata = {
     title: { absolute: "Knud Pedersen – Ure og smykker i Aarhus | Officiel Rolex-forhandler" },
-    description: "Ure og smykker på Skt. Clemens Torv i Aarhus. Officiel Rolex-forhandler og forhandler af Tudor, Omega, Chopard og flere. Book tid eller service.",
+    description: "Ure og smykker i Aarhus siden 1887 – på Skt. Clemens Torv siden 1967. Officiel Rolex-forhandler og forhandler af Tudor, Omega, Chopard og flere. Book tid eller service.",
     alternates: daAlternates("/"),
 };
 import { business, rolexClockSrc } from "@/lib/site";
@@ -68,7 +68,7 @@ export default function Home() {
       <section className="ed-bleed ed-bleed--first" aria-label="Rolex"><RolexBanner s={rolexAssets.slides[0]} eager/></section>
 
       {/* 2. Hero: mærkernes officielle kampagnebilleder i fuld bredde */}
-      <h1 className="sr-only">Knud Pedersen, ure og smykker på Skt. Clemens Torv i Aarhus siden 1887</h1>
+      <h1 className="sr-only">Knud Pedersen – ure og smykker i Aarhus siden 1887</h1>
       <CampaignHero slides={campaigns}/>
 
       {/* 3. Velkomst (Knud Pedersens egen tekst) */}
@@ -82,7 +82,7 @@ export default function Home() {
             <p className="ed-welcome__sign">Velkommen til Knud Pedersen.</p>
           </div>
           <ul className="ed-facts ed-facts--gold">
-            <li><small>Siden</small><strong><CountUp from={1800} to={1887}/></strong><span>{new Date().getFullYear() - 1887} år på Skt. Clemens Torv i Aarhus</span></li>
+            <li><small>Siden</small><strong><CountUp from={1800} to={1887}/></strong><span>Grundlagt i Vestergade · på Clemens Torv siden 1967</span></li>
             <li><small>Udvalgte</small><strong><CountUp to={brandCount} ms={1200}/></strong><span>Mærker med fabriksgaranti</span></li>
             <li><small>Officiel</small><strong>Rolex</strong><span>Forhandler og autoriseret servicecenter</span></li>
           </ul>
@@ -196,6 +196,7 @@ export default function Home() {
             <h2 id="besoeg">Skt. Clemens Torv 6</h2>
             <p>{business.postalCode} {business.city}, lige ved Aarhus Domkirke.</p>
             <Hours />
+            <SpecialHours />
             <h3 className="h4">Parkering</h3>
             <p className="muted">Butikken ligger ved Domkirken midt i Aarhus. Der er parkeringshuse i gåafstand.</p>
             <div className="btn-row"><Link className="btn" href="/kontakt">Kontakt og rutevejledning</Link></div>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { OpenNow } from "@/components/OpeningToday";
 import { business } from "@/lib/site";
 import Hours, { SpecialHours } from "@/components/Hours";
@@ -5,7 +6,7 @@ import { MapEmbed } from "@/components/Consent";
 
 /** Adresse, åbningstider, kort og booking på engelsk */
 export default function VisitBlock() {
-  const mail = `mailto:${business.email}?subject=${encodeURIComponent("Appointment request")}&body=${encodeURIComponent("Hello Knud Pedersen,\n\nI would like to book an appointment.\n\nPreferred date and time:\nWhat I would like to see (watch, jewellery or service):\nName:\nPhone:\n")}`;
+
   return (
     <section className="section section--sand" id="book" aria-labelledby="visit-h">
       <div className="container split">
@@ -21,7 +22,7 @@ export default function VisitBlock() {
           <Hours en />
           <SpecialHours en />
           <div className="btn-row">
-            <a className="btn" href={mail}>Book an appointment</a>
+            <Link className="btn" href="/en/book">Book an appointment</Link>
             <a className="btn btn--outline" href={`tel:${business.phoneE164}`}>Call +45 {business.phone}</a>
           </div>
         </div>

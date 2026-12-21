@@ -2,20 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { enNav, enToDa } from "@/data/en";
+import { useEffect, useState } from "react";
+import { enNav } from "@/data/en";
 import { business } from "@/lib/site";
+import { daPathOf } from "@/lib/i18n";
+import { openStatus } from "@/components/OpeningToday";
+import { SearchIcon, HeartIcon } from "@/components/Icons";
+import { WishlistCount } from "@/components/Wishlist";
+import { CompareLink } from "@/components/Compare";
 
 /** Menuen på de engelske sider */
 export default function HeaderEn() {
   const path = usePathname() || "/en";
   const [menu, setMenu] = useState(false);
-  const da = enToDa[path] ?? "/";
+  const [today, setToday] = useState<{ open: boolean; text: string } | null>(null);
+  const [here, setHere] = useState({ p: "", q: "" });
+  // Sprogknappen fører til samme side på dansk, inkl. filtre i adressen
+  const da = daPathOf(here.p || path) + here.q;
+  useEffect(() => { setMenu(false); setHere({ p: window.location.pathname, q: window.location.search }); }, [path]);
+  // Filtre i adressen (kataloget skriver dem med replaceState) følger med i sprogknappen
+  useEffect(() => { const f = () => setHere({ p: window.location.pathname, q: window.location.search }); window.addEventListener("kp-url", f); return () => window.removeEventListener("kp-url", f); }, []);
+  useEffect(() => { const t = () => setToday(openStatus(new Date(), true)); t(); const i = setInterval(t, 60_000); return () => clearInterval(i); }, []);
+  useEffect(() => { document.body.style.overflow = menu ? "hidden" : ""; }, [menu]);
   return (
     <>
       <div className="topbar">
         <div className="container">
-          <span className="topbar__open">Watches &amp; jewellery in Aarhus since 1887</span>
+          <span className={`topbar__open${today && !today.open ? " is-closed" : ""}`} suppressHydrationWarning>{today?.text ?? "Opening hours"}</span>
           <span className="topbar__info">
             <a className="topbar__addr" href="/en/visit">{business.street}, {business.postalCode} {business.city}</a>
             <a href={`tel:${business.phoneE164}`}>+45 {business.phone}</a>
@@ -27,13 +40,16 @@ export default function HeaderEn() {
         <button className="burger" type="button" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><span /><span /><span /></button>
         <nav className="nav nav--desktop" aria-label="Main menu">
           {enNav.map((n) => (
-            <Link key={n.href} className="nav__link" href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</Link>
+            <Link key={n.href} className="nav__link" href={n.href} aria-current={path === n.href || (n.href !== "/rolex/discover" && path.startsWith(n.href + "/")) ? "page" : undefined}>{n.label}</Link>
           ))}
         </nav>
         <Link className="logo" href="/en" aria-label="Knud Pedersen, home"><b>KNUD PEDERSEN</b><span>Watches &amp; jewellery · Aarhus</span></Link>
         <div className="head-actions">
+          <Link className="icon-btn" href="/en/search" aria-label="Search"><SearchIcon /></Link>
+          <CompareLink />
+          <Link className="icon-btn" href="/en/wishlist" aria-label="Wishlist"><HeartIcon /><WishlistCount /></Link>
           <Link className="lang-switch" href={da} hrefLang="da" lang="da" aria-label="Dansk version">DA</Link>
-          <Link className="btn btn--sm hide-m" href="/en/visit#book">Book an appointment</Link>
+          <Link className="btn btn--sm hide-m" href="/en/book">Book an appointment</Link>
         </div>
       </div>
       </header>
@@ -44,10 +60,18 @@ export default function HeaderEn() {
             <button className="icon-btn" type="button" aria-label="Close menu" onClick={() => setMenu(false)} autoFocus>✕</button>
           </div>
           <nav aria-label="Mobile menu">
+            <Link className="mm-wish" href="/en/wishlist" onClick={() => setMenu(false)}><HeartIcon /> Wishlist <WishlistCount /></Link>
             {enNav.map((n) => <Link key={n.href} href={n.href} onClick={() => setMenu(false)}>{n.label}</Link>)}
-            <Link href={da} hrefLang="da" onClick={() => setMenu(false)}>Dansk</Link>
+            <Link href="/en/pre-owned" onClick={() => setMenu(false)}>Pre-owned watches</Link>
+            <Link href="/en/compare" onClick={() => setMenu(false)}>Compare watches</Link>
+            <Link href="/en/search" onClick={() => setMenu(false)}>Search</Link>
+            <Link href={da} hrefLang="da" lang="da" onClick={() => setMenu(false)}>Dansk</Link>
           </nav>
-          <Link className="btn" href="/en/visit#book" onClick={() => setMenu(false)}>Book an appointment</Link>
+          <div className="mobile-menu__foot">
+            <Link className="btn" href="/en/book" onClick={() => setMenu(false)}>Book an appointment</Link>
+            <a className="btn btn--outline" href={`tel:${business.phoneE164}`}>Call +45 {business.phone}</a>
+            <p className="muted">{business.street}, {business.postalCode} {business.city}, Denmark</p>
+          </div>
         </div>
       )}
     </>

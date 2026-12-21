@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useEn } from "@/lib/useEn";
 
 /** Ønskeliste gemt i browseren (ingen konto). Gemmer kun produkt-id'er. */
 const KEY = "kp-wishlist-v1";
@@ -28,9 +29,10 @@ export function useWishlist() {
 
 export function HeartButton({ id, label }: { id: string; label: string }) {
   const { has, toggle } = useWishlist();
+  const en = useEn();
   const on = has(id);
   return (
-    <button type="button" className="heart" aria-pressed={on} aria-label={on ? `Fjern ${label} fra ønskelisten` : `Føj ${label} til ønskelisten`} onClick={() => toggle(id)}>
+    <button type="button" className="heart" aria-pressed={on} aria-label={en ? (on ? `Remove ${label} from your wishlist` : `Add ${label} to your wishlist`) : on ? `Fjern ${label} fra ønskelisten` : `Føj ${label} til ønskelisten`} onClick={() => toggle(id)}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" /></svg>
     </button>
   );

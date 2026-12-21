@@ -25,7 +25,7 @@ export default function Kontakt() {
       </section>
       <section className="container" style={{ paddingBottom: 120 }}>
         <div className="grid-12 contact-grid">
-          <div className="contact-grid__form">
+          <div className="contact-grid__form" id="besked">
             <h2>Send en besked</h2>
             <ContactForm />
           </div>

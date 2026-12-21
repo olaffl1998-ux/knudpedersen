@@ -7,10 +7,10 @@ export function JsonLd({ data }: { data: object }) {
 
 export type Crumb = { name: string; href: string };
 
-export function Breadcrumbs({ items }: { items: Crumb[] }) {
-  const all = [{ name: "Forside", href: "/" }, ...items];
+export function Breadcrumbs({ items, en }: { items: Crumb[]; en?: boolean }) {
+  const all = [{ name: en ? "Home" : "Forside", href: en ? "/en" : "/" }, ...items];
   return (
-    <nav className="crumbs" aria-label="Brødkrummer">
+    <nav className="crumbs" aria-label={en ? "Breadcrumbs" : "Brødkrummer"}>
       <ol>
         {all.map((c, i) => (
           <li key={c.href}>

@@ -3,7 +3,7 @@ import { enAlternates } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
 export const metadata = {
     title: "About Knud Pedersen – watches and jewellery in Aarhus",
-    description: "A watch and jewellery store in the centre of Aarhus with its own workshop, Official Rolex and Tudor Retailer and authorised Rolex service centre.",
+    description: "Founded in Vestergade, Aarhus, in 1887 and on Clemens Torv since 1967. A watch and jewellery store with its own workshop, Official Rolex and Tudor Retailer and authorised Rolex service centre.",
     alternates: enAlternates("/en/about"),
 };
 export default function AboutEn() {
@@ -11,7 +11,7 @@ export default function AboutEn() {
       <section className="container page-head jw-head">
         <span className="label">About us</span>
         <h1>Watches and jewellery on Skt. Clemens Torv</h1>
-        <p className="lead">Knud Pedersen is a watch and jewellery store in the centre of Aarhus with its own workshop. We are an Official Rolex and Tudor Retailer and an authorised Rolex service centre.</p>
+        <p className="lead">Knud Pedersen was founded in Vestergade in 1887 and moved to Clemens Torv in 1967. Today we are a watch and jewellery store in the centre of Aarhus with its own workshop. We are an Official Rolex and Tudor Retailer and an authorised Rolex service centre.</p>
       </section>
       <section className="section section--sand">
         <div className="container">

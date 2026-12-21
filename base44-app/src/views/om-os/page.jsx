@@ -5,7 +5,7 @@ import { rolexPageBlocks } from "@/data/rolex";
 import { business } from "@/lib/site";
 export const metadata = {
     title: "Om Knud Pedersen – ur- og smykkeforretning i Aarhus",
-    description: "Knud Pedersens historie fra 1949 til i dag, vores værksted og ledige stillinger. Ur- og smykkeforretning på Skt. Clemens Torv i Aarhus.",
+    description: "Knud Pedersens historie fra grundlæggelsen i Vestergade i 1887 til Skt. Clemens Torv i dag, vores værksted og ledige stillinger.",
     alternates: daAlternates("/om-os"),
 };
 /** Historiske fotos fra Knud Pedersens nuværende hjemmeside */
@@ -29,7 +29,7 @@ function chapters() {
             const p = b[i + 1];
             const m = x.text.match(/^(.*?)\s*(\d{4})$/);
             const name = (m ? m[1] : x.text).toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
-            out.push({ year: m ? m[2] : "", title: name, text: p?.text || "", img });
+            out.push({ year: m ? m[2] : "", title: name, text: (p?.text || "").replace(/ekslusiv/g, "eksklusiv"), img });
             img = undefined;
         }
     }
@@ -44,7 +44,7 @@ export default function OmOs() {
       <section className="container page-head">
         <span className="label">Om Knud Pedersen</span>
         <h1>Ure og smykker på Skt. Clemens Torv</h1>
-        <p className="lead">Knud Pedersen er en ur- og smykkeforretning i Aarhus midtby med eget værksted, officiel Rolex- og Tudor-forhandler og autoriseret Rolex-servicecenter.</p>
+        <p className="lead">Knud Pedersen blev grundlagt i Vestergade i 1887 og kom til Clemens Torv i 1967. I dag er vi en ur- og smykkeforretning i Aarhus midtby med eget værksted, officiel Rolex- og Tudor-forhandler og autoriseret Rolex-servicecenter.</p>
       </section>
 
       <section className="section" aria-labelledby="historie">

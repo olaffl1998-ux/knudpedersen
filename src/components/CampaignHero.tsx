@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useEn } from "@/lib/useEn";
 
 export type Campaign = { href: string; desktop: string; mobile: string; brand: string; title: string; external?: boolean };
 
@@ -25,6 +26,7 @@ function webp(src: string): string {
 }
 
 export default function CampaignHero({ slides }: { slides: Campaign[] }) {
+  const en = useEn();
   const [i, setI] = useState(0);
   // Det forrige billede bliver liggende fuldt synligt under det nye, så overgangen aldrig "dykker" gennem baggrunden
   const [prev, setPrev] = useState(-1);
@@ -81,7 +83,7 @@ export default function CampaignHero({ slides }: { slides: Campaign[] }) {
   const s = slides[i];
 
   return (
-    <section ref={root} className={`cx${paused ? " is-paused" : ""}`} aria-roledescription="karrusel" aria-label="Kampagner fra vores mærker"
+    <section ref={root} className={`cx${paused ? " is-paused" : ""}`} aria-roledescription={en ? "carousel" : "karrusel"} aria-label={en ? "Campaigns from our brands" : "Kampagner fra vores mærker"}
       onFocus={(e) => { if (e.target.matches(":focus-visible")) setPaused(true); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false); }}>
       <div className="cx__stage">
@@ -102,12 +104,12 @@ export default function CampaignHero({ slides }: { slides: Campaign[] }) {
       <div className="cx__cap" aria-live="polite">
         <small key={`b${i}`}>{s.brand}</small>
         <h2 key={`t${i}`}>{s.title}</h2>
-        <Cta c={s} className="cx__link">Opdag</Cta>
+        <Cta c={s} className="cx__link">{en ? "Discover" : "Opdag"}</Cta>
       </div>
       {n > 1 && (
         <div className="cx__dots">
           {slides.map((c, k) => (
-            <button key={c.desktop} type="button" className={k === i ? "is-on" : ""} onClick={() => go(k)} aria-label={`Vis ${c.brand}`} aria-current={k === i || undefined}>
+            <button key={c.desktop} type="button" className={k === i ? "is-on" : ""} onClick={() => go(k)} aria-label={`${en ? "Show" : "Vis"} ${c.brand}`} aria-current={k === i || undefined}>
               <span style={k === i ? { animationDuration: `${DURATION}ms` } : undefined} />
             </button>
           ))}

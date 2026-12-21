@@ -1,3 +1,5 @@
+import { WEEKLY, WEEKLY_GROUPS } from "@/data/hours";
+import { altFor, daPathOf, enPathOf } from "@/lib/i18n";
 /** Engelsk version af siden (til turister og udenlandske kunder). Tekster, der går igen på de engelske sider */
 const T = "/billeder/pics/_thumbs/";
 export const enNav = [
@@ -8,10 +10,9 @@ export const enNav = [
     { href: "/en/about", label: "About" },
     { href: "/en/visit", label: "Visit us" },
 ];
+/** Engelske åbningstider – afledt af src/data/hours.ts */
 export const enHours = [
-    { label: "Monday–Thursday", time: "10:00–17:30" },
-    { label: "Friday", time: "10:00–18:00" },
-    { label: "Saturday", time: "10:00–15:00" },
+    ...WEEKLY_GROUPS.map((g) => ({ label: g.en, time: `${WEEKLY[g.days[0]].opens}–${WEEKLY[g.days[0]].closes}` })),
     { label: "Sunday", time: "Closed" },
 ];
 /** Kort engelsk introduktion til hvert urmærke */
@@ -32,27 +33,18 @@ export const enWatchBrands = [
     { slug: "ole-mathiesen", name: "Ole Mathiesen", text: "Danish design with clean lines." },
 ];
 export const enJewellery = [
-    { href: "/smykker/marselis", name: "Marselis Jewellery", line: "Diamonds in 18 carat gold", text: "Certified diamonds in 18 carat gold: Eternity, Flower, Rainbow Sapphire and tennis bracelets.", img: `${T}0641-0554-4-Marselis--banner_mobile.w640.h640.jpg` },
-    { href: "/smykker/georg-jensen", name: "Georg Jensen", line: "Danish design since 1904", text: "Danish silver and goldsmithing since 1904: Mercy, Offspring, Moonlight Grapes, Reflect, Fusion and Torun.", img: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg` },
-    { href: "/smykker/chopard", name: "Chopard", line: "Happy Diamonds", text: "Happy Diamonds, Happy Hearts and Ice Cube: jewellery with freely moving diamonds and ethical gold.", img: "/brands/chopard/happy-poster.jpg" },
-    { href: "/smykker/gucci", name: "Gucci", line: "Interlocking G", text: "Jewellery in 18 carat gold: Interlocking G, Horsebit, Link to Love and Icon.", img: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg` },
+    { href: "/en/jewellery/marselis", name: "Marselis Jewellery", line: "Diamonds in 18 carat gold", text: "Certified diamonds in 18 carat gold: Eternity, Flower, Rainbow Sapphire and tennis bracelets.", img: `${T}0641-0554-4-Marselis--banner_mobile.w640.h640.jpg` },
+    { href: "/en/jewellery/georg-jensen", name: "Georg Jensen", line: "Danish design since 1904", text: "Danish silver and goldsmithing since 1904: Mercy, Offspring, Moonlight Grapes, Reflect, Fusion and Torun.", img: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg` },
+    { href: "/en/jewellery/chopard", name: "Chopard", line: "Happy Diamonds", text: "Happy Diamonds, Happy Hearts and Ice Cube: jewellery with freely moving diamonds and ethical gold.", img: "/brands/chopard/happy-poster.jpg" },
+    { href: "/en/jewellery/gucci", name: "Gucci", line: "Interlocking G", text: "Jewellery in 18 carat gold: Interlocking G, Horsebit, Link to Love and Icon.", img: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg` },
 ];
 export const enJewelleryTypes = [
-    { href: "/smykker/ringe", label: "Rings" },
-    { href: "/smykker/oereringe", label: "Earrings" },
-    { href: "/smykker/halskaeder", label: "Necklaces" },
-    { href: "/smykker/armbaand", label: "Bracelets" },
+    { href: "/en/jewellery/ringe", label: "Rings" },
+    { href: "/en/jewellery/oereringe", label: "Earrings" },
+    { href: "/en/jewellery/halskaeder", label: "Necklaces" },
+    { href: "/en/jewellery/armbaand", label: "Bracelets" },
     { href: "/vielsesringe", label: "Wedding rings" },
 ];
-/** Engelsk sti ↔ dansk sti, til sprogskifteren og hreflang */
-export const enToDa = {
-    "/en": "/",
-    "/en/watches": "/ure",
-    "/en/jewellery": "/smykker",
-    "/en/service": "/service",
-    "/en/about": "/om-os",
-    "/en/visit": "/kontakt",
-};
-export const daToEn = Object.fromEntries(Object.entries(enToDa).map(([e, d]) => [d, e]));
-export const enAlternates = (en) => ({ canonical: en, languages: { "en": en, "da": enToDa[en] ?? "/" } });
-export const daAlternates = (da) => ({ canonical: da, languages: { "da": da, "en": daToEn[da] ?? "/en" } });
+/** canonical og hreflang (stierne styres af src/lib/i18n.ts) */
+export const enAlternates = (en) => altFor(daPathOf(en), true);
+export const daAlternates = (da) => (enPathOf(da) ? altFor(da, false) : { canonical: da });

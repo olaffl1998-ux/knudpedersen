@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Seo";
 import { WishlistClient } from "@/components/ProductList";
 import { productIndex } from "@/lib/productIndex";
+import { altFor } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Ønskeliste", alternates: { canonical: "/oenskeliste" }, robots: { index: false, follow: true } };
+export const metadata: Metadata = { title: "Ønskeliste", alternates: altFor("/oenskeliste", false), robots: { index: false, follow: true } };
 
 export default function Oenskeliste() {
   return (

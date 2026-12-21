@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import BookingFlow from "@/components/BookingFlow";
 import { Breadcrumbs } from "@/components/Seo";
 import { nonRolexBrands } from "@/data/catalog";
+import { altFor } from "@/lib/i18n";
 export const metadata = {
     title: "Book tid – personlig rådgivning i butikken",
     description: "Book en tid hos Knud Pedersen på Skt. Clemens Torv i Aarhus: se og prøv ure, smykker og vielsesringe, eller aflever dit ur til service.",
-    alternates: { canonical: "/book-tid" },
+    alternates: altFor("/book-tid", false),
 };
 export default function BookTid() {
     return (<>

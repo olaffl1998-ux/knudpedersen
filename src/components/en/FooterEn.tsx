@@ -4,6 +4,8 @@ import { business } from "@/lib/site";
 import { rolexAssets } from "@/data/rolexAssets";
 import { enHours, enNav } from "@/data/en";
 import BackToTop from "../BackToTop";
+import { DaLink } from "../Shell";
+import { CookieSettingsButton } from "../Consent";
 
 /** Bunden på de engelske sider */
 export default function FooterEn() {
@@ -48,9 +50,10 @@ export default function FooterEn() {
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} {business.legalName} · CVR {business.cvr}</span>
         <ul>
-          <li><Link href="/" hrefLang="da">Dansk</Link></li>
+          <li><DaLink /></li>
           <li><Link href="/privatlivspolitik" hrefLang="da">Privacy policy (in Danish)</Link></li>
           <li><Link href="/cookiepolitik" hrefLang="da">Cookie policy (in Danish)</Link></li>
+          <li><CookieSettingsButton /></li>
         </ul>
       </div>
       <BackToTop />

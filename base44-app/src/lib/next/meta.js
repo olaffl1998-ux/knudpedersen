@@ -16,6 +16,7 @@ export function metaHead(mod, params) {
   else if (md.title?.absolute) title = md.title.absolute;
   else if (md.title?.default) title = md.title.default;
   const meta = [{ title }, { property: "og:title", content: md.openGraph?.title || title }];
+  if (md.alternates?.canonical?.startsWith("/en")) meta.push({ property: "og:locale", content: "en_GB" });
   if (md.description) {
     meta.push({ name: "description", content: md.description });
     meta.push({ property: "og:description", content: md.openGraph?.description || md.description });
@@ -26,6 +27,6 @@ export function metaHead(mod, params) {
   const links = md.alternates?.canonical ? [{ rel: "canonical", href: `${SITE_URL}${md.alternates.canonical === "/" ? "" : md.alternates.canonical}` }] : [];
   const langs = md.alternates?.languages ?? {};
   for (const [lang, href] of Object.entries(langs)) links.push({ rel: "alternate", hrefLang: lang, href: `${SITE_URL}${href === "/" ? "" : href}` });
-  if (langs.da) links.push({ rel: "alternate", hrefLang: "x-default", href: `${SITE_URL}${langs.da === "/" ? "" : langs.da}` });
+  if (langs.da && !langs["x-default"]) links.push({ rel: "alternate", hrefLang: "x-default", href: `${SITE_URL}${langs.da === "/" ? "" : langs.da}` });
   return { meta, links };
 }

@@ -1,21 +1,26 @@
+"use client";
 import Link from "@/lib/next/link";
+import { useEn } from "@/lib/useEn";
+import { L, trName } from "@/lib/i18n";
 import { getJewelleryBrand, pieceHref } from "@/data/jewellery";
 import { formatPrice, thumb } from "@/lib/site";
 import { HeartButton } from "./Wishlist";
 export default function PieceCard({ piece }) {
     const brand = getJewelleryBrand(piece.brand);
-    const label = `${brand.name} ${piece.name}`;
+    const en = useEn();
+    const name = trName(piece.name, en);
+    const label = `${brand.name} ${name}`;
     return (<article className="card">
       <div className="card__media">
         {piece.image ? (
-        <img src={thumb(piece.image)} alt={label} loading="lazy" decoding="async"/>) : <div className="ph" aria-hidden="true">[Produktbillede]</div>}
+        <img src={thumb(piece.image)} alt={label} loading="lazy" decoding="async"/>) : <div className="ph" aria-hidden="true">{en ? "[Product image]" : "[Produktbillede]"}</div>}
         <HeartButton id={`smykke:${piece.brand}/${piece.slug}`} label={label}/>
       </div>
       <div className="card__body">
         <span className="card__brand">{brand.name}</span>
-        <Link className="card__name" href={pieceHref(piece)}>{piece.name}</Link>
+        <Link className="card__name" href={L(pieceHref(piece), en)}>{name}</Link>
         {piece.ref && <span className="card__meta">{piece.ref}</span>}
-        <span className="card__price">{piece.price ? <><small>Vejl. pris</small>{formatPrice(piece.price)}</> : "Pris på forespørgsel"}</span>
+        <span className="card__price">{piece.price ? <><small>{en ? "Rec. price" : "Vejl. pris"}</small>{formatPrice(piece.price)}</> : en ? "Price on request" : "Pris på forespørgsel"}</span>
       </div>
     </article>);
 }

@@ -5,6 +5,8 @@ export const metadata = {
     title: "Nyheder og arrangementer",
     description: "Smykkeaftener, nye kollektioner og urmagerdage hos Knud Pedersen på Skt. Clemens Torv i Aarhus.",
     alternates: { canonical: "/nyheder" },
+    // Skjult for søgemaskiner, indtil der er rigtigt indhold (NEWS_LIVE i src/lib/site.ts)
+    robots: { index: false, follow: true },
 };
 export default function Nyheder() {
     return (<>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "@/lib/next/link";
 import { usePathname } from "@/lib/next/navigation";
-import { daToEn } from "@/data/en";
+import { enPathOf } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { mainNav, business, ROLEX_CLOCK_KEY, rolexClockSrc } from "@/lib/site";
 import { watchCategories, jewelleryCategories } from "@/data/categories";
@@ -115,12 +115,18 @@ export default function Header() {
     const [scrolled, setScrolled] = useState(false);
     const [hidden, setHidden] = useState(false);
     const [today, setToday] = useState("");
+    const [here, setHere] = useState({ p: "", q: "" });
     const ref = useRef(null);
     // Menuen lukker først efter et øjeblik, så man kan nå at føre musen ned i den
     const timer = useRef(undefined);
     const openMega = (id) => { window.clearTimeout(timer.current); setMega(id); };
     const closeSoon = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setMega(null), 150); };
-    useEffect(() => { setMega(null); setMenu(false); }, [path]);
+    useEffect(() => { setMega(null); setMenu(false); setHere({ p: window.location.pathname, q: window.location.search }); }, [path]);
+    // Filtre i adressen (kataloget skriver dem med replaceState) følger med i sprogknappen
+    useEffect(() => { const f = () => setHere({ p: window.location.pathname, q: window.location.search }); window.addEventListener("kp-url", f); return () => window.removeEventListener("kp-url", f); }, []);
+    // Sprogknappen fører til samme side på engelsk, inkl. filtre i adressen
+    const cur = here.p || path;
+    const enHref = (enPathOf(cur) ?? "/en") + (enPathOf(cur) ? here.q : "");
     useEffect(() => {
         setToday(todayText());
         let last = window.scrollY;
@@ -184,8 +190,8 @@ export default function Header() {
             <span className="hide-m"><RolexClock /></span>
             <Link className="icon-btn" href="/soeg" aria-label="Søg"><SearchIcon /></Link>
             <CompareLink />
-            <Link className="icon-btn hide-m" href="/oenskeliste" aria-label="Ønskeliste"><HeartIcon /><WishlistCount /></Link>
-            <Link className="lang-switch" href={daToEn[path] ?? "/en"} hrefLang="en" lang="en" aria-label="English version">EN</Link>
+            <Link className="icon-btn" href="/oenskeliste" aria-label="Ønskeliste"><HeartIcon /><WishlistCount /></Link>
+            <Link className="lang-switch" href={enHref} hrefLang="en" lang="en" aria-label="English version">EN</Link>
             <Link className="btn btn--sm hide-m" href="/book-tid">Book tid</Link>
           </div>
         </div>
@@ -196,6 +202,7 @@ export default function Header() {
             <button className="icon-btn" type="button" aria-label="Luk menu" onClick={() => setMenu(false)} autoFocus>✕</button>
           </div>
           <nav aria-label="Mobilmenu">
+            <Link className="mm-wish" href="/oenskeliste"><HeartIcon /> Ønskeliste <WishlistCount /></Link>
             <Link href="/rolex/discover">Rolex</Link>
             <details><summary>Ure</summary><ul><li><Link href="/ure">Alle ure</Link></li>{watchCategories.map((c) => <li key={c.slug}><Link href={`/ure/${c.slug}`}>{c.label}</Link></li>)}<li><Link href="/brugte-ure">Brugte ure</Link></li></ul></details>
             <details className="mm-smykker"><summary>Smykker</summary>
@@ -209,8 +216,8 @@ export default function Header() {
             <Link href="/service">Service &amp; reparation</Link>
             <Link href="/om-os">Om os</Link>
             <Link href="/kontakt">Kontakt</Link>
-            <Link href="/oenskeliste">Ønskeliste</Link>
             <Link href="/sammenlign">Sammenlign ure</Link>
+            <Link href={enHref} hrefLang="en" lang="en">English</Link>
           </nav>
           <div className="mobile-menu__foot">
             <RolexClock />
