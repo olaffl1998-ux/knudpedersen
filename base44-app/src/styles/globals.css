@@ -984,7 +984,7 @@ a:hover { color: var(--ink); }
 .cx__link { margin-top: var(--s1); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 3px; }
 .cx__link:hover { opacity: .6; color: var(--ink); }
 .cx__dots { display: flex; justify-content: center; gap: 10px; padding-bottom: var(--s6); }
-.cx__dots button { width: 36px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.cx__dots button { width: 36px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
 .cx__dots button::before, .cx__dots span { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
 .cx__dots span { background: var(--ink); transform-origin: left; transform: scaleX(0); }
 .cx__dots button.is-on span { animation: cx-bar linear forwards; }
@@ -1188,7 +1188,13 @@ p { color: inherit; }
 .story-card .link-arrow { margin-top: auto; align-self: flex-start; }
 .story-card:hover { color: var(--ink); }
 @media (max-width: 899px) {
-.story-cards { grid-template-columns: 1fr; gap: var(--s6); }
+.story-cards { gap: var(--s3); }
+.story-card h3 { font-size: 19px; }
+.story-card p { font-size: 14px; }
+}
+@media (max-width: 599px) {
+.story-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--s3); }
+.story-cards > li { flex: 0 0 78%; scroll-snap-align: start; }
 }
 /* Mærker */
 /* Smykker i ædle metaller: 12 kolonner, tekst 1–5 og billede 7–12 */
@@ -2114,3 +2120,50 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .mm-wish svg { width: 22px; height: 22px; }
 .mm-wish .count { position: static; margin-left: auto; }
 .pdp__ask { margin: 16px 0 0; }
+
+/* ===== Trin 2: forsiden ===== */
+/* Kompakt intro under Rolex-banneret */
+.hi { background: var(--cream); border-bottom: 1px solid var(--line); }
+.hi__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s8); align-items: center; padding-block: var(--s8); }
+.hi__photo { margin: 0; aspect-ratio: 523 / 300; overflow: hidden; background: var(--sand, #e9e1d3); }
+.hi__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hi__h { font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 2.6vw, 40px); line-height: 1.15; margin: var(--s2) 0 var(--s3); text-wrap: balance; max-width: 22ch; }
+.hi__line { color: var(--grey); margin: 0 0 var(--s5); max-width: 46ch; }
+.hi .btn-row { margin: 0; }
+@media (max-width: 767px) {
+  .hi__in { grid-template-columns: 1fr; gap: var(--s5); padding-block: var(--s6); }
+  .hi__txt { text-align: left; }
+}
+.ed-welcome .ed-statement.ed-statement--quote { text-transform: none; letter-spacing: 0; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.35; max-width: 34ch; }
+
+/* Tidslinje 1887–2019 */
+.ht { padding-block: var(--s12); background: var(--cream); }
+.ht__head { text-align: center; margin-bottom: var(--s8); }
+.ht__head h2 { margin: var(--s2) 0 0; }
+.ht__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s5); position: relative; }
+.ht__item { display: grid; grid-template-rows: auto auto auto 1fr; align-content: start; position: relative; }
+.ht__media { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--sand, #e9e1d3); }
+.ht__media img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.18) contrast(1.02); transition: filter .3s ease; }
+.ht__item:hover .ht__media img { filter: none; }
+.ht__type { display: grid; place-items: center; height: 100%; text-align: center; font-family: var(--font-display); font-size: 20px; letter-spacing: .08em; text-transform: uppercase; color: var(--brass-ink); border: 1px solid var(--line); }
+.ht__year { display: block; font-family: var(--font-display); font-size: clamp(32px, 2.6vw, 44px); font-weight: 300; line-height: 1; color: var(--brass-ink); padding-top: var(--s4); margin-top: var(--s4); border-top: 1px solid var(--brass-ink); }
+.ht__title { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; margin: var(--s2) 0 var(--s1); }
+.ht__text { font-size: 15px; color: var(--grey); margin: 0; }
+.ht__more { text-align: center; margin: var(--s8) 0 0; }
+@media (max-width: 1023px) { .ht__list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s8); } }
+@media (max-width: 767px) {
+  .ht { padding-block: var(--s8); }
+  .ht__list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: var(--s4); padding-bottom: var(--s3); scrollbar-width: thin; }
+  .ht__item { flex: 0 0 72%; scroll-snap-align: start; }
+}
+
+/* Karrusellens pauseknap */
+.cx__pause { width: 32px; height: 32px; margin-left: 8px; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--grey); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; align-self: center; transition: border-color .2s ease; }
+.cx__pause:hover { border-color: var(--ink); }
+.cx__dots { align-items: center; }
+
+/* Samlet servicesektion */
+.svc-mini { list-style: none; margin: var(--s6) 0 0; padding: var(--s5) 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); font-size: 15px; color: var(--grey); }
+.svc-mini strong { color: var(--ink); font-weight: 500; }
+@media (max-width: 767px) { .svc-mini { grid-template-columns: 1fr; gap: var(--s3); } }
+.ht__head .label::after { margin-inline: auto; }

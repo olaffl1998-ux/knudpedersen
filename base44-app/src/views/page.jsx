@@ -5,7 +5,9 @@ import { showroomBrands } from "@/data/brands";
 import { rolexAssets } from "@/data/rolexAssets";
 import CampaignHero from "@/components/CampaignHero";
 import FeatureWatch from "@/components/FeatureWatch";
-import { CountUp, Words } from "@/components/Motion";
+import HomeIntro from "@/components/HomeIntro";
+import HistoryTimeline from "@/components/HistoryTimeline";
+import Reviews from "@/components/Reviews";
 import Hours, { SpecialHours } from "@/components/Hours";
 import { MapEmbed } from "@/components/Consent";
 export const metadata = {
@@ -29,7 +31,6 @@ function RolexBanner({ s, eager }) {
       <span className="rolex-banner__cap"><small>Rolex</small><strong>{s.title}</strong><em>Opdag</em></span>
     </Link>);
 }
-/** [Kundeanmeldelser fra Google eller Trustpilot: navn, dato og kilde leveres af Knud Pedersen] */
 const T = "/billeder/pics/_thumbs/";
 const jewelTiles = [
     { href: "/smykker/marselis", name: "Marselis Jewellery", line: "Diamanter i 18 karat guld", img: "/billeder/shop/R-ASO4-S-GG-Aisling-Ring-Oval-Center-Round-Sides-GG-standing-1200.webp", alt: "Marselis Elegance-ring i guld med diamanter" },
@@ -58,7 +59,6 @@ const campaigns = [
     { brand: "Georg Jensen", title: "Sæsonens smykker", href: "/smykker/georg-jensen", desktop: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_2400x1100px-1.w2400.h880.jpg`, mobile: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg` },
     { brand: "Gucci", title: "Interlocking G", href: "/maerker/gucci", desktop: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_2400x1100.w2400.h880.jpg`, mobile: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg` },
 ];
-const reviews = [];
 export default function Home() {
     const byRef = (ref) => models.find((m) => m.ref === ref && m.image);
     const focus = byRef("1-66-06-04-22-05") ?? pick("glashutte-original")[0];
@@ -67,23 +67,17 @@ export default function Home() {
       {/* 1. Rolex-banner øverst på forsiden (Rolex' krav til officielle forhandlere) */}
       <section className="ed-bleed ed-bleed--first" aria-label="Rolex"><RolexBanner s={rolexAssets.slides[0]} eager/></section>
 
-      {/* 2. Hero: mærkernes officielle kampagnebilleder i fuld bredde */}
-      <h1 className="sr-only">Knud Pedersen – ure og smykker i Aarhus siden 1887</h1>
-      <CampaignHero slides={campaigns}/>
+      {/* 2. Kompakt intro med ægte butiksfoto, H1 og knapper */}
+      <HomeIntro />
 
-      {/* 3. Velkomst (Knud Pedersens egen tekst) */}
+      {/* 3. Velkomst */}
       <section className="ed-intro ed-welcome">
         <div className="container">
-                    <img className="ed-welcome__vignet" src={VIGNET} alt="" width={56} height={64}/>
-          <h2 className="ed-statement"><Words text="Velkommen til vores eksklusive ur- og smykkeforretning i hjertet af Aarhus"/></h2>
-          <div className="ed-welcome__text">
-            <p>Vi er stolte over at kunne præsentere en række af de mest anerkendte urmærker i verden. Vi vejleder med stor passion vores kunder i et kvalitativt og vigtigt valg af ur. Vores urkollektioner er nøje udvalgt til forretningen, så du kan få opfyldt dine drømme og ønsker.</p>
-            <p>I butikken finder du et stort og eksklusivt udvalg af smykker i ædle metaller og med certificerede diamanter. Vi kan vejlede og guide dig i køb og investering af nye eksklusive smykker, hvor du også kan være med til at sætte dit eget personlige præg på smykket. Vi tilbyder også service og reparation af egne smykker og omtrækning af perlekæder.</p>
-            <p className="ed-welcome__sign">Velkommen til Knud Pedersen.</p>
-          </div>
+                    <img className="ed-welcome__vignet" src={VIGNET} alt="" width={56} height={64} loading="lazy"/>
+          <p className="ed-statement ed-statement--quote">Siden 1887 har vi hjulpet aarhusianere med at finde ure og smykker, der holder i generationer. Kom forbi, eller book en time med en rådgiver.</p>
           <ul className="ed-facts ed-facts--gold">
-            <li><small>Siden</small><strong><CountUp from={1800} to={1887}/></strong><span>Grundlagt i Vestergade · på Clemens Torv siden 1967</span></li>
-            <li><small>Udvalgte</small><strong><CountUp to={brandCount} ms={1200}/></strong><span>Mærker med fabriksgaranti</span></li>
+            <li><small>Siden</small><strong>1887</strong><span>Grundlagt i Vestergade · på Clemens Torv siden 1967</span></li>
+            <li><small>Udvalgte</small><strong>{brandCount}</strong><span>Mærker med fabriksgaranti</span></li>
             <li><small>Officiel</small><strong>Rolex</strong><span>Forhandler og autoriseret servicecenter</span></li>
           </ul>
         </div>
@@ -103,23 +97,11 @@ export default function Home() {
       {/* 4b. Ét ur i fokus */}
       {focus && <FeatureWatch model={focus} kicker="I fokus" text="Saksisk urmageri fra Glashütte. Kom forbi og se det asymmetriske Pano-design og det håndoptrukne urværk på nært hold."/>}
 
-      {/* 5. Fra butikken og værkstedet: tre fotos i samme format */}
-      <section className="hp-section hp-stories" aria-labelledby="historier">
-        <div className="container">
-          <div className="hp-head"><span className="label">Butikken</span><h2 id="historier">Fra butikken og værkstedet</h2></div>
-          <ul className="story-cards">
-            {stories.map((st) => (<li key={st.title}>
-                <Link href={st.href} className="story-card">
-                                    <span className="story-card__media"><img src={st.img} alt={st.alt} loading="lazy"/></span>
-                  <h3>{st.title}</h3>
-                  <p>{st.text}</p>
-                  <span className="link-arrow">{st.cta}</span>
-                </Link>
-              </li>))}
-          </ul>
-        </div>
-      </section>
+      {/* 4c. Mærkernes kampagnebilleder (karrusel med pauseknap) */}
+      <CampaignHero slides={campaigns}/>
 
+      {/* 4d. Tidslinje fra "Om os" */}
+      <HistoryTimeline />
 
       {/* 7. Rolex-banner #2 og point of sale-banner */}
       <section className="ed-bleed" aria-label="Rolex hos Knud Pedersen">
@@ -151,15 +133,24 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 9. Værksted og services */}
-      <section className="section section--dark">
+      {/* 9. Service og rådgivning: én samlet sektion */}
+      <section className="hp-section hp-stories" aria-labelledby="historier">
         <div className="container">
-          <div className="section-head"><div><span className="label">Værkstedet</span><h2>Service, der holder i generationer</h2></div><Link className="btn btn--outline-light" href="/service">Service og reparation</Link></div>
-          <ul className="services">
-            <li><h3>Serviceeftersyn</h3><p>Komplet eftersyn af urværk, kasse og lænke efter producentens krav.</p></li>
-            <li><h3>Rolex-service</h3><p>Autoriseret Rolex-servicecenter med Rolex-oplærte urmagere.</p></li>
-            <li><h3>Batteri og rem</h3><p>Batteriskift, tætningstest og ny rem eller lænke, ofte mens du venter.</p></li>
-            <li><h3>Smykkeservice</h3><p>Omtrækning af perlekæder, rensning og tilpasning af ringe.</p></li>
+          <div className="section-head"><div><span className="label">Værkstedet og butikken</span><h2 id="historier">Service, der holder i generationer</h2></div><Link className="btn btn--outline" href="/service">Service og reparation</Link></div>
+          <ul className="story-cards">
+            {stories.map((st) => (<li key={st.title}>
+                <Link href={st.href} className="story-card">
+                                    <span className="story-card__media"><img src={st.img} alt={st.alt} loading="lazy" decoding="async"/></span>
+                  <h3>{st.title}</h3>
+                  <p>{st.text}</p>
+                  <span className="link-arrow">{st.cta}</span>
+                </Link>
+              </li>))}
+          </ul>
+          <ul className="svc-mini">
+            <li><strong>Serviceeftersyn</strong> af urværk, kasse og lænke efter producentens krav</li>
+            <li><strong>Batteri og rem</strong>, ofte mens du venter</li>
+            <li><strong>Smykkeservice</strong>: perlekæder, rensning og tilpasning af ringe</li>
           </ul>
         </div>
       </section>
@@ -177,15 +168,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 11. Anmeldelser: vises først, når rigtige anmeldelser er leveret (ingen opdigtede anmeldelser) */}
-      {reviews.length > 0 && (<section className="section">
-          <div className="container">
-            <div className="section-head"><div><span className="label">Anmeldelser</span><h2>Det siger vores kunder</h2></div></div>
-            <div className="reviews">
-              {reviews.map((r) => (<figure key={r.name + r.date} className="review"><blockquote>{r.text}</blockquote><figcaption className="muted">{r.name}, {r.date} · {r.source}</figcaption></figure>))}
-            </div>
-          </div>
-        </section>)}
+      {/* 11. Ægte Google-anmeldelser: skjult, indtil der er rigtige data */}
+      <Reviews />
 
       {/* 12. Besøg butikken */}
       <section className="section section--white" aria-labelledby="besoeg">

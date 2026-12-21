@@ -4,6 +4,9 @@ import { rolexAssets } from "@/data/rolexAssets";
 import { enAlternates, enJewellery, enWatchBrands } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
 import { showroomBrands } from "@/data/brands";
+import HomeIntro from "@/components/HomeIntro";
+import HistoryTimeline from "@/components/HistoryTimeline";
+import Reviews from "@/components/Reviews";
 export const metadata = {
     title: { absolute: "Knud Pedersen – Watches and jewellery in Aarhus | Official Rolex Retailer" },
     description: "Watches and jewellery in Aarhus, Denmark, since 1887 – on Skt. Clemens Torv since 1967. Official Rolex Retailer and authorised dealer of Tudor, Omega, Breitling, Chopard, Georg Jensen and more.",
@@ -18,11 +21,15 @@ const campaigns = [
     { brand: "Georg Jensen", title: "Jewellery of the season", href: "/en/jewellery/georg-jensen", desktop: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_2400x1100px-1.w2400.h880.jpg`, mobile: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg` },
     { brand: "Gucci", title: "Interlocking G", href: "/en/watches/gucci", desktop: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_2400x1100.w2400.h880.jpg`, mobile: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg` },
 ];
+const stories = [
+    { href: "/en/service", img: "/billeder/pics/Service_billede_forside.webp", alt: "Watchmaker at the bench in Knud Pedersen's workshop", title: "Professional service", text: "Our qualified watchmakers follow the manufacturers' training and are approved to service your watch.", cta: "About service" },
+    { href: "/rolex/servicing", img: "/billeder/pics/Rolex/v7images/discover-rolex-page-assets/discover-rolex-page-assets-landscape/keep-exploring-landscape/rolex-keep-exploring-servicing-2234_rolex-sav_retailers_176_controle-final_mise_heure_v2-landscape.jpg", alt: "Rolex servicing", title: "Authorised Rolex service centre", text: "Our Rolex-trained watchmakers service your Rolex to Rolex's own standards.", cta: "Rolex servicing" },
+    { href: "/en/book", img: "/billeder/pics/Bundslider_Knud-Pedersen_11.jpg", alt: "The staff at Knud Pedersen on Skt. Clemens Torv", title: "Personal advice in the store", text: "Book an appointment and we will have the watches or jewellery ready when you arrive. Appointments last one hour.", cta: "Book an appointment" },
+];
 export default function HomeEn() {
     const s = rolexAssets.slides[0];
     const brandCount = showroomBrands.length;
     return (<>
-      <h1 className="sr-only">Knud Pedersen – watches and jewellery in Aarhus since 1887</h1>
       {/* Rolex først, som på den danske forside. Rolex' billede vises uændret */}
       <section className="ed-bleed ed-bleed--first" aria-label="Rolex">
         <Link href={s.href} className="rolex-banner">
@@ -34,18 +41,13 @@ export default function HomeEn() {
         </Link>
       </section>
 
-      <CampaignHero slides={campaigns}/>
+      <HomeIntro en/>
 
       <section className="ed-intro ed-welcome">
         <div className="container">
-          <h2 className="ed-statement">Welcome to our exclusive watch and jewellery store in the heart of Aarhus</h2>
-          <div className="ed-welcome__text">
-            <p>We are proud to present some of the most renowned watch brands in the world. With great passion we guide our customers through an important choice, and every collection in the store has been carefully selected so you can fulfil your dreams and wishes.</p>
-            <p>In the store you will also find a large and exclusive selection of jewellery in precious metals and with certified diamonds. We offer service and repair of your own watches and jewellery, and we restring pearl necklaces.</p>
-            <p className="ed-welcome__sign">Welcome to Knud Pedersen.</p>
-          </div>
+          <p className="ed-statement ed-statement--quote">Since 1887 we have helped people in Aarhus find watches and jewellery that last for generations. Come by, or book an appointment with an adviser.</p>
           <ul className="ed-facts ed-facts--gold">
-            <li><small>Since</small><strong>1887</strong><span>In the heart of Aarhus</span></li>
+            <li><small>Since</small><strong>1887</strong><span>Founded in Vestergade · on Clemens Torv since 1967</span></li>
             <li><small>Selected</small><strong>{brandCount}</strong><span>Brands with manufacturer&apos;s warranty</span></li>
             <li><small>Official</small><strong>Rolex</strong><span>Retailer and authorised service centre</span></li>
           </ul>
@@ -63,6 +65,10 @@ export default function HomeEn() {
         </div>
       </section>
 
+      <CampaignHero slides={campaigns}/>
+
+      <HistoryTimeline en/>
+
       <section className="hp-section hp-jw" aria-labelledby="en-jewel">
         <div className="container">
           <div className="hp-jw__head"><span className="label">Jewellery</span><h2 id="en-jewel">Jewellery in precious metals</h2><p>Rings, earrings, necklaces and bracelets with certified diamonds from four of the finest jewellery houses.</p></div>
@@ -76,16 +82,28 @@ export default function HomeEn() {
         </div>
       </section>
 
-      <section className="section section--dark">
+      <section className="hp-section hp-stories" aria-labelledby="en-svc">
         <div className="container">
-          <div className="section-head"><div><span className="label">The workshop</span><h2>Service that lasts for generations</h2></div><Link className="btn btn--outline-light" href="/en/service">Service and repair</Link></div>
-          <ul className="services">
-            <li><h3>Full service</h3><p>Complete overhaul of movement, case and bracelet to the manufacturer&apos;s standards.</p></li>
-            <li><h3>Rolex service</h3><p>Authorised Rolex service centre with Rolex-trained watchmakers.</p></li>
-            <li><h3>Battery and strap</h3><p>Battery change, water resistance test and a new strap or bracelet, often while you wait.</p></li>
+          <div className="section-head"><div><span className="label">The workshop and the store</span><h2 id="en-svc">Service that lasts for generations</h2></div><Link className="btn btn--outline" href="/en/service">Service and repair</Link></div>
+          <ul className="story-cards">
+            {stories.map((st) => (<li key={st.title}>
+                <Link href={st.href} className="story-card">
+                                    <span className="story-card__media"><img src={st.img} alt={st.alt} loading="lazy" decoding="async"/></span>
+                  <h3>{st.title}</h3>
+                  <p>{st.text}</p>
+                  <span className="link-arrow">{st.cta}</span>
+                </Link>
+              </li>))}
+          </ul>
+          <ul className="svc-mini">
+            <li><strong>Full service</strong> of movement, case and bracelet to the manufacturer&apos;s standards</li>
+            <li><strong>Battery and strap</strong>, often while you wait</li>
+            <li><strong>Jewellery service</strong>: pearl restringing, cleaning and ring resizing</li>
           </ul>
         </div>
       </section>
+
+      <Reviews en/>
 
       <VisitBlock />
     </>);

@@ -1,0 +1,29 @@
+import Link from "@/lib/next/link";
+import { HISTORY } from "@/data/history";
+/** Tidslinje 1887–2019 med butikkens egne tekster og arkivfotos fra "Om os" */
+export default function HistoryTimeline({ en = false }) {
+    return (<section className="ht" aria-labelledby="ht-h">
+      <div className="container">
+        <div className="ht__head">
+          <span className="label">{en ? "Our history" : "Vores historie"}</span>
+          <h2 id="ht-h">{en ? "Part of Aarhus since 1887" : "En del af Aarhus siden 1887"}</h2>
+        </div>
+        <ol className="ht__list">
+          {HISTORY.map((c) => {
+            const t = en ? c.en : c.da;
+            return (<li key={c.year} className="ht__item">
+                <span className="ht__media">
+                  {c.img
+                    ? <img src={c.img} alt={c.alt ? (en ? c.alt.en : c.alt.da) : ""} loading="lazy" decoding="async"/>
+                    : <span className="ht__type" aria-hidden="true">Vestergade<br />15-17</span>}
+                </span>
+                <span className="ht__year">{c.year}</span>
+                <h3 className="ht__title">{t.title}</h3>
+                <p className="ht__text">{t.short}</p>
+              </li>);
+        })}
+        </ol>
+        <p className="ht__more"><Link className="link-arrow" href={en ? "/en/about" : "/om-os"}>{en ? "Read the full story" : "Læs hele historien"}</Link></p>
+      </div>
+    </section>);
+}

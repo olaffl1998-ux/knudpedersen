@@ -1,6 +1,7 @@
-import Link from "@/lib/next/link";
 import { enAlternates } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
+import { HISTORY } from "@/data/history";
+import { Breadcrumbs } from "@/components/Seo";
 export const metadata = {
     title: "About Knud Pedersen – watches and jewellery in Aarhus",
     description: "Founded in Vestergade, Aarhus, in 1887 and on Clemens Torv since 1967. A watch and jewellery store with its own workshop, Official Rolex and Tudor Retailer and authorised Rolex service centre.",
@@ -8,6 +9,7 @@ export const metadata = {
 };
 export default function AboutEn() {
     return (<>
+      <div className="container"><Breadcrumbs en items={[{ name: "About us", href: "/en/about" }]}/></div>
       <section className="container page-head jw-head">
         <span className="label">About us</span>
         <h1>Watches and jewellery on Skt. Clemens Torv</h1>
@@ -22,11 +24,16 @@ export default function AboutEn() {
           </ul>
         </div>
       </section>
-      <section className="section">
-        <div className="container container--narrow center">
-          <span className="label">Our history</span>
-          <h2>Part of Aarhus since 1887</h2>
-          <p>Read the full story of the store, with photos from the archive, on <Link href="/om-os" hrefLang="da">our Danish history page</Link>.</p>
+      <section className="section" aria-labelledby="history">
+        <div className="container">
+          <div className="section-head"><div><span className="label">History</span><h2 id="history">Our history</h2><p className="lead">{HISTORY[0].en.text}</p></div></div>
+          <ol className="timeline timeline--text">
+            {HISTORY.slice(1).map((c) => (<li key={c.year}>
+                <span className="year">{c.year}</span>
+                <div><h3>{c.en.title}</h3><p>{c.en.text}</p></div>
+                                {c.img ? <img className="timeline__photo" src={c.img} alt={c.alt?.en ?? ""} loading="lazy" decoding="async"/> : <span />}
+              </li>))}
+          </ol>
         </div>
       </section>
       <VisitBlock />
