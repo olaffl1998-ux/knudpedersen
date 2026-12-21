@@ -1,5 +1,6 @@
 "use client";
 import { bookableDays, meetingSlots } from "@/data/hours";
+import { MonthCalendar } from "@/components/MonthCalendar";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -138,6 +139,7 @@ export function RolexAppointment({ subject }: { subject?: string }) {
   const days = useMemo(() => {
     return bookableDays(6).map((x) => new Date(x.y, x.m - 1, x.d));
   }, []);
+  const allowedDays = useMemo(() => new Set(days.map(iso)), [days]);
   const chosen = days.find((d) => iso(d) === v.date);
   const labels = ["Formål", "Tilgængelighed", "Dato og tid", "Dine oplysninger"];
 
@@ -188,12 +190,11 @@ export function RolexAppointment({ subject }: { subject?: string }) {
       )}
       {step === 3 && (
         <>
-          <Field id="rx-date" label="Dato *" error={errors.date}>
-            <select id="rx-date" value={v.date || ""} onChange={(e) => { set("date", e.target.value); set("time", ""); }}>
-              <option value="">Vælg en dato</option>
-              {days.map((d) => <option key={iso(d)} value={iso(d)}>{d.toLocaleDateString("da-DK", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</option>)}
-            </select>
-          </Field>
+          <div className={`rx-field${errors.date ? " err" : ""}`}>
+            <p className="rx-label" id="rx-date-label">Dato *</p>
+            <MonthCalendar allowed={allowedDays} value={v.date} onChange={(d) => { set("date", d); set("time", ""); }} labelledBy="rx-date-label" invalid={!!errors.date} describedBy={errors.date ? "rx-date-err" : undefined} />
+            {errors.date && <p className="rx-error" id="rx-date-err">{errors.date}</p>}
+          </div>
           {chosen && (
             <fieldset className={errors.time ? "err" : ""}>
               <legend>Tidspunkt (møder af én time) *</legend>

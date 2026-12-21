@@ -10,8 +10,8 @@ import Reveal from "@/components/Reveal";
 import ScrollFX from "@/components/ScrollFX";
 import { ConsentProvider } from "@/components/Consent";
 import { JsonLd, storeJsonLd } from "@/components/Seo";
-import { SITE_URL, SHOW_PREVIEW_BANNER } from "@/lib/site";
-import { PreviewFlag, SkipLink } from "@/components/Shell";
+import { SITE_URL, SHOW_PREVIEW_BANNER, business } from "@/lib/site";
+import { MobileBar, PreviewFlag, SkipLink } from "@/components/Shell";
 
 const display = Cormorant_Garamond({ weight: ["300", "400", "500"], subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ weight: ["300", "400", "500"], subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -37,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Chrome da={<Header />} en={<HeaderEn />} />
           <main id="indhold">{children}</main>
           <Chrome da={<Footer />} en={<FooterEn />} />
+          <MobileBar phone={business.phone} tel={business.phoneE164} />
           <Reveal />
           <ScrollFX />
         </ConsentProvider>

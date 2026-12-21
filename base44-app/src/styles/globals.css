@@ -1964,7 +1964,7 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .section--dark, .site-footer, .wish-share { position: relative; }
 .fx-glow::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
   background: radial-gradient(600px circle at var(--gx) var(--gy), rgba(214,180,106,.10), transparent 60%); }
-.section--dark > *, .site-footer > *, .wish-share > * { position: relative; z-index: 1; }
+.section--dark > *, .site-footer > *:not(.back-to-top), .wish-share > * { position: relative; z-index: 1; }
 /* Overskrifter: tynd guldlinje tegnes under, og ord løfter sig ved indlæsning */
 .page-head h1 { animation: fx-rise 1s cubic-bezier(.2,.7,.2,1) both; }
 .page-head .lead { animation: fx-rise 1s .12s cubic-bezier(.2,.7,.2,1) both; }
@@ -2167,3 +2167,21 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .svc-mini strong { color: var(--ink); font-weight: 500; }
 @media (max-width: 767px) { .svc-mini { grid-template-columns: 1fr; gap: var(--s3); } }
 .ht__head .label::after { margin-inline: auto; }
+
+/* ===== Trin 3: fast bundbjælke på mobil ===== */
+.mbar { display: none; }
+@media (max-width: 767px) {
+  .mbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(247, 244, 239, .96); border-top: 1px solid var(--line); backdrop-filter: blur(6px); }
+  .mbar__btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); color: var(--ink); background: transparent; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+  .mbar__btn--main { background: var(--ink); color: var(--cream); }
+  body:has(.mbar) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  body:has(.mbar) .back-to-top { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  /* Dækker aldrig cookieboksen, sammenligningsbjælken eller et felt, man skriver i */
+  body:has(.cookie) .mbar, body:has(.cmp-bar) .mbar { display: none; }
+  /* Mens man skriver: glider væk med det samme og kommer først tilbage lidt efter, så et tryk på
+     "Send" lige efter indtastning aldrig rammer bjælken */
+  .mbar { transition: transform .25s ease .4s, visibility 0s linear .4s; }
+  body:has(:is(input, textarea, select):focus) .mbar { transform: translateY(110%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
+  body:has(.cookie) , body:has(.cmp-bar) { padding-bottom: 0; }
+}
+@media print { .mbar { display: none !important; } }

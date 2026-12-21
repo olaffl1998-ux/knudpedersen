@@ -7,13 +7,13 @@ import Footer from "@/components/Footer";
 import Chrome from "@/components/en/Chrome";
 import HeaderEn from "@/components/en/HeaderEn";
 import FooterEn from "@/components/en/FooterEn";
-import { PreviewFlag, SkipLink } from "@/components/Shell";
+import { MobileBar, PreviewFlag, SkipLink } from "@/components/Shell";
 import Reveal from "@/components/Reveal";
 import ScrollFX from "@/components/ScrollFX";
 import { ConsentProvider } from "@/components/Consent";
 import { JsonLd, storeJsonLd } from "@/components/Seo";
 import NotFoundPage from "@/views/not-found";
-import { SHOW_PREVIEW_BANNER } from "@/lib/site";
+import { SHOW_PREVIEW_BANNER, business } from "@/lib/site";
 import globalsCss from "@/styles/globals.css?url";
 import rolexCss from "@/styles/rolex.css?url";
 
@@ -60,6 +60,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <Chrome da={<Footer />} en={<FooterEn />} />
+        <MobileBar phone={business.phone} tel={business.phoneE164} />
         <Reveal />
         <ScrollFX />
       </ConsentProvider>

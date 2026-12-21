@@ -200,7 +200,7 @@
 .rx-form { display: grid; gap: 16px; }
 .rx-steps { font-size: .875rem; font-weight: 700; color: var(--rx-green); margin: 0; }
 .rx-field { display: grid; gap: 6px; }
-.rx-field label, .rx legend { font-weight: 700; font-size: .9375rem; }
+.rx-field label, .rx-field .rx-label, .rx legend { font-weight: 700; font-size: .9375rem; }
 .rx-field input, .rx-field select, .rx-field textarea { font: inherit; color: var(--rx-brown); min-height: 48px; padding: 10px 14px; border: 1px solid #b9ab9e; border-radius: 4px; background: #fff; width: 100%; }
 .rx-field.err input, .rx-field.err select, .rx-field.err textarea, .rx fieldset.err { border-color: #b3261e; }
 .rx-error { color: #b3261e; font-size: .875rem; margin: 0; }
@@ -269,3 +269,4 @@
 
 /* Rolex-skilte i deres oprindelige størrelse (de findes ikke større), så de ikke bliver slørede */
 .rx .rx-plaque-img { display: block; width: 300px; max-width: 100%; height: auto; margin: 40px auto; }
+.rx-field .rx-label { margin: 0 0 8px; }
