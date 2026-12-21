@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { HeartButton } from "./Wishlist";
 import { CompareBar, CompareButton } from "./Compare";
 import { useEn } from "@/lib/useEn";
+import { thumb } from "@/lib/site";
 /** Forstørrelse i et modalt vindue: klik for at zoome ind, flyt musen eller fingeren for at se detaljer, Esc lukker */
 function Zoom({ src, alt, open, onClose, en }) {
     const ref = useRef(null);
@@ -61,9 +62,9 @@ export default function WatchDetail({ brand, brandSlug, name, variants, initial,
       <div>
         <div className="pdp__media pdp__media--fade">
           {gallery
-            ? <img src={big} alt={alt} className="is-on" loading="eager" width={1000} height={1000}/>
+            ? <img src={big} alt={alt} className="is-on" loading="eager"/>
             : variants.map((x, i) => x.image && (
-            <img key={x.key} src={x.image} alt={i === sel ? `${brand} ${name}, reference ${x.ref}` : ""} aria-hidden={i !== sel} className={i === sel ? "is-on" : ""} loading={i === initial ? "eager" : "lazy"} width={1000} height={1000}/>))}
+            <img key={x.key} src={x.image} alt={i === sel ? `${brand} ${name}, reference ${x.ref}` : ""} aria-hidden={i !== sel} className={i === sel ? "is-on" : ""} loading={i === initial ? "eager" : "lazy"}/>))}
           {big && (<button type="button" className="pdp__zoom" onClick={() => setZoom(true)} aria-label={T("Forstør billedet", "Enlarge the image")}>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" strokeWidth="1.5"/></svg>
             </button>)}
@@ -79,7 +80,7 @@ export default function WatchDetail({ brand, brandSlug, name, variants, initial,
             <ul>
               {variants.map((x, i) => (<li key={x.key}>
                   <button type="button" role="radio" aria-checked={i === sel} className={i === sel ? "is-on" : ""} onClick={() => setSel(i)} title={`${x.strap} · ${x.ref}`}>
-                                        {x.image && <img src={x.image} alt="" loading="eager"/>}
+                                        {x.image && <img src={thumb(x.image)} alt="" loading="eager"/>}
                     <span>{x.strap}</span>
                   </button>
                 </li>))}

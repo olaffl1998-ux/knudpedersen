@@ -7,7 +7,8 @@ export default function ScrollFX() {
     const path = usePathname() || "/";
     const first = useRef(true);
     const bar = useRef(null);
-    useEffect(() => startInteract(), []);
+    // Mus-effekterne (3D-vip, magnet og lys) er slået fra: få, rolige animationer (Trin 5)
+    void startInteract;
     // Ny side starter altid i toppen (med det samme, uden glidende scroll).
     // Ved tilbage/frem-knapperne beholder browseren den tidligere position.
     const popped = useRef(false);

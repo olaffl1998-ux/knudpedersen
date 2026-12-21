@@ -10,7 +10,7 @@ import FooterEn from "@/components/en/FooterEn";
 import { MobileBar, PreviewFlag, SkipLink } from "@/components/Shell";
 import Reveal from "@/components/Reveal";
 import ScrollFX from "@/components/ScrollFX";
-import { ConsentProvider } from "@/components/Consent";
+import { ConsentProvider, ConsentScripts } from "@/components/Consent";
 import { JsonLd, storeJsonLd } from "@/components/Seo";
 import NotFoundPage from "@/views/not-found";
 import { SHOW_PREVIEW_BANNER, business } from "@/lib/site";
@@ -60,6 +60,7 @@ function RootComponent() {
         </main>
         <Chrome da={<Footer />} en={<FooterEn />} />
         <MobileBar phone={business.phone} tel={business.phoneE164} />
+        <ConsentScripts />
         <Reveal />
         <ScrollFX />
       </ConsentProvider>

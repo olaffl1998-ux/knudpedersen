@@ -8,7 +8,7 @@ import HeaderEn from "@/components/en/HeaderEn";
 import FooterEn from "@/components/en/FooterEn";
 import Reveal from "@/components/Reveal";
 import ScrollFX from "@/components/ScrollFX";
-import { ConsentProvider } from "@/components/Consent";
+import { ConsentProvider, ConsentScripts } from "@/components/Consent";
 import { JsonLd, storeJsonLd } from "@/components/Seo";
 import { SITE_URL, SHOW_PREVIEW_BANNER, business } from "@/lib/site";
 import { MobileBar, PreviewFlag, SkipLink } from "@/components/Shell";
@@ -38,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="indhold">{children}</main>
           <Chrome da={<Footer />} en={<FooterEn />} />
           <MobileBar phone={business.phone} tel={business.phoneE164} />
+          <ConsentScripts />
           <Reveal />
           <ScrollFX />
         </ConsentProvider>

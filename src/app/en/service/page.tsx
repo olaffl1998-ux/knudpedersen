@@ -3,6 +3,7 @@ import Link from "next/link";
 import { enAlternates } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
 import { ServicePrices } from "@/components/StoreContent";
+import { Breadcrumbs } from "@/components/Seo";
 
 export const metadata: Metadata = {
   title: "Watch and jewellery service in Aarhus – authorised Rolex service centre",
@@ -22,6 +23,7 @@ const items = [
 export default function ServiceEn() {
   return (
     <>
+      <div className="container"><Breadcrumbs en items={[{ name: "Service", href: "/en/service" }]} /></div>
       <section className="container page-head jw-head">
         <span className="label">Service</span>
         <h1>Service and repair</h1>

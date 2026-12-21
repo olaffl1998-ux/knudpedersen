@@ -97,10 +97,10 @@ export function pieceMeta(brand, piece, en) {
         return {};
     const p = { ...p0, name: trName(p0.name, en) };
     return {
-        title: `${b.name} ${p.name}${p.ref ? ` ${p.ref}` : ""}`,
+        title: `${b.name} ${p.name}${p.ref ? ` ${p.ref}` : ""}${en ? " – jewellery in Aarhus" : ""}`,
         description: en
-            ? `See the ${p.name} from ${b.name} at Knud Pedersen in Aarhus.${p.price ? ` Recommended retail price ${formatPrice(p.price)}.` : ""} Book an appointment to see the piece in the store.`
-            : `Se ${p.name} fra ${b.name} hos Knud Pedersen i Aarhus.${p.price ? ` Vejledende pris ${formatPrice(p.price)}.` : ""} Book tid og se smykket i butikken.`,
+            ? `See the ${p.name}${p.ref ? ` (ref. ${p.ref})` : ""} from ${b.name} at Knud Pedersen in Aarhus.${p.price ? ` Recommended retail price ${formatPrice(p.price)}.` : ""} Book an appointment to see the piece in the store.`
+            : `Se ${p.name}${p.ref ? ` (ref. ${p.ref})` : ""} fra ${b.name} hos Knud Pedersen i Aarhus.${p.price ? ` Vejledende pris ${formatPrice(p.price)}.` : ""} Book tid og se smykket i butikken.`,
         openGraph: p.image ? { images: [p.image] } : undefined,
         alternates: altFor(pieceHref(p0), en),
     };

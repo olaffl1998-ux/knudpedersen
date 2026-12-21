@@ -2,7 +2,7 @@ import Link from "@/lib/next/link";
 import Catalog from "@/components/Catalog";
 import { Breadcrumbs } from "@/components/Seo";
 import { collectionSlug, getModelsForBrand, modelHref, priceBands } from "@/data/catalog";
-import { business, formatPrice } from "@/lib/site";
+import { business, formatPrice, thumb } from "@/lib/site";
 import { toItems } from "@/lib/watchItems";
 import { TudorRail, TudorVideoEl } from "@/components/tudor/TudorClient";
 import { L, tr } from "@/lib/i18n";
@@ -40,7 +40,7 @@ export default function BrandStylePage({ b, s, en = false }) {
         return { g, href: `${base}/${b.slug}/${collectionSlug(c)}`, img: s.collectionImages?.[c] ?? g[0]?.image, own: !!s.collectionImages?.[c] };
     };
     return (<div className={`bs bs--${b.slug}`}>
-      <link rel="stylesheet" href={s.font} precedence="default"/>
+      <link rel="stylesheet" href={s.font}/>
 
       <section className={`bs-hero bs-hero--${s.heroLayout}`}>
         <div className={`bs-hero__media${!s.hero.image && !s.hero.video ? " is-pack" : ""}`}><Media m={!s.hero.image && !s.hero.video ? { ...s.hero, image: byPrice[0]?.image } : s.hero} top/></div>
@@ -66,7 +66,7 @@ export default function BrandStylePage({ b, s, en = false }) {
           <TudorRail label={T(s.featuredTitle, `Selected ${b.name} watches`)}>
             {featured.map((m) => (<li key={m.slug}>
                 <Link className="bs-card" href={L(modelHref(m), en)}>
-                                    <span className="bs-card__img"><img src={m.image} alt={`${b.name} ${m.name}, ${m.ref}`} loading="lazy"/></span>
+                                    <span className="bs-card__img"><img src={thumb(m.image ?? "")} alt={`${b.name} ${m.name}, ${m.ref}`} loading="lazy"/></span>
                   <span className="bs-card__text">
                     {m.collection && m.collection !== m.name && <small>{m.collection}</small>}
                     <strong>{m.name}{m.name === m.collection && ` ${m.ref}`}</strong>

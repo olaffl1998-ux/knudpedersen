@@ -26,7 +26,7 @@ export default function JewelleryStylePage({ b, s, en = false }: { b: JewelleryB
   const featured = [...types.map((t) => byPrice.find((p) => p.type === t)).filter(Boolean), ...byPrice].filter((p, i, a) => a.indexOf(p) === i).slice(0, 10) as typeof byPrice;
   return (
     <div className={`bs bs--${b.slug} bs--smykker`}>
-      <link rel="stylesheet" href={s.font} precedence="default" />
+      <link rel="stylesheet" href={s.font} />
 
       <section className={`bs-hero bs-hero--${s.heroLayout}`}>
         <div className="bs-hero__media"><Media m={s.hero} top /></div>

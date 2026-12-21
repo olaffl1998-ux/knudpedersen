@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { SITE_URL, business } from "@/lib/site";
+import { upcomingSpecial } from "@/data/hours";
+import { STORE_PHOTO } from "@/data/history";
 
 export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
@@ -53,5 +55,11 @@ export const storeJsonLd = {
     opens: o.opens,
     closes: o.closes,
   })),
+  // Lukkedage og særlige åbningstider de næste 120 dage (fra den fælles fil src/data/hours.ts)
+  specialOpeningHoursSpecification: upcomingSpecial(120).map((d) => d.hours
+    ? { "@type": "OpeningHoursSpecification", validFrom: d.date, validThrough: d.date, opens: d.hours.opens, closes: d.hours.closes }
+    : { "@type": "OpeningHoursSpecification", validFrom: d.date, validThrough: d.date, opens: "00:00", closes: "00:00" }),
+  foundingDate: "1887",
+  image: `${SITE_URL}${STORE_PHOTO.src}`,
   sameAs: [business.instagram, business.facebook],
 };

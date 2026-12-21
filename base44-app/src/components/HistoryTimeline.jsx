@@ -8,7 +8,7 @@ export default function HistoryTimeline({ en = false }) {
           <span className="label">{en ? "Our history" : "Vores historie"}</span>
           <h2 id="ht-h">{en ? "Part of Aarhus since 1887" : "En del af Aarhus siden 1887"}</h2>
         </div>
-        <ol className="ht__list">
+        <ol className="ht__list" tabIndex={0} aria-label={en ? "Timeline 1887–2019" : "Tidslinje 1887–2019"}>
           {HISTORY.map((c) => {
             const t = en ? c.en : c.da;
             return (<li key={c.year} className="ht__item">

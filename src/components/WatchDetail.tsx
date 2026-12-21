@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { HeartButton } from "./Wishlist";
 import { CompareBar, CompareButton } from "./Compare";
 import { useEn } from "@/lib/useEn";
+import { thumb } from "@/lib/site";
 
 export type Variant = {
   key: string; href: string; ref: string; image?: string; price: string; size?: string;
@@ -72,10 +73,10 @@ export default function WatchDetail({ brand, brandSlug, name, variants, initial,
         <div className="pdp__media pdp__media--fade">
           {gallery
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={big} alt={alt} className="is-on" loading="eager" width={1000} height={1000} />
+            ? <img src={big} alt={alt} className="is-on" loading="eager" />
             : variants.map((x, i) => x.image && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={x.key} src={x.image} alt={i === sel ? `${brand} ${name}, reference ${x.ref}` : ""} aria-hidden={i !== sel} className={i === sel ? "is-on" : ""} loading={i === initial ? "eager" : "lazy"} width={1000} height={1000} />
+              <img key={x.key} src={x.image} alt={i === sel ? `${brand} ${name}, reference ${x.ref}` : ""} aria-hidden={i !== sel} className={i === sel ? "is-on" : ""} loading={i === initial ? "eager" : "lazy"} />
             ))}
           {big && (
             <button type="button" className="pdp__zoom" onClick={() => setZoom(true)} aria-label={T("Forstør billedet", "Enlarge the image")}>
@@ -102,7 +103,7 @@ export default function WatchDetail({ brand, brandSlug, name, variants, initial,
                 <li key={x.key}>
                   <button type="button" role="radio" aria-checked={i === sel} className={i === sel ? "is-on" : ""} onClick={() => setSel(i)} title={`${x.strap} · ${x.ref}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {x.image && <img src={x.image} alt="" loading="eager" />}
+                    {x.image && <img src={thumb(x.image)} alt="" loading="eager" />}
                     <span>{x.strap}</span>
                   </button>
                 </li>

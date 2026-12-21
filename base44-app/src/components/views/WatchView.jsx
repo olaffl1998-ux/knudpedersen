@@ -78,7 +78,7 @@ export function watchMeta(slug, en) {
     if (!m || !b)
         return {};
     return {
-        title: `${b.name} ${m.name} ${m.ref}`,
+        title: `${b.name} ${m.name} ${m.ref}${en ? " – watch in Aarhus" : ""}`,
         description: en
             ? `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. Recommended retail price ${formatPrice(m.price)}. See the watch and book an appointment at Knud Pedersen in Aarhus.`
             : `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. Vejledende pris ${formatPrice(m.price)}. Se uret og book tid hos Knud Pedersen i Aarhus.`,
@@ -110,7 +110,7 @@ export default function WatchView({ slug, en = false }) {
       {b.slug === "tudor" ? (
         // Tudor: samme opbygning som tudorwatch.com (stort produktbillede, navn med versaler, varianter og garanti)
         <div className="td td-pdp">
-          <link rel="stylesheet" href="/fonts/archivo-wdth-wght-75-100-600-900.css" precedence="default"/>
+          <link rel="stylesheet" href="/fonts/archivo-wdth-wght-75-100-600-900.css"/>
           {detail}
           <ul className="container td-pdp__checks">
             <li><span aria-hidden="true">✓</span>{T("Tudors femårige garanti, som kan overdrages", "Tudor's transferable five-year warranty")}</li>

@@ -28,7 +28,7 @@ export default function TudorPage({ en = false }: { en?: boolean }) {
   const featured = picked.length >= 4 ? picked : byPrice.slice(0, 8);
   return (
     <div className="td">
-      <link rel="stylesheet" href={FONT} precedence="default" />
+      <link rel="stylesheet" href={FONT} />
       <div className="container td-crumbs"><Breadcrumbs en={en} items={[{ name: T("Mærker", "Watches"), href: base }, { name: "Tudor", href: `${base}/tudor` }]} /></div>
       <div hidden dangerouslySetInnerHTML={{ __html: "<!-- Godkendes mod Tudor Retailer Guidelines før lancering -->" }} />
       <TudorHero slides={tudorSlides} />

@@ -2224,3 +2224,36 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .staff img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; margin-bottom: var(--s3); }
 .staff h3 { font-size: 20px; margin: 0 0 4px; }
 .staff p { margin: 0; color: var(--grey); }
+
+/* ===== Trin 5: få, rolige animationer på 200–400 ms og ingen tunge effekter =====
+   Gælder ikke Rolex-sektionerne og ikke karrusellens tidsbjælke (den viser tiden til næste billede). */
+body *:not(.rx *, .cx__dots span, .mbar), body *:not(.rx *)::before, body *:not(.rx *)::after {
+  transition-duration: .3s !important;
+  animation-duration: .35s !important;
+}
+.bx-shimmer::after, .cx__slide.is-on::after { animation: none !important; opacity: 0 !important; }
+.bh__packshot { animation: bh-in .35s var(--ease) both !important; }
+.cx__slide img, .cx__slide.is-on img, .cx__slide.is-prev img { transform: none !important; filter: none !important; }
+.card__media::before, .story-card__media::before, .jw-type__img::before { display: none !important; }
+.card, .hp-jw__tile, .jw-type, .story-card, .ed-tile, .news-card { transform-style: flat; }
+
+/* WCAG 2.2: synligt fokus på mørk baggrund, og fokus skjules aldrig af den faste top eller bundbjælken */
+.section--dark :focus-visible, .cx__cap :focus-visible { outline-color: var(--cream); }
+@media (max-width: 767px) { html:has(.mbar) { scroll-padding-bottom: 80px; } }
+
+/* Smal mobil: logoet må ikke lægge sig over menuknappen eller ikonerne (WCAG 2.2 mål-størrelse) */
+@media (max-width: 420px) {
+  .site-header__in { column-gap: 6px; padding-inline: 14px; }
+  .site-header .icon-btn { width: 40px; }
+  .site-header .burger { width: 40px; }
+  .logo b, .site-header.is-scrolled .logo b { font-size: 15px; letter-spacing: .1em; }
+  .logo span { font-size: 8px; letter-spacing: .12em; }
+}
+@media (max-width: 360px) {
+  .logo span { display: none; }
+  .logo b, .site-header.is-scrolled .logo b { font-size: 14px; letter-spacing: .08em; }
+}
+@media (max-width: 340px) {
+  .logo b, .site-header.is-scrolled .logo b { font-size: 12.5px; letter-spacing: .04em; }
+  .site-header__in { padding-inline: 10px; }
+}

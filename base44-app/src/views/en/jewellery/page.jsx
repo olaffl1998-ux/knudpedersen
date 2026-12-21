@@ -1,6 +1,7 @@
 import Link from "@/lib/next/link";
 import { enAlternates, enJewellery, enJewelleryTypes } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
+import { Breadcrumbs } from "@/components/Seo";
 export const metadata = {
     title: "Jewellery in Aarhus – Marselis, Georg Jensen, Chopard and Gucci",
     description: "Rings, earrings, necklaces and bracelets in precious metals with certified diamonds at Knud Pedersen in Aarhus.",
@@ -8,6 +9,7 @@ export const metadata = {
 };
 export default function JewelleryEn() {
     return (<>
+      <div className="container"><Breadcrumbs en items={[{ name: "Jewellery", href: "/en/jewellery" }]}/></div>
       <section className="container page-head jw-head">
         <span className="label">Jewellery</span>
         <h1>Jewellery in precious metals</h1>

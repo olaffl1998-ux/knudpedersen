@@ -79,3 +79,27 @@ export function MapEmbed({ query, label }) {
       </button>
     </div>);
 }
+/** Statistik- og marketingscripts. Listerne er tomme i dag (siden bruger ingen sporing); scripts, der tilføjes her,
+    indlæses først, når besøgende har givet samtykke til den pågældende kategori. */
+export const CONSENT_SCRIPTS = { statistics: [], marketing: [] };
+export function ConsentScripts() {
+    const { consent } = useConsent();
+    useEffect(() => {
+        if (!consent)
+            return;
+        for (const cat of ["statistics", "marketing"]) {
+            if (!consent[cat])
+                continue;
+            for (const src of CONSENT_SCRIPTS[cat]) {
+                if (document.querySelector(`script[data-consent-src="${src}"]`))
+                    continue;
+                const s = document.createElement("script");
+                s.src = src;
+                s.async = true;
+                s.dataset.consentSrc = src;
+                document.head.appendChild(s);
+            }
+        }
+    }, [consent]);
+    return null;
+}

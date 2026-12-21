@@ -128,7 +128,7 @@ export function CollectionView({ brand, k, en = false }: { brand: string; k: str
   const tudor = b.slug === "tudor";
   return (
     <div className={tudor ? "td td-col" : undefined}>
-      {tudor && <link rel="stylesheet" href="/fonts/archivo-wdth-wght-75-100-600-900.css" precedence="default" />}
+      {tudor && <link rel="stylesheet" href="/fonts/archivo-wdth-wght-75-100-600-900.css" />}
       <div className="container"><Breadcrumbs en={en} items={[{ name: b.name, href: `${base}/${b.slug}` }, { name, href: `${base}/${b.slug}/${k}` }]} /></div>
       <section className="container page-head">
         <span className="label">{b.name}</span>
