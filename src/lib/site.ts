@@ -1,6 +1,17 @@
+import { WEEKLY, WEEKLY_GROUPS } from "@/data/hours";
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://knudpedersen.dk").replace(/\/$/, "");
 
-export const SHOW_PREVIEW_BANNER = process.env.NEXT_PUBLIC_PREVIEW_BANNER !== "false";
+/**
+ * LANCERING – én fælles indstilling.
+ * false: forhåndsvisningsbjælken vises, og hele siden er "noindex" (robots.txt spærrer også).
+ * true: bjælken forsvinder, og søgemaskiner må indeksere siden. Sættes først, når Knud Pedersen skriver, at siden skal lanceres.
+ */
+export const LAUNCHED = false;
+export const SHOW_PREVIEW_BANNER = !LAUNCHED;
+
+/** Nyheder og arrangementer: links vises først, når der er rigtigt indhold på /nyheder */
+export const NEWS_LIVE = false;
 
 export const business = {
   name: "Knud Pedersen",
@@ -16,11 +27,8 @@ export const business = {
   geo: { lat: 56.1563067, lng: 10.2087654 },
   instagram: "https://www.instagram.com/knud_pedersen_ure_og_smykker/",
   facebook: "https://www.facebook.com/urmagerknudpedersen/",
-  openingHours: [
-    { label: "Mandag–torsdag", days: ["Monday", "Tuesday", "Wednesday", "Thursday"], opens: "10:00", closes: "17:30" },
-    { label: "Fredag", days: ["Friday"], opens: "10:00", closes: "18:00" },
-    { label: "Lørdag", days: ["Saturday"], opens: "10:00", closes: "15:00" },
-  ],
+  // Åbningstider styres af src/data/hours.ts
+  openingHours: WEEKLY_GROUPS.map((g) => ({ label: g.da, labelEn: g.en, days: g.schema, opens: WEEKLY[g.days[0]]!.opens, closes: WEEKLY[g.days[0]]!.closes })),
 } as const;
 
 export type NavItem = { href: string; label: string; key: string; mega?: string };

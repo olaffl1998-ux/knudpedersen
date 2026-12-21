@@ -1,4 +1,5 @@
 "use client";
+import { bookableDays, meetingSlots } from "@/data/hours";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -123,13 +124,8 @@ export function RolexMessage({ subject }: { subject?: string }) {
 
 const PURPOSES = ["Køb af et Rolex-ur", "Se et bestemt Rolex-ur", "Serviceeftersyn af mit Rolex", "Andet"];
 
-/** Åbningstider → mødetider af én time */
-function slotsFor(d: Date) {
-  const day = d.getDay();
-  if (day === 0) return [];
-  const last = day === 6 ? 14 : day === 5 ? 17 : 16;
-  return Array.from({ length: last - 10 + 1 }, (_, i) => `${String(10 + i).padStart(2, "0")}:00`);
-}
+/** Åbningstider → mødetider af én time (styres af src/data/hours.ts, inkl. lukkedage) */
+const slotsFor = (d: Date) => meetingSlots(d.getFullYear(), d.getMonth() + 1, d.getDate());
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Book en tid: formål → tilgængelighed → dato og tid → oplysninger → bekræftelse */
@@ -140,11 +136,7 @@ export function RolexAppointment({ subject }: { subject?: string }) {
   const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
   const set = (k: string, x: string) => setV((o) => ({ ...o, [k]: x }));
   const days = useMemo(() => {
-    const out: Date[] = [];
-    const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() + 1);
-    const end = new Date(start); end.setMonth(end.getMonth() + 6);
-    for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) if (slotsFor(d).length) out.push(new Date(d));
-    return out;
+    return bookableDays(6).map((x) => new Date(x.y, x.m - 1, x.d));
   }, []);
   const chosen = days.find((d) => iso(d) === v.date);
   const labels = ["Formål", "Tilgængelighed", "Dato og tid", "Dine oplysninger"];

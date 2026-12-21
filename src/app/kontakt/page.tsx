@@ -3,7 +3,7 @@ import { daAlternates } from "@/data/en";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
-import Hours from "@/components/Hours";
+import Hours, { SpecialHours } from "@/components/Hours";
 import { MapEmbed } from "@/components/Consent";
 import { Breadcrumbs } from "@/components/Seo";
 import { business } from "@/lib/site";
@@ -36,6 +36,7 @@ export default function Kontakt() {
             <p><a href={`tel:${business.phoneE164}`}>Tlf. {business.phone}</a><br /><a href={`mailto:${business.email}`}>{business.email}</a></p>
             <h3 className="label">Åbningstider</h3>
             <Hours />
+            <SpecialHours />
             <p className="muted">Butikken ligger ved Aarhus Domkirke midt i gågadenettet. Der er parkeringshuse i gåafstand, og busserne holder tæt ved.</p>
           </aside>
         </div>

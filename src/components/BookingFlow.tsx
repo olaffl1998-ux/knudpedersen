@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { business } from "@/lib/site";
+import { bookableDays, meetingSlots } from "@/data/hours";
 
 type Brand = { slug: string; name: string };
 const PURPOSES = [
@@ -14,14 +15,9 @@ const PURPOSES = [
 ];
 const STEPS = ["Formål", "Mærke", "Dato og tid", "Dine oplysninger"];
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function slots(d: Date) {
-  const o = business.openingHours.find((h) => (h.days as readonly string[]).includes(DAYS[d.getDay()]));
-  if (!o) return [];
-  const open = parseInt(o.opens), close = parseInt(o.closes);
-  return Array.from({ length: Math.max(0, close - open) }, (_, i) => `${String(open + i).padStart(2, "0")}:00`).filter((t) => parseInt(t) + 1 <= close + (o.closes.endsWith("30") ? 0.5 : 0));
-}
+/** Mødetider af én time (styres af src/data/hours.ts, inkl. lukkedage) */
+const slots = (d: Date) => meetingSlots(d.getFullYear(), d.getMonth() + 1, d.getDate());
 
 function icsFile(date: string, time: string, title: string) {
   const [y, m, d] = date.split("-").map(Number);
@@ -57,11 +53,7 @@ export default function BookingFlow({ brands }: { brands: Brand[] }) {
   }, [brands]);
 
   const days = useMemo(() => {
-    const out: Date[] = [];
-    const s = new Date(); s.setHours(0, 0, 0, 0); s.setDate(s.getDate() + 1);
-    const e = new Date(s); e.setMonth(e.getMonth() + 3);
-    for (const d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) if (slots(d).length) out.push(new Date(d));
-    return out;
+    return bookableDays(3).map((x) => new Date(x.y, x.m - 1, x.d));
   }, []);
   const chosen = days.find((d) => iso(d) === v.date);
   const purposeLabel = PURPOSES.find((p) => p.key === v.purpose)?.label ?? "";

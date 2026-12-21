@@ -8,7 +8,7 @@ import { showroomBrands } from "@/data/brands";
 
 export const metadata: Metadata = {
   title: { absolute: "Knud Pedersen – Watches and jewellery in Aarhus | Official Rolex Retailer" },
-  description: "Watch and jewellery store on Skt. Clemens Torv in Aarhus, Denmark, since 1887. Official Rolex Retailer and authorised dealer of Tudor, Omega, Breitling, Chopard, Georg Jensen and more.",
+  description: "Watches and jewellery in Aarhus, Denmark, since 1887 – on Skt. Clemens Torv since 1967. Official Rolex Retailer and authorised dealer of Tudor, Omega, Breitling, Chopard, Georg Jensen and more.",
   alternates: enAlternates("/en"),
   openGraph: { locale: "en_GB" },
 };
@@ -27,7 +27,7 @@ export default function HomeEn() {
   const brandCount = showroomBrands.length;
   return (
     <>
-      <h1 className="sr-only">Knud Pedersen, watches and jewellery on Skt. Clemens Torv in Aarhus since 1887</h1>
+      <h1 className="sr-only">Knud Pedersen – watches and jewellery in Aarhus since 1887</h1>
       {/* Rolex først, som på den danske forside. Rolex' billede vises uændret */}
       <section className="ed-bleed ed-bleed--first" aria-label="Rolex">
         <Link href={s.href} className="rolex-banner">

@@ -1,6 +1,6 @@
 import { OpenNow } from "@/components/OpeningToday";
 import { business } from "@/lib/site";
-import { enHours } from "@/data/en";
+import Hours, { SpecialHours } from "@/components/Hours";
 import { MapEmbed } from "@/components/Consent";
 
 /** Adresse, åbningstider, kort og booking på engelsk */
@@ -18,9 +18,8 @@ export default function VisitBlock() {
             <strong>{business.name}</strong><br />{business.street}<br />{business.postalCode} {business.city}, Denmark<br />
             <a href={`tel:${business.phoneE164}`}>+45 {business.phone}</a> · <a href={`mailto:${business.email}`}>{business.email}</a>
           </address>
-          <table className="en-hours">
-            <tbody>{enHours.map((h) => <tr key={h.label}><th scope="row">{h.label}</th><td>{h.time}</td></tr>)}</tbody>
-          </table>
+          <Hours en />
+          <SpecialHours en />
           <div className="btn-row">
             <a className="btn" href={mail}>Book an appointment</a>
             <a className="btn btn--outline" href={`tel:${business.phoneE164}`}>Call +45 {business.phone}</a>

@@ -1,6 +1,6 @@
 import { OpenNow } from "@/components/OpeningToday";
 import Link from "next/link";
-import { business } from "@/lib/site";
+import { business, NEWS_LIVE } from "@/lib/site";
 import { rolexAssets } from "@/data/rolexAssets";
 import { CookieSettingsButton } from "./Consent";
 import Newsletter from "./Newsletter";
@@ -48,7 +48,7 @@ export default function Footer() {
           <h2>Om os</h2>
           <ul>
             <li><Link href="/om-os">Vores historie</Link></li>
-            <li><Link href="/nyheder">Nyheder og arrangementer</Link></li>
+            {NEWS_LIVE && <li><Link href="/nyheder">Nyheder og arrangementer</Link></li>}
             <li><Link href="/om-os#vaerksted">Værkstedet</Link></li>
             <li><Link href="/om-os#job">Job hos Knud Pedersen</Link></li>
             <li><Link href="/rolex/knud-pedersen">Rolex hos Knud Pedersen</Link></li>
@@ -79,8 +79,8 @@ export default function Footer() {
         <span>© {new Date().getFullYear()} {business.legalName} · CVR {business.cvr}</span>
         <ul>
           <li><Link href="/handelsbetingelser">Handelsbetingelser</Link></li>
-          <li><Link href="/privatlivspolitik">Persondatapolitik</Link></li>
-          <li><Link href="/cookiepolitik">Cookies og privatlivspolitik</Link></li>
+          <li><Link href="/privatlivspolitik">Privatlivspolitik</Link></li>
+          <li><Link href="/cookiepolitik">Cookiepolitik</Link></li>
           <li><Link href="/tilgaengelighed">Tilgængelighedserklæring</Link></li>
           <li><CookieSettingsButton /></li>
         </ul>

@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
+import { NEWS_LIVE, SITE_URL } from "@/lib/site";
 import { modelHref, models, nonRolexBrands } from "@/data/catalog";
 import { jewelleryBrandList, pieces } from "@/data/jewellery";
 import { rolexAccessories, rolexCollections, rolexModels } from "@/data/rolex";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
-    "/", "/ure", "/maerker", "/smykker", "/vielsesringe", "/brugte-ure", "/service", "/om-os", "/kontakt", "/book-tid", "/en", "/en/watches", "/en/jewellery", "/en/service", "/en/about", "/en/visit", "/ringstoerrelse", "/nyheder",
+    "/", "/ure", "/maerker", "/smykker", "/vielsesringe", "/brugte-ure", "/service", "/om-os", "/kontakt", "/book-tid", "/en", "/en/watches", "/en/jewellery", "/en/service", "/en/about", "/en/visit", "/ringstoerrelse", ...(NEWS_LIVE ? ["/nyheder"] : []),
     "/handelsbetingelser", "/privatlivspolitik", "/cookiepolitik", "/tilgaengelighed",
     ...nonRolexBrands.map((b) => `/maerker/${b.slug}`),
     ...models.map(modelHref),

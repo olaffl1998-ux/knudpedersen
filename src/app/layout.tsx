@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Knud Pedersen – Ure og smykker i Aarhus | Officiel Rolex-forhandler", template: "%s | Knud Pedersen" },
   description:
-    "Ur- og smykkeforretning på Skt. Clemens Torv i Aarhus. Officiel Rolex-forhandler og autoriseret forhandler af Tudor, Omega, Breitling, Chopard og flere. Book et møde eller service.",
+    "Ur- og smykkeforretning i Aarhus siden 1887, på Skt. Clemens Torv siden 1967. Officiel Rolex-forhandler og autoriseret forhandler af Tudor, Omega, Breitling, Chopard og flere. Book et møde eller service.",
   openGraph: { type: "website", locale: "da_DK", siteName: "Knud Pedersen" },
   robots: SHOW_PREVIEW_BANNER ? { index: false, follow: false } : undefined,
 };

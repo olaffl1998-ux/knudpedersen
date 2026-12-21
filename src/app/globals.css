@@ -2058,3 +2058,15 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 @supports (animation-timeline: view()) {
 .section-head h2, .hp-jw__head h2, .ed-head h2 { animation: none !important; }
 }
+
+/* Særlige åbningstider */
+.special-hours { margin: var(--s3) 0; padding: var(--s2) var(--s3); border-left: 2px solid #b8955e; background: rgba(204,191,172,.18); }
+.special-hours__h { font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 8px; }
+.special-hours ul { list-style: none; margin: 0; padding: 0; }
+.special-hours li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; font-size: 15px; }
+.special-hours__day { text-transform: capitalize; }
+.special-hours__day small { text-transform: none; color: var(--grey); font-size: 13px; }
+.special-hours__time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.used-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+.used-grid__aside { border-top: 1px solid var(--line); padding-top: var(--s3); }
+@media (max-width: 900px) { .used-grid { grid-template-columns: 1fr; } }

@@ -1,3 +1,4 @@
+import { WEEKLY, WEEKLY_GROUPS } from "@/data/hours";
 /** Engelsk version af siden (til turister og udenlandske kunder). Tekster, der går igen på de engelske sider */
 const T = "/billeder/pics/_thumbs/";
 
@@ -10,10 +11,9 @@ export const enNav = [
   { href: "/en/visit", label: "Visit us" },
 ] as const;
 
+/** Engelske åbningstider – afledt af src/data/hours.ts */
 export const enHours = [
-  { label: "Monday–Thursday", time: "10:00–17:30" },
-  { label: "Friday", time: "10:00–18:00" },
-  { label: "Saturday", time: "10:00–15:00" },
+  ...WEEKLY_GROUPS.map((g) => ({ label: g.en, time: `${WEEKLY[g.days[0]]!.opens}–${WEEKLY[g.days[0]]!.closes}` })),
   { label: "Sunday", time: "Closed" },
 ];
 
