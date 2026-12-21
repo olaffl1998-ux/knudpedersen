@@ -1,4 +1,5 @@
 import { daAlternates } from "@/data/en";
+import TimelineLine from "@/components/TimelineLine";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Seo";
@@ -66,6 +67,7 @@ export default function OmOs() {
               </li>
             ))}
           </ol>
+          <TimelineLine />
         </div>
       </section>
 

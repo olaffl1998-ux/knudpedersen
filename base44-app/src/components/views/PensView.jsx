@@ -1,3 +1,4 @@
+import ProductZoom from "@/components/ProductZoom";
 import Link from "@/lib/next/link";
 import PenCard from "@/components/PenCard";
 import { Breadcrumbs, JsonLd } from "@/components/Seo";
@@ -76,7 +77,7 @@ export function PenView({ slug, en = false }) {
       <div className="container"><Breadcrumbs en={en} items={[...crumbs(en), { name: p.name, href }]}/></div>
       <section className="container pdp">
         <div className="pdp__media">
-                    {p.image ? <img src={p.image} alt={subject} fetchPriority="high"/> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
+                    {p.image ? <><img src={p.image} alt={subject} fetchPriority="high"/><ProductZoom src={p.image} alt={subject} en={en}/></> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
         </div>
         <div>
           <span className="label">Montblanc</span>

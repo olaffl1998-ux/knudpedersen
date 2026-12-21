@@ -1,3 +1,4 @@
+import TimelineLine from "@/components/TimelineLine";
 import { enAlternates } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
 import { HISTORY } from "@/data/history";
@@ -36,6 +37,7 @@ export default function AboutEn() {
                                 {c.img ? <img className="timeline__photo" src={c.img} alt={c.alt?.en ?? ""} loading="lazy" decoding="async"/> : <span />}
               </li>))}
           </ol>
+          <TimelineLine />
         </div>
       </section>
       <VisitBlock />

@@ -1,40 +1,11 @@
 "use client";
 import Link from "@/lib/next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { HeartButton } from "./Wishlist";
 import { CompareBar, CompareButton } from "./Compare";
+import ProductZoom from "./ProductZoom";
 import { useEn } from "@/lib/useEn";
 import { thumb } from "@/lib/site";
-/** Forstørrelse i et modalt vindue: klik for at zoome ind, flyt musen eller fingeren for at se detaljer, Esc lukker */
-function Zoom({ src, alt, open, onClose, en }) {
-    const ref = useRef(null);
-    const [z, setZ] = useState(false);
-    const [o, setO] = useState("50% 50%");
-    useEffect(() => {
-        const d = ref.current;
-        if (!d)
-            return;
-        if (open && !d.open) {
-            d.showModal();
-            setZ(false);
-        }
-        if (!open && d.open)
-            d.close();
-    }, [open]);
-    const at = (e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        setO(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
-    };
-    return (<dialog ref={ref} className="zoom" aria-label={alt} onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget)
-        onClose(); }}>
-      <button type="button" className="zoom__close" onClick={onClose} aria-label={en ? "Close" : "Luk"}>×</button>
-      <button type="button" className={`zoom__stage${z ? " is-z" : ""}`} aria-label={z ? (en ? "Zoom out" : "Zoom ud") : (en ? "Zoom in" : "Zoom ind")} onClick={(e) => { at(e); setZ(!z); }} onPointerMove={(e) => { if (z)
-        at(e); }}>
-                <img src={src} alt={alt} width={1000} height={1000} style={{ transformOrigin: o }}/>
-      </button>
-      <p className="zoom__hint">{en ? "Click the image to zoom in and out." : "Klik på billedet for at zoome ind og ud."}</p>
-    </dialog>);
-}
 /**
  * Produktvisning med rigtige varianter: samme ur på andre remme/lænker eller med anden urskive.
  * Hver variant er et rigtigt produkt med eget billede, eget referencenummer og egen pris.
@@ -42,7 +13,6 @@ function Zoom({ src, alt, open, onClose, en }) {
 export default function WatchDetail({ brand, brandSlug, name, variants, initial, phone, phoneE164, street }) {
     const [sel, setSel] = useState(initial);
     const [shot, setShot] = useState(0);
-    const [zoom, setZoom] = useState(false);
     const en = useEn();
     const T = (da, e) => (en ? e : da);
     const v = variants[sel];
@@ -65,16 +35,13 @@ export default function WatchDetail({ brand, brandSlug, name, variants, initial,
             ? <img src={big} alt={alt} className="is-on" loading="eager"/>
             : variants.map((x, i) => x.image && (
             <img key={x.key} src={x.image} alt={i === sel ? `${brand} ${name}, reference ${x.ref}` : ""} aria-hidden={i !== sel} className={i === sel ? "is-on" : ""} loading={i === initial ? "eager" : "lazy"}/>))}
-          {big && (<button type="button" className="pdp__zoom" onClick={() => setZoom(true)} aria-label={T("Forstør billedet", "Enlarge the image")}>
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" strokeWidth="1.5"/></svg>
-            </button>)}
+          {big && <ProductZoom src={big} alt={alt} en={en}/>}
         </div>
         {gallery && (<ul className="pdp__thumbs" aria-label={T("Billeder", "Images")}>
             {gallery.map((g, i) => (<li key={g}><button type="button" aria-current={i === shot || undefined} aria-label={`${T("Billede", "Image")} ${i + 1}`} onClick={() => setShot(i)}>
                                 <img src={g} alt="" loading="lazy"/>
               </button></li>))}
           </ul>)}
-        {big && <Zoom src={big} alt={alt} open={zoom} onClose={() => setZoom(false)} en={en}/>}
         {variants.length > 1 && (<div className="variants" role="radiogroup" aria-label={T("Vælg rem, lænke eller udførelse", "Choose strap, bracelet or version")}>
             <p className="variants__head"><span>{T("Vælg rem, lænke eller udførelse", "Choose strap, bracelet or version")}</span><b>{v.strap}</b></p>
             <ul>

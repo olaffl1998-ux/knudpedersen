@@ -1,5 +1,6 @@
 import Link from "@/lib/next/link";
 import { HISTORY } from "@/data/history";
+import TimelineLine from "./TimelineLine";
 /** Tidslinje 1887–2019 med butikkens egne tekster og arkivfotos fra "Om os" */
 export default function HistoryTimeline({ en = false }) {
     return (<section className="ht" aria-labelledby="ht-h">
@@ -8,7 +9,7 @@ export default function HistoryTimeline({ en = false }) {
           <span className="label">{en ? "Our history" : "Vores historie"}</span>
           <h2 id="ht-h">{en ? "Part of Aarhus since 1887" : "En del af Aarhus siden 1887"}</h2>
         </div>
-        <ol className="ht__list" tabIndex={0} aria-label={en ? "Timeline 1887–2019" : "Tidslinje 1887–2019"}>
+        <ol className="ht__list" aria-label={en ? "Timeline 1887–2019" : "Tidslinje 1887–2019"}>
           {HISTORY.map((c) => {
             const t = en ? c.en : c.da;
             return (<li key={c.year} className="ht__item">
@@ -23,6 +24,7 @@ export default function HistoryTimeline({ en = false }) {
               </li>);
         })}
         </ol>
+        <TimelineLine />
         <p className="ht__more"><Link className="link-arrow" href={en ? "/en/about" : "/om-os"}>{en ? "Read the full story" : "Læs hele historien"}</Link></p>
       </div>
     </section>);

@@ -1,3 +1,4 @@
+import ProductZoom from "@/components/ProductZoom";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PenCard from "@/components/PenCard";
@@ -90,7 +91,7 @@ export function PenView({ slug, en = false }: { slug: string; en?: boolean }) {
       <section className="container pdp">
         <div className="pdp__media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {p.image ? <img src={p.image} alt={subject} fetchPriority="high" /> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
+          {p.image ? <><img src={p.image} alt={subject} fetchPriority="high" /><ProductZoom src={p.image} alt={subject} en={en} /></> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
         </div>
         <div>
           <span className="label">Montblanc</span>

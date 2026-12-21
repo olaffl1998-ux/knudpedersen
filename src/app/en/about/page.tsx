@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import TimelineLine from "@/components/TimelineLine";
 import { enAlternates } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
 import { HISTORY } from "@/data/history";
@@ -43,6 +44,7 @@ export default function AboutEn() {
               </li>
             ))}
           </ol>
+          <TimelineLine />
         </div>
       </section>
       <VisitBlock />

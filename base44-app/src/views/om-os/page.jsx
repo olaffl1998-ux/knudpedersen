@@ -1,4 +1,5 @@
 import { daAlternates } from "@/data/en";
+import TimelineLine from "@/components/TimelineLine";
 import Link from "@/lib/next/link";
 import { Breadcrumbs } from "@/components/Seo";
 import { rolexPageBlocks } from "@/data/rolex";
@@ -58,6 +59,7 @@ export default function OmOs() {
                                 {HISTORY_PHOTOS[c.year] ? <img className="timeline__photo" src={HISTORY_PHOTOS[c.year]} alt={`Knud Pedersen, ${c.title} ${c.year}`} loading="eager"/> : <span />}
               </li>))}
           </ol>
+          <TimelineLine />
         </div>
       </section>
 

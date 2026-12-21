@@ -1,3 +1,4 @@
+import ProductZoom from "@/components/ProductZoom";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getJewelleryBrand, getPiece, jewelleryBrandList, pieceHref, pieceTypes, pieces, piecesFor } from "@/data/jewellery";
@@ -153,7 +154,7 @@ export function PieceView({ brand, piece, en = false }: { brand: string; piece: 
       <section className="container pdp">
         <div className="pdp__media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {p.image ? <img src={p.image} alt={subject} fetchPriority="high" /> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
+          {p.image ? <><img src={p.image} alt={subject} fetchPriority="high" /><ProductZoom src={p.image} alt={subject} en={en} /></> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
         </div>
         <div>
           <span className="label">{b.name}</span>

@@ -365,7 +365,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .empty { padding: var(--s8) 0; text-align: center; }
 /* Produktside */
 .pdp { display: grid; grid-template-columns: 7fr 5fr; gap: var(--s8); align-items: start; padding-top: var(--s4); }
-.pdp__media { background: var(--white); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; position: sticky; top: calc(var(--header-h) + 16px); }
+.pdp__media { background: var(--white); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+.pdp > :first-child { position: sticky; top: calc(var(--header-h) + 16px); }
 .pdp__media img { max-height: 100%; object-fit: contain; padding: 6%; }
 .pdp h1 { font-size: clamp(36px, 4vw, 56px); margin-bottom: var(--s1); }
 .pdp__price { font-size: 20px; margin: var(--s3) 0; }
@@ -376,7 +377,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .specs dd { margin: 2px 0 0; }
 @media (max-width: 1023px) {
 .pdp { grid-template-columns: 1fr; gap: var(--s5); }
-.pdp__media { position: static; }
+.pdp > :first-child { position: relative; top: auto; }
 }
 @media (max-width: 560px) {
 .specs { grid-template-columns: 1fr; }
@@ -872,7 +873,6 @@ html { scroll-behavior: auto; }
 .bh__text > *, .bh__packshot, .bh--photo .bh__media picture img { animation: none !important; }
 }
 /* Produktside: billedet tones blødt over, når man vælger en anden udførelse */
-.pdp__media--fade { position: relative; }
 .pdp__media--fade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: scale(.97); transition: opacity .6s var(--ease), transform .8s var(--ease); }
 .pdp__media--fade img.is-on { opacity: 1; transform: none; }
 .pdp__price-val { display: inline-block; animation: hx-up .5s var(--ease) both; }
@@ -2151,11 +2151,8 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .ht__title { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; margin: var(--s2) 0 var(--s1); }
 .ht__text { font-size: 15px; color: var(--grey); margin: 0; }
 .ht__more { text-align: center; margin: var(--s8) 0 0; }
-@media (max-width: 1023px) { .ht__list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s8); } }
 @media (max-width: 767px) {
   .ht { padding-block: var(--s8); }
-  .ht__list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: var(--s4); padding-bottom: var(--s3); scrollbar-width: thin; }
-  .ht__item { flex: 0 0 72%; scroll-snap-align: start; }
 }
 
 /* Karrusellens pauseknap */
@@ -2188,7 +2185,6 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 @media print { .mbar { display: none !important; } }
 
 /* ===== Trin 4: produktsiden ===== */
-.pdp__media { position: relative; }
 .pdp__zoom { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--ink); border-radius: 50%; background: rgba(255, 255, 255, .9); color: var(--ink); cursor: zoom-in; z-index: 2; transition: background-color .2s ease; }
 .pdp__zoom:hover { background: var(--white); }
 .pdp__media img.is-on { cursor: default; }
@@ -2201,13 +2197,7 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .zoom::backdrop { background: rgba(20, 16, 12, .72); }
 .zoom[open] { animation: zoom-in .25s ease; }
 @keyframes zoom-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
-.zoom__stage { display: block; width: 100%; aspect-ratio: 1; max-height: calc(92vh - 48px); margin: 0 auto; padding: 0; border: 0; background: var(--stage); overflow: hidden; cursor: zoom-in; }
-.zoom__stage.is-z { cursor: zoom-out; }
-.zoom__stage img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform .3s ease; }
-.zoom__stage.is-z img { transform: scale(2.2); transition: transform .3s ease, transform-origin 0s; }
 .zoom__close { position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; border: 1px solid var(--ink); border-radius: 50%; background: var(--white); font-size: 24px; line-height: 1; cursor: pointer; }
-.zoom__hint { margin: 0; padding: 12px 16px; font-size: 13px; color: var(--grey); text-align: center; }
-@media (prefers-reduced-motion: reduce) { .zoom[open], .zoom__stage img { animation: none; transition: none; } }
 
 /* Smykkefiltre */
 .jf { display: grid; gap: var(--s4); margin: 0 0 var(--s8); padding: var(--s5) 0; border-block: 1px solid var(--line); }
@@ -2354,3 +2344,43 @@ body *:not(.rx *, .cx__dots span, .mbar), body *:not(.rx *)::before, body *:not(
 .cal-add__m a { display: flex; align-items: center; min-height: 48px; padding: 8px 20px; text-decoration: none; }
 .cal-add__m a + a { border-top: 1px solid var(--line); }
 .cal-add__m a:hover { background: var(--sand); }
+
+/* Forstørrelse af produktbilleder */
+.zoom__stage { width: 100%; height: min(92vw, 920px, calc(92vh - 60px)); background: var(--stage); overflow: hidden; cursor: zoom-in; touch-action: none; user-select: none; -webkit-user-select: none; }
+.zoom__stage.is-z { cursor: zoom-out; }
+.zoom__stage img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; will-change: transform; transition-property: none !important; -webkit-user-drag: none; }
+.zoom__bar { display: flex; justify-content: center; align-items: center; gap: 12px; height: 60px; padding: 0 12px; }
+.zoom__bar button { width: 44px; height: 44px; border: 1px solid var(--ink); border-radius: 50%; background: none; font-size: 22px; line-height: 1; cursor: pointer; }
+.zoom__bar button:disabled { opacity: .35; cursor: default; }
+.zoom__hint { margin: 0; font-size: 14px; color: var(--grey); text-align: center; }
+.zoom__f { display: none; }
+@media (hover: none) { .zoom__f { display: inline; } .zoom__m { display: none; } }
+@media (max-width: 767px) { .zoom { width: 100vw; height: 100dvh; max-height: none; margin: 0; } .zoom__stage { height: calc(100dvh - 60px); } }
+@media (prefers-reduced-motion: reduce) { .zoom[open] { animation: none; } }
+.loupe { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+@media (hover: hover) and (pointer: fine) { .loupe { cursor: none; } }
+@media (hover: none) { .loupe { display: none; } }
+.loupe__g { position: absolute; border-radius: 50%; border: var(--kp-line) solid var(--kp-gold); background-color: #fff; background-repeat: no-repeat; box-shadow: 0 10px 30px -14px rgb(31 28 26 / .5); pointer-events: none; }
+
+/* Levende tidslinje: guldstregen (--f = hvor langt den er nået ved hvert årstal) */
+.ht__year { position: relative; }
+.tl-on .ht__year::before { content: ""; position: absolute; top: -1px; left: 0; width: calc(100% + var(--s5)); height: 2px; background: var(--kp-gold); transform: scaleX(var(--f, 0)); transform-origin: left; }
+.tl-on > li:last-child .ht__year::before { width: 100%; }
+.tl-on .ht__media, .tl-on .ht__title, .tl-on .ht__text, .tl-on.timeline--text li > div, .tl-on.timeline--text .timeline__photo { opacity: .4; transition: opacity .6s var(--kp-ease); }
+.tl-on .is-in .ht__media, .tl-on .is-in .ht__title, .tl-on .is-in .ht__text, .tl-on.timeline--text .is-in > div, .tl-on.timeline--text .is-in .timeline__photo { opacity: 1; }
+.tl-on .ht__year, .tl-on.timeline--text .year { transition: color .4s ease; }
+.tl-on .is-now .ht__year, .tl-on.timeline--text .is-now .year { color: var(--ink); }
+.timeline--text > li { position: relative; padding-left: 36px; }
+.timeline--text > li::before, .timeline--text > li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.timeline--text > li::after { width: 2px; background: var(--kp-gold); transform: scaleY(var(--f, 1)); transform-origin: top; }
+@media (max-width: 1023px) {
+  .ht__list { grid-template-columns: 1fr; gap: 0; max-width: 680px; margin-inline: auto; }
+  .ht__item { grid-template-columns: minmax(104px, 34%) 1fr; grid-template-rows: auto auto 1fr; column-gap: var(--s3); padding: 0 0 var(--s6) 28px; }
+  .ht__item::before, .ht__item::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .ht__item::after { width: 2px; background: var(--kp-gold); transform: scaleY(var(--f, 1)); transform-origin: top; }
+  .ht__item:last-child { padding-bottom: 0; }
+  .ht__media { grid-row: 1 / 4; align-self: start; }
+  .ht__year { grid-column: 2; border: 0; padding: 0; margin: 0; }
+  .tl-on .ht__year::before { content: none; }
+  .ht__title, .ht__text { grid-column: 2; }
+}

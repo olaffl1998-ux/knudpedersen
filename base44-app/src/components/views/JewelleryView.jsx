@@ -1,3 +1,4 @@
+import ProductZoom from "@/components/ProductZoom";
 import Link from "@/lib/next/link";
 import { getJewelleryBrand, getPiece, jewelleryBrandList, pieceHref, pieceTypes, pieces, piecesFor } from "@/data/jewellery";
 import PieceCard from "@/components/PieceCard";
@@ -141,7 +142,7 @@ export function PieceView({ brand, piece, en = false }) {
       <div className="container"><Breadcrumbs en={en} items={[{ name: T("Smykker", "Jewellery"), href: L("/smykker", en) }, { name: b.name, href: L(`/smykker/${b.slug}`, en) }, { name: p.name, href }]}/></div>
       <section className="container pdp">
         <div className="pdp__media">
-                    {p.image ? <img src={p.image} alt={subject} fetchPriority="high"/> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
+                    {p.image ? <><img src={p.image} alt={subject} fetchPriority="high"/><ProductZoom src={p.image} alt={subject} en={en}/></> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
         </div>
         <div>
           <span className="label">{b.name}</span>
