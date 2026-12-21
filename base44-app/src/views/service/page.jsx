@@ -3,6 +3,7 @@ import Link from "@/lib/next/link";
 import { Breadcrumbs, JsonLd } from "@/components/Seo";
 import { OpenNow } from "@/components/OpeningToday";
 import { business, SITE_URL } from "@/lib/site";
+import { ServicePrices } from "@/components/StoreContent";
 export const metadata = {
     title: "Urmager og service i Aarhus – reparation af ure og smykker",
     description: "Certificerede urmagere og guldsmede på Skt. Clemens Torv i Aarhus. Service og reparation af ure, 2 års garanti og kun originale dele. Smykkeservice, perlekæder og omsmeltning af guld. Autoriseret Rolex-servicecenter.",
@@ -108,6 +109,7 @@ export default function Service() {
         </div>
       </section>
 
+      <ServicePrices />
       <section className="section section--sand">
         <div className="container svc-price">
           <div className="svc-price__media"><img src={TEAM_IMG} alt="Medarbejderne hos Knud Pedersen på Skt. Clemens Torv" width={320} height={360} loading="lazy" decoding="async"/></div>

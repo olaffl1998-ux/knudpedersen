@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { enAlternates } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
+import { ServicePrices } from "@/components/StoreContent";
 
 export const metadata: Metadata = {
   title: "Watch and jewellery service in Aarhus – authorised Rolex service centre",
@@ -30,6 +31,7 @@ export default function ServiceEn() {
         <ul className="services services--3">{items.map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ul>
         <p className="en-note">Read about Rolex servicing on <Link href="/rolex/servicing" hrefLang="da">our Rolex pages</Link> (in Danish).</p>
       </section>
+      <ServicePrices en />
       <VisitBlock />
     </>
   );

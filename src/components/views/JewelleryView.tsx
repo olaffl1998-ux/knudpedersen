@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getJewelleryBrand, getPiece, jewelleryBrandList, pieceHref, pieceTypes, pieces, piecesFor } from "@/data/jewellery";
 import PieceCard from "@/components/PieceCard";
+import JewelleryFilter from "@/components/JewelleryFilter";
 import { Breadcrumbs, JsonLd } from "@/components/Seo";
 import BrandHero from "@/components/BrandHero";
 import { jewelleryMedia } from "@/data/brandMedia";
@@ -47,6 +48,7 @@ function CategoryView({ slug, en }: { slug: string; en: boolean }) {
         </ul></nav>
       </section>
       <div className="container" style={{ paddingBottom: 120 }}>
+        <JewelleryFilter pieces={list}>
         {jewelleryBrandList.map((b) => {
           const group = list.filter((p) => p.brand === b.slug);
           if (!group.length) return null;
@@ -57,6 +59,7 @@ function CategoryView({ slug, en }: { slug: string; en: boolean }) {
             </section>
           );
         })}
+        </JewelleryFilter>
       </div>
     </>
   );
@@ -76,6 +79,7 @@ export function JewelleryView({ slug, en = false }: { slug: string; en?: boolean
       </BrandHero>
       <div className="container"><Breadcrumbs en={en} items={[{ name: T("Smykker", "Jewellery"), href: L("/smykker", en) }, { name: b.name, href: L(`/smykker/${b.slug}`, en) }]} /></div>
       <div className="container" style={{ paddingBottom: 120 }}>
+        <JewelleryFilter pieces={list}>
         {pieceTypes.map((t) => {
           const group = list.filter((p) => p.type === t);
           if (!group.length) return null;
@@ -86,6 +90,7 @@ export function JewelleryView({ slug, en = false }: { slug: string; en?: boolean
             </section>
           );
         })}
+        </JewelleryFilter>
       </div>
     </>
   );

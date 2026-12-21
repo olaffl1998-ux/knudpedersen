@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Seo";
 import PieceCard from "@/components/PieceCard";
+import JewelleryFilter from "@/components/JewelleryFilter";
 import { pieceHref, pieceTypes, piecesFor, type JewelleryBrand } from "@/data/jewellery";
 import type { JewelleryStyle } from "@/data/brandStyles";
 import { business, formatPrice, thumb } from "@/lib/site";
@@ -122,12 +123,14 @@ export default function JewelleryStylePage({ b, s, en = false }: { b: JewelleryB
             <div><p className="bs-eyebrow bs-eyebrow--dark">{T("Udvalget i butikken", "In the store")}</p><h2 className="bs-h2">{T(`Alle ${b.name}-smykker`, `All ${b.name} jewellery`)}</h2></div>
             <Link className="bs-btn" href={book}>{T("Book en tid", "Book an appointment")}</Link>
           </div>
+          <JewelleryFilter pieces={list}>
           {types.map((t) => (
             <section key={t} className="bs-type" id={anchor(t)} aria-labelledby={`${anchor(t)}-h`}>
               <h3 className="bs-h3" id={`${anchor(t)}-h`}>{tr(t, en)}</h3>
               <ul className="cards">{list.filter((p) => p.type === t).map((p) => <li key={p.slug}><PieceCard piece={p} /></li>)}</ul>
             </section>
           ))}
+          </JewelleryFilter>
         </div>
       </section>
 

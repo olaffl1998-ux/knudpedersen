@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getBrand, getModelByKey, getModelsForBrand, modelHref, modelKey, models, type Model } from "@/data/catalog";
+import { genderOf, getBrand, getModelByKey, getModelsForBrand, modelHref, modelKey, models, type Model } from "@/data/catalog";
 import WatchDetail, { type Variant } from "@/components/WatchDetail";
 import ModelCard from "@/components/ModelCard";
 import { Breadcrumbs, JsonLd } from "@/components/Seo";
@@ -19,9 +19,41 @@ function strapLabel(m: Model): string {
   const on = m.specs["Leveres på"];
   return on === "Lænke" ? "Lænke" : on === "Rem" ? "Rem" : on || "Udførelse";
 }
+/** Kort beskrivelse, kun ud fra urets egne data. Mangler et felt, udelades det */
+const CASE: Record<string, [string, string]> = { "Stål": ["stål", "Steel"], "Guld": ["guld", "Gold"], "Titanium": ["titanium", "Titanium"], "Stål og guld": ["stål og guld", "Steel and gold"], "Bronze": ["bronze", "Bronze"], "Sølv": ["sølv", "Silver"], "Keramik": ["keramik", "Ceramic"], "Rosaguld": ["rosaguld", "Rose gold"], "Carbon": ["carbon", "Carbon"] };
+function movement(v: string, en: boolean): string {
+  const [kind, ...rest] = v.split(", ");
+  const base: Record<string, [string, string]> = { Automatik: ["automatisk urværk", "automatic movement"], "Manuelt optræk": ["håndoptrukket urværk", "hand-wound movement"], Mekanisk: ["mekanisk urværk", "mechanical movement"], Quartz: ["quartzurværk", "quartz movement"], Solargraph: ["Solargraph-urværk", "Solargraph movement"] };
+  const b = base[kind]; if (!b) return "";
+  return (en ? b[1] : b[0]) + (rest.length ? ` (${rest.join(", ")})` : "");
+}
+export function describe(m: Model, en: boolean): string {
+  const s = m.specs, parts: string[] = [];
+  const c = s["Kasse"] && CASE[s["Kasse"]];
+  if (c) parts.push(en ? `${c[1]} case${m.size ? `, ${m.size}` : ""}` : `Kasse i ${c[0]}${m.size ? ` på ${m.size}` : ""}`);
+  else if (m.size) parts.push(en ? `${m.size} case` : `Kasse på ${m.size}`);
+  const mv = s["Urværk"] && movement(s["Urværk"], en); if (mv) parts.push(mv);
+  if (s["Vandtæthed"]) parts.push(en ? `water-resistant to ${s["Vandtæthed"]}` : `vandtæt til ${s["Vandtæthed"]}`);
+  if (!parts.length) return "";
+  let out = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} ${en ? "and" : "og"} ${parts[parts.length - 1]}.` : `${parts[0]}.`;
+  const on = s["Leveres på"];
+  if (on) out += en ? ` Supplied on a ${on === "Lænke" ? "bracelet" : "strap"}.` : ` Leveres på ${on === "Lænke" ? "lænke" : "rem"}.`;
+  return out;
+}
+
+/** Lignende ure fra andre mærker: samme type (dame/herre), pris inden for ±35 %, højst ét pr. mærke */
+function similar(m: Model, n = 4): Model[] {
+  const g = genderOf(m), seen = new Set<string>([m.brand]);
+  const pool = models.filter((x) => x.image && x.brand !== m.brand && x.price > 0 && m.price > 0 && Math.abs(x.price - m.price) / m.price <= 0.35 && (genderOf(x) === g || g === "Unisex" || genderOf(x) === "Unisex"))
+    .sort((a, b) => Math.abs(a.price - m.price) - Math.abs(b.price - m.price));
+  const out: Model[] = [];
+  for (const x of pool) { if (seen.has(x.brand)) continue; seen.add(x.brand); out.push(x); if (out.length === n) break; }
+  return out;
+}
+
 const toVariant = (m: Model, en: boolean): Variant => ({
   key: modelKey(m), href: L(modelHref(m), en), ref: m.ref, image: m.image, price: formatPrice(m.price), size: m.size,
-  strap: tr(strapLabel(m), en),
+  strap: tr(strapLabel(m), en), desc: describe(m, en),
   specs: [...Object.entries(m.specs), ...(m.size ? [["Størrelse", m.size] as [string, string]] : [])].map(([k, v]) => [tr(k, en), tr(v, en)] as [string, string]),
 });
 
@@ -55,6 +87,7 @@ export default function WatchView({ slug, en = false }: { slug: string; en?: boo
   for (const v of variants) if (count[v.strap] > 1) v.strap = `${v.strap} · ${v.ref.split(/[.\s-]/).slice(-2).join(".")}`;
   const related = getModelsForBrand(b.slug).filter((x) => !group.includes(x) && (x.collection === m.collection || !m.collection)).slice(0, 4);
   const brandHref = L(`/maerker/${b.slug}`, en);
+  const alike = similar(m);
   const detail = <WatchDetail brand={b.name} brandSlug={b.slug} name={m.name} variants={variants} initial={group.indexOf(m)} phone={business.phone} phoneE164={business.phoneE164} street={business.street} />;
   return (
     <>
@@ -77,8 +110,14 @@ export default function WatchView({ slug, en = false }: { slug: string; en?: boo
           <ul className="cards">{related.map((x) => <li key={x.slug}><ModelCard model={x} /></li>)}</ul>
         </section>
       )}
+      {alike.length > 0 && (
+        <section className="section container" aria-labelledby="alike-h">
+          <div className="section-head"><h2 id="alike-h">{T("Lignende ure", "Similar watches")}</h2></div>
+          <ul className="cards">{alike.map((x) => <li key={x.slug}><ModelCard model={x} /></li>)}</ul>
+        </section>
+      )}
       <JsonLd data={{
-        "@context": "https://schema.org", "@type": "Product", name: `${b.name} ${m.name}`, sku: m.ref, mpn: m.ref,
+        "@context": "https://schema.org", "@type": "Product", name: `${b.name} ${m.name}`, sku: m.ref, mpn: m.ref, description: describe(m, en) || undefined,
         image: m.image ? `${SITE_URL}${m.image}` : undefined, brand: { "@type": "Brand", name: b.name }, url: `${SITE_URL}${L(modelHref(m), en)}`,
         offers: { "@type": "Offer", priceCurrency: "DKK", price: m.price, availability: "https://schema.org/InStoreOnly", seller: { "@id": `${SITE_URL}/#butik` } },
       }} />

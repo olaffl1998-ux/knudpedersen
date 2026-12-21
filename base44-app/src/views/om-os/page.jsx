@@ -3,6 +3,7 @@ import Link from "@/lib/next/link";
 import { Breadcrumbs } from "@/components/Seo";
 import { rolexPageBlocks } from "@/data/rolex";
 import { business } from "@/lib/site";
+import { StaffCards } from "@/components/StoreContent";
 export const metadata = {
     title: "Om Knud Pedersen – ur- og smykkeforretning i Aarhus",
     description: "Knud Pedersens historie fra grundlæggelsen i Vestergade i 1887 til Skt. Clemens Torv i dag, vores værksted og ledige stillinger.",
@@ -60,6 +61,7 @@ export default function OmOs() {
         </div>
       </section>
 
+      <StaffCards />
       <section className="section section--sand" id="hold">
         <div className="container">
           <div className="section-head"><div><span className="label">Holdet</span><h2>Mød os</h2><p className="muted">Salgsrådgivere, urmagere og guldsmede under samme tag. Kom forbi butikken og sig hej.</p></div></div>

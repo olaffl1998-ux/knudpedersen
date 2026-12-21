@@ -1,6 +1,7 @@
 import Link from "@/lib/next/link";
 import { getJewelleryBrand, getPiece, jewelleryBrandList, pieceHref, pieceTypes, pieces, piecesFor } from "@/data/jewellery";
 import PieceCard from "@/components/PieceCard";
+import JewelleryFilter from "@/components/JewelleryFilter";
 import { Breadcrumbs, JsonLd } from "@/components/Seo";
 import BrandHero from "@/components/BrandHero";
 import { jewelleryMedia } from "@/data/brandMedia";
@@ -43,6 +44,7 @@ function CategoryView({ slug, en }) {
         </ul></nav>
       </section>
       <div className="container" style={{ paddingBottom: 120 }}>
+        <JewelleryFilter pieces={list}>
         {jewelleryBrandList.map((b) => {
             const group = list.filter((p) => p.brand === b.slug);
             if (!group.length)
@@ -52,6 +54,7 @@ function CategoryView({ slug, en }) {
               <ul className="cards">{group.map((p) => <li key={p.slug}><PieceCard piece={p}/></li>)}</ul>
             </section>);
         })}
+        </JewelleryFilter>
       </div>
     </>);
 }
@@ -70,6 +73,7 @@ export function JewelleryView({ slug, en = false }) {
       </BrandHero>
       <div className="container"><Breadcrumbs en={en} items={[{ name: T("Smykker", "Jewellery"), href: L("/smykker", en) }, { name: b.name, href: L(`/smykker/${b.slug}`, en) }]}/></div>
       <div className="container" style={{ paddingBottom: 120 }}>
+        <JewelleryFilter pieces={list}>
         {pieceTypes.map((t) => {
             const group = list.filter((p) => p.type === t);
             if (!group.length)
@@ -79,6 +83,7 @@ export function JewelleryView({ slug, en = false }) {
               <ul className="cards">{group.map((p) => <li key={p.slug}><PieceCard piece={p}/></li>)}</ul>
             </section>);
         })}
+        </JewelleryFilter>
       </div>
     </>);
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Seo";
 import { rolexPageBlocks, type Block } from "@/data/rolex";
 import { business } from "@/lib/site";
+import { StaffCards } from "@/components/StoreContent";
 
 export const metadata: Metadata = {
   title: "Om Knud Pedersen – ur- og smykkeforretning i Aarhus",
@@ -68,6 +69,7 @@ export default function OmOs() {
         </div>
       </section>
 
+      <StaffCards />
       <section className="section section--sand" id="hold">
         <div className="container">
           <div className="section-head"><div><span className="label">Holdet</span><h2>Mød os</h2><p className="muted">Salgsrådgivere, urmagere og guldsmede under samme tag. Kom forbi butikken og sig hej.</p></div></div>
