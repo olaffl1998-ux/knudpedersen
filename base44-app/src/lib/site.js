@@ -9,6 +9,8 @@ export const LAUNCHED = false;
 export const SHOW_PREVIEW_BANNER = !LAUNCHED;
 /** Nyheder og arrangementer: links vises først, når der er rigtigt indhold på /nyheder */
 export const NEWS_LIVE = false;
+/** Marc'Harit-perler: siden /smykker/marc-harit er bygget, men skjult (404, ikke i menu eller sitemap), indtil butikken bekræfter, at mærket stadig føres */
+export const MARC_HARIT_LIVE = false;
 export const business = {
     name: "Knud Pedersen",
     legalName: "Knud Pedersen A/S",
@@ -40,3 +42,14 @@ export const ROLEX_CLOCK_KEY = import.meta.env.VITE_ROLEX_CLOCK_API_KEY || "a3fd
 export const rolexClockSrc = (colour = "gold") => `https://static.rolex.com/retailers/clock/?colour=${colour}&apiKey=${ROLEX_CLOCK_KEY}&lang=da`;
 /** Lille udgave (480 px) af et produktbillede til lister og kort. Store billeder bruges kun på produktsiden */
 export const thumb = (src) => (src.startsWith("/billeder/shop/") && !src.includes("/shop/s/") ? src.replace("/billeder/shop/", "/billeder/shop/s/") : src);
+/**
+ * LOGO – skjoldet fra butikkens egen logofil (billede på 138 × 183 px, som Lars sendte 21.12.2026). Tallene er filens forhold.
+ * Når den originale SVG-fil kommer: læg den i public/logo/ og ret stierne her. Så skifter logoet i top, menu og bund.
+ *   dark: mørkt skjold til lys baggrund · light: lyst skjold til mørk baggrund
+ */
+export const LOGO = {
+    dark: "/logo/kp-skjold-moerk.png",
+    light: "/logo/kp-skjold-lys.png",
+    width: 138,
+    height: 183,
+};

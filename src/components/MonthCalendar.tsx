@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { dayInfo, fmtDate } from "@/data/hours";
 
 const p2 = (n: number) => String(n).padStart(2, "0");
 export const isoOf = (y: number, m: number, d: number) => `${y}-${p2(m)}-${p2(d)}`;
@@ -37,6 +38,8 @@ export function MonthCalendar({ allowed, value, onChange, en, labelledBy, invali
   const wd = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i)); // 1. jan 2024 er en mandag
   const minM = first.slice(0, 7), maxM = last.slice(0, 7);
   const cur = `${view.y}-${p2(view.m)}`;
+  // Dage med ubekræftet åbningstid (fx 31. december) i den viste måned
+  const asks = Array.from({ length: dim }, (_, i) => i + 1).filter((d) => dayInfo(view.y, view.m, d).ask && isoOf(view.y, view.m, d) >= first).map((d) => isoOf(view.y, view.m, d));
 
   const go = (iso: string) => {
     if (iso < first.slice(0, 8) + "01" || iso > last) return;
@@ -84,13 +87,15 @@ export function MonthCalendar({ allowed, value, onChange, en, labelledBy, invali
                 const iso = isoOf(view.y, view.m, d);
                 const ok = allowed.has(iso);
                 const sel = value === iso;
-                const label = new Date(view.y, view.m - 1, d).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
+                const label = fmtDate(iso, en);
+                const ask = !ok && dayInfo(view.y, view.m, d).ask;
                 return (
                   <td key={j} role="gridcell" aria-selected={sel || undefined}>
                     <button type="button" data-date={iso} tabIndex={iso === focus ? 0 : -1}
                       className={`cal__day${sel ? " is-on" : ""}${ok ? "" : " is-off"}`}
                       aria-disabled={!ok || undefined} aria-pressed={sel}
-                      aria-label={`${label}${ok ? "" : en ? ", not available" : ", ikke muligt"}`}
+                      aria-label={`${label}${ok ? "" : ask ? (en ? ", contact the store" : ", kontakt butikken") : en ? ", not available" : ", ikke muligt"}`}
+                      title={ask ? (en ? "Contact the store" : "Kontakt butikken") : undefined}
                       onClick={() => { if (ok) { onChange(iso); setFocus(iso); } }}
                       onKeyDown={(e) => key(e, iso)}>{d}</button>
                   </td>
@@ -100,6 +105,7 @@ export function MonthCalendar({ allowed, value, onChange, en, labelledBy, invali
           ))}
         </tbody>
       </table>
+      {asks.length > 0 && <p className="cal__note">{asks.map((a) => `${fmtDate(a, en)}: ${en ? "contact the store" : "kontakt butikken"}.`).join(" ")}</p>}
       <p className="cal__help">{en ? "Use the arrow keys to move between days. Closed days cannot be chosen." : "Brug piletasterne til at flytte mellem dagene. Lukkedage kan ikke vælges."}</p>
     </div>
   );

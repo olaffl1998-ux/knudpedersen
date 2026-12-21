@@ -37,7 +37,12 @@ export const Route = createRootRoute({
       { property: "og:site_name", content: "Knud Pedersen" },
     ],
     links: [
-      { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { rel: "icon", href: "/icon-16.png", sizes: "16x16", type: "image/png" },
+      { rel: "icon", href: "/icon-32.png", sizes: "32x32", type: "image/png" },
+      { rel: "icon", href: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest" },
       { rel: "stylesheet", href: FONTS },
       { rel: "stylesheet", href: globalsCss },
       { rel: "stylesheet", href: rolexCss },

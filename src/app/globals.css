@@ -147,8 +147,8 @@ p { margin: 0 0 var(--s2); }
 .site-header.is-scrolled .site-header__in { height: 68px; }
 .logo { justify-self: center; text-align: center; text-decoration: none; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .logo b { font-family: var(--font-display); font-weight: 400; font-size: clamp(22px, 2.2vw, 30px); letter-spacing: .22em; transition: font-size .3s var(--ease); }
-.logo span { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--grey); transition: opacity .3s; }
-.site-header.is-scrolled .logo span { opacity: 0; height: 0; overflow: hidden; }
+.logo small { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--grey); transition: opacity .3s; }
+.site-header.is-scrolled .logo small { opacity: 0; height: 0; overflow: hidden; }
 .site-header.is-scrolled .logo b { font-size: 24px; }
 .nav { display: flex; gap: var(--s3); align-items: center; }
 .nav__item { position: static; }
@@ -334,7 +334,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 .choice:has(input:checked) { background: var(--ink); color: var(--cream); border-color: var(--ink); }
 .choice:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s1); }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--s1); }
 .steps { list-style: none; display: flex; gap: var(--s1); margin: 0 0 var(--s4); padding: 0; counter-reset: s; flex-wrap: wrap; }
 .steps li { flex: 1; min-width: 100px; border-top: 2px solid var(--line); padding-top: 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
 .steps li.is-done, .steps li.is-current { border-color: var(--ink); color: var(--ink); }
@@ -954,7 +954,7 @@ a:hover { color: var(--ink); }
 .site-header.is-scrolled { box-shadow: none; }
 .site-header.is-scrolled .site-header__in { height: 60px; }
 .logo b { font-size: clamp(20px, 1.9vw, 26px); letter-spacing: .26em; }
-.logo span { font-size: 10px; letter-spacing: .3em; }
+.logo small { font-size: 10px; letter-spacing: .3em; }
 .nav { gap: var(--s4); }
 .nav__link { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
 .scroll-bar { background: var(--ink) !important; height: 1px !important; }
@@ -1251,7 +1251,7 @@ p { color: inherit; }
 /* Heroen glider farvemæssigt ud fra billedet ovenover (farven aflæses i CampaignHero) */
 .cx__stage::after { content: ""; position: absolute; inset: 0 0 auto; height: min(30%, 180px); z-index: 3; pointer-events: none; background: linear-gradient(to bottom, var(--cx-blend, transparent) 0%, color-mix(in srgb, var(--cx-blend, transparent) 55%, transparent) 35%, transparent 100%); }
 /* Header: logo og knapper må aldrig brydes over to linjer */
-.logo b, .logo span, .btn--sm { white-space: nowrap; }
+.logo b, .logo small, .btn--sm { white-space: nowrap; }
 .site-header__in { column-gap: 24px; }
 @media (max-width: 1360px) {
 .nav--desktop { gap: 14px; }
@@ -1260,7 +1260,7 @@ p { color: inherit; }
 }
 @media (max-width: 1240px) {
 .logo b { font-size: 19px; letter-spacing: .16em; }
-.logo span { letter-spacing: .2em; }
+.logo small { letter-spacing: .2em; }
 }
 @media (max-width: 1240px) {
 .nav--desktop { gap: 12px; }
@@ -1399,7 +1399,7 @@ p { color: inherit; }
 .site-header__in { column-gap: 12px; }
 .logo { padding-inline: 0; min-width: 0; }
 .logo b, .site-header.is-scrolled .logo b { font-size: 18px; letter-spacing: .14em; }
-.logo span { font-size: 9px; letter-spacing: .2em; }
+.logo small { font-size: 9px; letter-spacing: .2em; }
 }
 @media (max-width: 360px) {
 .logo b, .site-header.is-scrolled .logo b { font-size: 16px; letter-spacing: .1em; }
@@ -1914,7 +1914,8 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .news-card {background:#fff;border:1px solid rgba(69,44,30,.1);display:flex;flex-direction:column}
 .news-card img {width:100%;aspect-ratio:4/3;object-fit:cover}
 .news-card__body {padding:24px}
-.news-card time {display:block;font-size:14px;color:#7a6a5c;margin:6px 0 4px;text-transform:capitalize}
+.news-card time {display:block;font-size:14px;color:#7a6a5c;margin:6px 0 4px}
+.news-card time::first-letter{text-transform:uppercase}
 .news-card h3 {font-family:"Cormorant Garamond",serif;font-weight:400;font-size:26px;line-height:1.15;margin:6px 0 10px}
 .news-card--plain {background:#efe7db;border-color:transparent}
 .news-card--sk {min-height:280px;background:linear-gradient(90deg,#efe7db,#f6f1ea,#efe7db);background-size:200% 100%;animation:news-sk 1.4s infinite linear}
@@ -2071,7 +2072,7 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .special-hours__h { font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 8px; }
 .special-hours ul { list-style: none; margin: 0; padding: 0; }
 .special-hours li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; font-size: 15px; }
-.special-hours__day { text-transform: capitalize; }
+.special-hours__day { text-transform: none; }
 .special-hours__day small { text-transform: none; color: var(--grey); font-size: 13px; }
 .special-hours__time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .used-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
@@ -2087,7 +2088,7 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .cal { background: var(--white); border: 1px solid var(--line); padding: 16px; max-width: 420px; }
 .cal.is-invalid { border-color: var(--error); }
 .cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.cal__title { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 400; text-transform: capitalize; }
+.cal__title { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 400; }
 .cal__nav { width: 44px; height: 44px; border: 1px solid var(--line); background: transparent; font-size: 22px; cursor: pointer; transition: background-color .2s var(--ease); }
 .cal__nav:hover:not(:disabled) { background: var(--sand); }
 .cal__nav:disabled { opacity: .35; cursor: default; }
@@ -2247,13 +2248,96 @@ body *:not(.rx *, .cx__dots span, .mbar), body *:not(.rx *)::before, body *:not(
   .site-header .icon-btn { width: 40px; }
   .site-header .burger { width: 40px; }
   .logo b, .site-header.is-scrolled .logo b { font-size: 15px; letter-spacing: .1em; }
-  .logo span { font-size: 8px; letter-spacing: .12em; }
+  .logo small { font-size: 8px; letter-spacing: .12em; }
 }
 @media (max-width: 360px) {
-  .logo span { display: none; }
+  .logo small { display: none; }
   .logo b, .site-header.is-scrolled .logo b { font-size: 14px; letter-spacing: .08em; }
 }
 @media (max-width: 340px) {
   .logo b, .site-header.is-scrolled .logo b { font-size: 12.5px; letter-spacing: .04em; }
   .site-header__in { padding-inline: 10px; }
 }
+
+/* Rettelser 21/12: klokkeslæt på én linje, note om ubekræftede dage i kalenderen */
+.nowrap, .slots .slot, .rx-slots label { white-space: nowrap; }
+.cal__note { margin: 8px 0 0; font-size: 14px; color: var(--ink); }
+.cal__day.is-off[title] { text-decoration: underline dotted; }
+/* Kortfeltet på /kontakt før kortet er indlæst: højst 360 px på computer og 240 px på mobil */
+.full-bleed > .map { aspect-ratio: auto; height: 360px; max-height: 360px; }
+@media (max-width: 767px) { .full-bleed > .map { height: 240px; max-height: 240px; } }
+/* Butikkens logo: skjoldet ved siden af navnet */
+.logo { flex-direction: row; justify-content: center; gap: 14px; }
+.logo__txt { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.logo small { line-height: 1; }
+.logo__img { display: block; height: 50px; width: auto; flex: none; }
+.site-header.is-scrolled .logo__img { height: 42px; }
+.footer-logo { display: flex !important; align-items: center; gap: 16px; }
+.footer-logo .logo__img { height: 54px; }
+.footer-logo b { font: inherit; letter-spacing: inherit; }
+@media (max-width: 1240px) { .logo { gap: 10px; } .logo__img { height: 42px; } }
+@media (max-width: 640px) { .logo { gap: 8px; } .logo__img, .site-header.is-scrolled .logo__img { height: 32px; } }
+@media (max-width: 360px) { .logo { gap: 6px; } .logo__img, .site-header.is-scrolled .logo__img { height: 26px; } }
+/* Følg os (forsiden) */
+.social { padding-block: var(--s6); border-top: 1px solid var(--line); }
+.social__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s3) var(--s6); }
+.social__h { margin: 0; font-size: clamp(22px, 2vw, 28px); }
+.social__links { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s4); }
+.social__links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); text-decoration: none; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+.social__links a:hover { text-decoration: underline; }
+.social__gate { text-align: center; margin-top: var(--s4); color: var(--grey); }
+.social__feed { list-style: none; margin: var(--s5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s4); }
+
+/* Montblanc penne og tilbehør: kort og menupunkt under Montblanc */
+.pens .card:hover .card__media::after { content: "Se varen"; }
+:lang(en) .pens .card:hover .card__media::after { content: "See the item"; }
+.mega .nav-sub, .mobile-menu .nav-sub { display: block; padding-left: 14px; font-size: .88em; opacity: .8; }
+
+/* ============ Fælles guldstreg: logo-loader, hjerte, 404, booking bekræftet og tidslinje bruger de samme værdier ============ */
+:root { --kp-gold: #b8955e; --kp-line: 1.5px; --kp-draw: 1.6s; --kp-ease: cubic-bezier(.45, .05, .25, 1); }
+@keyframes kp-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes kp-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kp-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* Logo-loader */
+.kpl { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+.kpl--dark { color: #fffdfa; }
+.kpl__m { position: relative; display: block; flex: none; height: var(--kpl-h); aspect-ratio: 139 / 184; }
+.kpl__m svg, .kpl__m img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.kpl__m img { opacity: 0; animation: kp-in .45s ease 1.15s forwards; }
+.kpl__m path { stroke: var(--kp-gold); stroke-width: var(--kpl-w); stroke-linejoin: round; stroke-linecap: round; }
+.kpl__edge, .kpl__let { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kp-stroke .75s var(--kp-ease) forwards, kp-out .4s ease 1.2s forwards; }
+.kpl__let { animation: kp-stroke .55s var(--kp-ease) .65s forwards, kp-out .4s ease 1.2s forwards; }
+.kpl__run { stroke-dasharray: .16 .84; stroke-dashoffset: .16; opacity: 0; animation: kp-in .4s ease var(--kp-draw) forwards, kpl-run 2.6s linear var(--kp-draw) infinite; }
+@keyframes kpl-run { from { stroke-dashoffset: .16; } to { stroke-dashoffset: -.84; } }
+.kpl--s { --kpl-h: 26px; --kpl-w: 9; font-size: 14px; }
+.kpl--m { --kpl-h: 60px; --kpl-w: 4.4; gap: 16px; }
+.kpl--l { --kpl-h: 132px; --kpl-w: 2.4; flex-direction: column; gap: 22px; text-align: center; font-size: 17px; }
+.kpl__t { display: grid; gap: 4px; }
+.kpl__n { font-variant-numeric: tabular-nums; }
+.kpl__t small { font-size: 14px; opacity: .8; }
+
+/* Hjertet på ønskelisten */
+.heart svg { overflow: visible; }
+.heart svg path { transition: fill .25s ease; }
+.heart .heart__gold { fill: none !important; stroke: var(--kp-gold); stroke-width: 1.9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: kp-stroke .5s var(--kp-ease) forwards, kp-out .35s ease .75s forwards; }
+.heart.is-new svg path:first-child { animation: heart-fill .4s ease .45s backwards; }
+@keyframes heart-fill { from { fill: transparent; } }
+
+/* 404: uret, der er gået i stå */
+.nf-watch { display: block; width: auto; height: clamp(190px, 30vh, 260px); margin: 0 auto var(--s4); stroke: var(--ink); stroke-width: var(--kp-line); stroke-linecap: round; stroke-linejoin: round; }
+.nf-watch__thin { stroke-width: .75; }
+.nf-watch__hand { stroke-width: 3.2; }
+.nf-watch__dot { fill: var(--kp-gold); stroke: none; }
+.nf-watch__sec { stroke: var(--kp-gold); transform-origin: 100px 130px; transform: rotate(204deg); animation: nf-sec var(--kp-draw) linear both .3s; }
+@keyframes nf-sec {
+  0% { transform: rotate(180deg); } 6%, 20% { transform: rotate(186deg); } 26%, 40% { transform: rotate(192deg); } 46%, 60% { transform: rotate(198deg); }
+  68% { transform: rotate(206deg); } 78% { transform: rotate(202deg); } 88% { transform: rotate(205deg); } 100% { transform: rotate(204deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kpl__m img { animation: none; opacity: 1; }
+  .kpl__m svg { display: none; }
+  .heart .heart__gold { display: none; }
+  .heart.is-new svg path:first-child, .nf-watch__sec { animation: none; }
+}
+@media (max-width: 480px) { .logo .logo__tag-en { display: none; } }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { announce } from "@/lib/announce";
 import { useEn } from "@/lib/useEn";
 
 /** Ønskeliste gemt i browseren (ingen konto). Gemmer kun produkt-id'er. */
@@ -27,13 +28,28 @@ export function useWishlist() {
   return { ids, toggle, has: (id: string) => ids.includes(id) };
 }
 
+const HEART = "M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z";
+
+/** Hjertet: når et produkt gemmes, tegner en guldstreg kanten (0,5 sek.), og hjertet fyldes. Antallet i toppen skifter med det samme */
 export function HeartButton({ id, label }: { id: string; label: string }) {
   const { has, toggle } = useWishlist();
   const en = useEn();
   const on = has(id);
+  const [draw, setDraw] = useState(false);
+  const last = useRef(0);
+  const click = () => {
+    // Et hurtigt dobbeltklik tæller som ét klik
+    const now = Date.now();
+    if (now - last.current < 400) return;
+    last.current = now;
+    setDraw(!on);
+    toggle(id);
+    const n = readWishlist().length;
+    announce(en ? `${label} ${on ? "removed from" : "added to"} your wishlist. ${n} ${n === 1 ? "item" : "items"} saved.` : `${label} er ${on ? "fjernet fra" : "gemt på"} ønskelisten. ${n} ${n === 1 ? "produkt" : "produkter"} gemt.`);
+  };
   return (
-    <button type="button" className="heart" aria-pressed={on} aria-label={en ? (on ? `Remove ${label} from your wishlist` : `Add ${label} to your wishlist`) : on ? `Fjern ${label} fra ønskelisten` : `Føj ${label} til ønskelisten`} onClick={() => toggle(id)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" /></svg>
+    <button type="button" className={`heart${draw && on ? " is-new" : ""}`} aria-pressed={on} aria-label={en ? (on ? `Remove ${label} from your wishlist` : `Add ${label} to your wishlist`) : on ? `Fjern ${label} fra ønskelisten` : `Føj ${label} til ønskelisten`} onClick={click}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={HEART} />{draw && on && <path className="heart__gold" pathLength={1} d={HEART} />}</svg>
     </button>
   );
 }

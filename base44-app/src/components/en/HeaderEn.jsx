@@ -9,6 +9,10 @@ import { openStatus } from "@/components/OpeningToday";
 import { SearchIcon, HeartIcon } from "@/components/Icons";
 import { WishlistCount } from "@/components/Wishlist";
 import { CompareLink } from "@/components/Compare";
+import Logo from "@/components/Logo";
+import { PENS_EN, PENS_LIVE } from "@/data/pens";
+/** Pens (Montblanc) ligger efter Jewellery og vises kun, når der er varer */
+const nav = enNav.flatMap((n) => (n.href === "/en/jewellery" && PENS_LIVE ? [n, { href: PENS_EN, label: "Pens" }] : [n]));
 /** Menuen på de engelske sider */
 export default function HeaderEn() {
     const path = usePathname() || "/en";
@@ -36,26 +40,26 @@ export default function HeaderEn() {
       <div className="container site-header__in">
         <button className="burger" type="button" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><span /><span /><span /></button>
         <nav className="nav nav--desktop" aria-label="Main menu">
-          {enNav.map((n) => (<Link key={n.href} className="nav__link" href={n.href} aria-current={path === n.href || (n.href !== "/rolex/discover" && path.startsWith(n.href + "/")) ? "page" : undefined}>{n.label}</Link>))}
+          {nav.map((n) => (<Link key={n.href} className="nav__link" href={n.href} aria-current={path === n.href || (n.href !== "/rolex/discover" && path.startsWith(n.href + "/") && !(n.href === "/en/watches" && path.startsWith(PENS_EN))) ? "page" : undefined}>{n.label}</Link>))}
         </nav>
-        <Link className="logo" href="/en" aria-label="Knud Pedersen, home"><b>KNUD PEDERSEN</b><span>Watches &amp; jewellery · Aarhus</span></Link>
+        <Link className="logo" href="/en" aria-label="Knud Pedersen, home"><Logo tagline en/></Link>
         <div className="head-actions">
           <Link className="icon-btn" href="/en/search" aria-label="Search"><SearchIcon /></Link>
           <CompareLink />
           <Link className="icon-btn" href="/en/wishlist" aria-label="Wishlist"><HeartIcon /><WishlistCount /></Link>
           <Link className="lang-switch" href={da} hrefLang="da" lang="da" aria-label="Dansk version">DA</Link>
-          <Link className="btn btn--sm hide-m" href="/en/book">Book an appointment</Link>
+          <Link className="btn btn--sm hide-m" href="/en/book" aria-label="Book an appointment">Book</Link>
         </div>
       </div>
       </header>
       {menu && (<div className="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
           <div className="mobile-menu__top">
-            <Link className="logo" href="/en" onClick={() => setMenu(false)}><b>KNUD PEDERSEN</b></Link>
+            <Link className="logo" href="/en" onClick={() => setMenu(false)}><Logo /></Link>
             <button className="icon-btn" type="button" aria-label="Close menu" onClick={() => setMenu(false)} autoFocus>✕</button>
           </div>
           <nav aria-label="Mobile menu">
             <Link className="mm-wish" href="/en/wishlist" onClick={() => setMenu(false)}><HeartIcon /> Wishlist <WishlistCount /></Link>
-            {enNav.map((n) => <Link key={n.href} href={n.href} onClick={() => setMenu(false)}>{n.label}</Link>)}
+            {nav.map((n) => <Link key={n.href} href={n.href} onClick={() => setMenu(false)}>{n.label}</Link>)}
             <Link href="/en/pre-owned" onClick={() => setMenu(false)}>Pre-owned watches</Link>
             <Link href="/en/compare" onClick={() => setMenu(false)}>Compare watches</Link>
             <Link href="/en/search" onClick={() => setMenu(false)}>Search</Link>

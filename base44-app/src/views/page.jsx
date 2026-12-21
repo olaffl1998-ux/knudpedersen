@@ -16,6 +16,7 @@ export const metadata = {
     alternates: daAlternates("/"),
 };
 import { business, rolexClockSrc } from "@/lib/site";
+import Social from "@/components/Social";
 /** Fotos fra Knud Pedersens nuværende hjemmeside */
 const WORKSHOP = "/billeder/pics/Service_billede_forside.webp";
 const VIGNET = "/billeder/pics/KP_logo_vignet.png";
@@ -170,6 +171,8 @@ export default function Home() {
 
       {/* 11. Ægte Google-anmeldelser: skjult, indtil der er rigtige data */}
       <Reviews />
+
+      <Social />
 
       {/* 12. Besøg butikken */}
       <section className="section section--white" aria-labelledby="besoeg">

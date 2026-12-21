@@ -1,5 +1,6 @@
 import { RolexAppointment, RolexMessage } from "@/components/rolex/RolexForms";
 import { OpeningToday } from "@/components/OpeningToday";
+import { SpecialHours } from "@/components/Hours";
 import { RImg, RolexPage } from "@/components/rolex/parts";
 import { RETAILER, rolexPageBlocks } from "@/data/rolex";
 import { business } from "@/lib/site";
@@ -27,6 +28,7 @@ export default function RolexContactPage() {
           <p><a href={`tel:${business.phoneE164}`}>+45 {business.phone}</a><br /><a href={`mailto:${business.email}`}>{business.email}</a></p>
           <p><a className="rx-btn rx-btn-ghost" href={MAP} rel="noopener">Vis rutevejledning</a></p>
         </div>
+        <div>
         <table className="rx-hours">
           <caption>Åbningstider</caption>
           <tbody>
@@ -34,6 +36,8 @@ export default function RolexContactPage() {
             <tr><th scope="row">Søndag</th><td>Lukket</td></tr>
           </tbody>
         </table>
+        <SpecialHours className="rx-special"/>
+        </div>
       </section>
       <section id="besked" className="rx-form-section" aria-labelledby="besked-h">
         <h2 id="besked-h">Send os en besked</h2>

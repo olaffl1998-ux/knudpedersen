@@ -5,13 +5,14 @@ import { rolexAssets } from "@/data/rolexAssets";
 import { CookieSettingsButton } from "./Consent";
 import Newsletter from "./Newsletter";
 import BackToTop from "./BackToTop";
+import Logo from "@/components/Logo";
 
 export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-brand">
         <div>
-          <span className="footer-logo">KNUD PEDERSEN</span>
+          <span className="footer-logo"><Logo /></span>
           <p>Ure og smykker på Skt. Clemens Torv i Aarhus. Officiel Rolex-forhandler og autoriseret Rolex-servicecenter.</p>
         </div>
         <div className="newsletter footer-newsletter">

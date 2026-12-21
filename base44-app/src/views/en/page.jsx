@@ -7,6 +7,7 @@ import { showroomBrands } from "@/data/brands";
 import HomeIntro from "@/components/HomeIntro";
 import HistoryTimeline from "@/components/HistoryTimeline";
 import Reviews from "@/components/Reviews";
+import Social from "@/components/Social";
 export const metadata = {
     title: { absolute: "Knud Pedersen – Watches and jewellery in Aarhus | Official Rolex Retailer" },
     description: "Watches and jewellery in Aarhus, Denmark, since 1887 – on Skt. Clemens Torv since 1967. Official Rolex Retailer and authorised dealer of Tudor, Omega, Breitling, Chopard, Georg Jensen and more.",
@@ -104,6 +105,8 @@ export default function HomeEn() {
       </section>
 
       <Reviews en/>
+
+      <Social />
 
       <VisitBlock />
     </>);

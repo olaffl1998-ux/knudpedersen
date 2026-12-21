@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { WEEKLY, WEEKLY_GROUPS, dkNow, dayInfo, fmtTime, upcomingSpecial } from "@/data/hours";
+import { WEEKLY, WEEKLY_GROUPS, dkNow, dayInfo, fmtDate, fmtTime, upcomingSpecial } from "@/data/hours";
 /** Åbningstider med dagens række fremhævet. Styres af src/data/hours.ts */
 export default function Hours({ en = false }) {
     const [dow, setDow] = useState(null);
@@ -24,16 +24,12 @@ export function SpecialHours({ en = false, days = 45, className = "" }) {
     useEffect(() => { setList(upcomingSpecial(days)); }, [days]);
     if (!list || !list.length)
         return null;
-    const fmtDate = (d) => {
-        const [y, m, dd] = d.date.split("-").map(Number);
-        return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString(en ? "en-GB" : "da-DK", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-    };
     return (<div className={`special-hours ${className}`}>
       <h3 className="special-hours__h">{en ? "Special opening hours" : "Særlige åbningstider"}</h3>
       <ul>
         {list.map((d) => (<li key={d.date}>
-            <span className="special-hours__day">{fmtDate(d)}{d.special ? <small> · {en ? d.special.en : d.special.da}</small> : null}</span>
-            <span className="special-hours__time">{d.hours ? `${fmtTime(d.hours.opens, en)}–${fmtTime(d.hours.closes, en)}` : en ? "Closed" : "Lukket"}</span>
+            <span className="special-hours__day">{fmtDate(d.date, en)}{d.special ? <small> · {en ? d.special.en : d.special.da}</small> : null}</span>
+            <span className="special-hours__time">{d.ask ? (en ? "Contact the store" : "Kontakt butikken") : d.hours ? `${fmtTime(d.hours.opens, en)}–${fmtTime(d.hours.closes, en)}` : en ? "Closed" : "Lukket"}</span>
           </li>))}
       </ul>
     </div>);

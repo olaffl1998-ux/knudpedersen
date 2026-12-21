@@ -1,6 +1,6 @@
 "use client";
 import { postBooking } from "@/lib/forms-client";
-import { bookableDays, meetingSlots } from "@/data/hours";
+import { bookableDays, fmtDate, fmtKl, meetingSlots } from "@/data/hours";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import Link from "@/lib/next/link";
 import { useMemo, useState } from "react";
@@ -133,7 +133,7 @@ export function RolexAppointment({ subject }) {
     if (step === 5)
         return (<div className="rx-ok" role="status">
         <h3>Tak for din forespørgsel</h3>
-        <p>Vi har modtaget dit ønske om et møde {chosen ? `${chosen.toLocaleDateString("da-DK", { weekday: "long", day: "numeric", month: "long" })} kl. ${v.time}` : ""}. Knud Pedersen bekræfter tiden på e-mail.</p>
+        <p>Vi har modtaget dit ønske om et møde {chosen ? `${fmtDate(iso(chosen), false, { cap: false })} ${fmtKl(v.time || "")}` : ""}. Knud Pedersen bekræfter tiden på e-mail.</p>
       </div>);
     const next = async () => {
         const e = {};
@@ -186,7 +186,7 @@ export function RolexAppointment({ subject }) {
           {chosen && (<fieldset className={errors.time ? "err" : ""}>
               <legend>Tidspunkt (møder af én time) *</legend>
               <div className="rx-slots">
-                {slotsFor(chosen).map((t) => (<label key={t} className={v.time === t ? "on" : ""}><input type="radio" name="time" checked={v.time === t} onChange={() => set("time", t)}/> {t}</label>))}
+                {slotsFor(chosen).map((t) => (<label key={t} className={v.time === t ? "on" : ""}><input type="radio" name="time" checked={v.time === t} onChange={() => set("time", t)}/> <span className="nowrap">{fmtKl(t)}</span></label>))}
               </div>
               {errors.time && <p className="rx-error">{errors.time}</p>}
             </fieldset>)}

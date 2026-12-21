@@ -8,7 +8,7 @@ import { useEn } from "@/lib/useEn";
 import { L, trName } from "@/lib/i18n";
 function Card({ it }) {
     const en = useEn();
-    const name = trName(it.name, en);
+    const name = (en && it.nameEn) || trName(it.name, en);
     const label = `${it.brand} ${name}`;
     return (<article className="card">
       <div className="card__media">
@@ -35,7 +35,7 @@ export function SearchClient({ items }) {
         const words = norm(q).split(/\s+/).filter(Boolean);
         if (!words.length)
             return [];
-        return items.filter((it) => { const hay = norm(`${it.brand} ${it.name} ${trName(it.name, true)} ${it.ref} ${it.kind}`); return words.every((w) => hay.includes(w)); });
+        return items.filter((it) => { const hay = norm(`${it.brand} ${it.name} ${it.nameEn ?? trName(it.name, true)} ${it.ref} ${it.kind}`); return words.every((w) => hay.includes(w)); });
     }, [q, items]);
     const update = (v) => {
         setQ(v);

@@ -6,7 +6,7 @@
  *   [ ] De faste ugentlige åbningstider nedenfor (fra den nuværende knudpedersen.dk)
  *   [ ] Lukkedagene: 24., 25. og 26. december, 1. januar, skærtorsdag, langfredag, påskedag,
  *       2. påskedag, Kristi himmelfartsdag, pinsedag, 2. pinsedag og 5. juni (grundlovsdag)
- *   [ ] Åbningstiden 31. december (står som "ikke oplyst" = almindelig åbningstid, indtil I sætter den)
+ *   [ ] Åbningstiden 31. december: ret NEW_YEARS_EVE nedenfor (indtil da er dagen spærret for booking og vist som "Kontakt butikken")
  *   [ ] Eventuelle særlige åbningstider (fx udvidede åbningstider i december)
  * Sæt CONFIRMED_BY_STORE til true, når listen er gennemgået.
  */
@@ -33,8 +33,12 @@ export const WEEKLY_GROUPS = [
   { da: "Lørdag", en: "Saturday", days: [6], schema: ["Saturday"] },
 ] as const;
 
-/** Åbningstid 31. december. null = ikke oplyst endnu (almindelig åbningstid for ugedagen gælder). Eksempel: { opens: "10:00", closes: "14:00" } */
-export const NEW_YEARS_EVE: DayHours | undefined = undefined;
+/**
+ * ÅBNINGSTID 31. DECEMBER – ret kun her.
+ *   confirmed: false  → dagen er spærret i begge bookingforløb og vises som "Kontakt butikken"
+ *   confirmed: true   → hours gælder: { opens: "10:00", closes: "14:00" } eller null (lukket)
+ */
+export const NEW_YEARS_EVE: { confirmed: boolean; hours: DayHours } = { confirmed: false, hours: null };
 
 /**
  * Særlige åbningstider for enkelte datoer (ÅÅÅÅ-MM-DD). Vinder over alt andet.
@@ -76,7 +80,8 @@ export function holidays(y: number): Record<string, { da: string; en: string }> 
   };
 }
 
-export type DayInfo = { date: string; dow: number; hours: DayHours; special?: { da: string; en: string } };
+/** ask = åbningstiden er ikke bekræftet endnu: kan ikke bookes og vises som "Kontakt butikken" */
+export type DayInfo = { date: string; dow: number; hours: DayHours; special?: { da: string; en: string }; ask?: boolean };
 
 /** Åbningstid en bestemt dato (år, måned 1–12, dag) */
 export function dayInfo(y: number, m: number, d: number): DayInfo {
@@ -85,7 +90,10 @@ export function dayInfo(y: number, m: number, d: number): DayInfo {
   if (SPECIAL[date]) return { date, dow, hours: SPECIAL[date].hours, special: { da: SPECIAL[date].da, en: SPECIAL[date].en } };
   const hol = holidays(y)[date];
   if (hol) return { date, dow, hours: null, special: hol };
-  if (m === 12 && d === 31 && NEW_YEARS_EVE !== undefined) return { date, dow, hours: NEW_YEARS_EVE, special: { da: "Nytårsaften", en: "New Year's Eve" } };
+  if (m === 12 && d === 31) {
+    const special = { da: "Nytårsaften", en: "New Year's Eve" };
+    return NEW_YEARS_EVE.confirmed ? { date, dow, hours: NEW_YEARS_EVE.hours, special } : { date, dow, hours: null, special, ask: true };
+  }
   return { date, dow, hours: WEEKLY[dow] };
 }
 
@@ -139,3 +147,17 @@ export function bookableDays(months = 3, now = new Date()) {
 }
 
 export const fmtTime = (t: string, en = false) => (en ? t : t.replace(":", "."));
+
+const DA_DAYS = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
+const DA_MONTHS = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
+/** Dato som "Torsdag 24. december" (dansk: måned med lille, ugedag med stort først i teksten, cap=false midt i en sætning)
+    eller "Thursday 24 December" (engelsk). ISO-dato ÅÅÅÅ-MM-DD */
+export function fmtDate(iso: string, en = false, opts: { year?: boolean; cap?: boolean } = {}) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  if (en) return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", ...(opts.year ? { year: "numeric" } : {}), timeZone: "UTC" }).replace(",", "");
+  const wd = opts.cap === false ? DA_DAYS[dow] : DA_DAYS[dow][0].toUpperCase() + DA_DAYS[dow].slice(1);
+  return `${wd} ${d}. ${DA_MONTHS[m - 1]}${opts.year ? ` ${y}` : ""}`;
+}
+/** "kl. 10.00" / "10:00" med hårdt mellemrum, så det aldrig deles over to linjer */
+export const fmtKl = (t: string, en = false) => (en ? t : `kl.\u00A0${fmtTime(t)}`);

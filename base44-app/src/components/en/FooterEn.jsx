@@ -6,12 +6,13 @@ import { enHours, enNav } from "@/data/en";
 import BackToTop from "../BackToTop";
 import { DaLink } from "../Shell";
 import { CookieSettingsButton } from "../Consent";
+import Logo from "@/components/Logo";
 /** Bunden på de engelske sider */
 export default function FooterEn() {
     return (<footer className="site-footer">
       <div className="container footer-brand">
         <div>
-          <span className="footer-logo">KNUD PEDERSEN</span>
+          <span className="footer-logo"><Logo /></span>
           <p>Watches and jewellery on Skt. Clemens Torv in Aarhus. Official Rolex Retailer and authorised Rolex service centre.</p>
         </div>
       </div>

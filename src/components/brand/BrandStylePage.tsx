@@ -7,6 +7,7 @@ import { business, formatPrice, thumb } from "@/lib/site";
 import { toItems } from "@/lib/watchItems";
 import { TudorRail, TudorVideoEl } from "@/components/tudor/TudorClient";
 import { L, tr } from "@/lib/i18n";
+import { PENS_DA, PENS_LIVE, penHref, penName, pens } from "@/data/pens";
 
 /** Billede eller film fra mærket. Toppen hentes med det samme, resten når man nærmer sig */
 export function Media({ m, top }: { m: BrandMediaBlock; top?: boolean }) {
@@ -130,6 +131,29 @@ export default function BrandStylePage({ b, s, en = false }: { b: Brand; s: Bran
               ); })}
             </ul>
           )}
+        </section>
+      )}
+
+      {b.slug === "montblanc" && PENS_LIVE && (
+        <section className="bs-feat" id="penne">
+          <div className="bs-head">
+            <h2 className="bs-h2">{T("Penne og tilbehør", "Pens and accessories")}</h2>
+            <Link className="bs-link" href={L(PENS_DA, en)}>{T(`Se alle ${pens.length} varer`, `See all ${pens.length} items`)}</Link>
+          </div>
+          <TudorRail label={T("Penne og tilbehør", "Pens and accessories")}>
+            {pens.slice(0, 10).map((p) => (
+              <li key={p.slug}>
+                <Link className="bs-card" href={L(penHref(p), en)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <span className="bs-card__img"><img src={thumb(p.image ?? "")} alt={`Montblanc ${penName(p, en)}, ${p.ref}`} loading="lazy" /></span>
+                  <span className="bs-card__text">
+                    <strong>{penName(p, en)}</strong>
+                    <span>{p.ref}{p.price ? ` · ${formatPrice(p.price)}` : ""}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </TudorRail>
         </section>
       )}
 

@@ -3,7 +3,7 @@ import { postBooking } from "@/lib/forms-client";
 import Link from "@/lib/next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { business } from "@/lib/site";
-import { bookableDays, fmtTime, meetingSlots } from "@/data/hours";
+import { bookableDays, fmtDate, fmtKl, fmtTime, meetingSlots } from "@/data/hours";
 import { useEn } from "@/lib/useEn";
 import { MonthCalendar } from "./MonthCalendar";
 const PURPOSES = [
@@ -95,7 +95,7 @@ export default function BookingFlow({ brands }) {
     const chosen = days.find((d) => d.date === v.date);
     const p = PURPOSES.find((x) => x.key === v.purpose);
     const purposeLabel = p ? (en ? p.en : p.da) : "";
-    const dateLabel = (date) => { const [y, m, d] = date.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }); };
+    const dateLabel = (date) => fmtDate(date, en);
     const validate = (s = step) => {
         const e = {};
         if (s === 0 && !v.purpose)
@@ -199,7 +199,7 @@ export default function BookingFlow({ brands }) {
                 <legend className="h3 booking__legend">{T("Vælg et tidspunkt", "Choose a time")}</legend>
                 <p className="muted" style={{ marginTop: 0 }}>{dateLabel(chosen.date)}. {T("Møderne varer en time.", "Appointments last one hour.")}</p>
                 <div className="slots" id="b-slots" tabIndex={-1} role="group" aria-label={T("Ledige tider", "Available times")} aria-describedby={err.time ? "b-time-err" : undefined}>
-                  {meetingSlots(chosen.y, chosen.m, chosen.d).map((t) => (<button key={t} type="button" className={`slot${v.time === t ? " is-on" : ""}`} aria-pressed={v.time === t} onClick={() => set("time", t)}>{T("kl. ", "")}{fmtTime(t, en)}</button>))}
+                  {meetingSlots(chosen.y, chosen.m, chosen.d).map((t) => (<button key={t} type="button" className={`slot${v.time === t ? " is-on" : ""}`} aria-pressed={v.time === t} onClick={() => set("time", t)}>{fmtKl(t, en)}</button>))}
                 </div>
                 <E k="time"/>
               </fieldset>) : <p className="muted booking__hint">{T("Vælg en dato i kalenderen for at se de ledige tider.", "Choose a date in the calendar to see the available times.")}</p>}
@@ -219,7 +219,7 @@ export default function BookingFlow({ brands }) {
             <div><dt>{T("Formål", "Purpose")}</dt><dd>{purposeLabel} <button type="button" className="linklike" onClick={() => setStep(0)}>{T("Ret", "Edit")}</button></dd></div>
             {v.brand && <div><dt>{T("Mærke", "Brand")}</dt><dd>{v.brand} <button type="button" className="linklike" onClick={() => setStep(1)}>{T("Ret", "Edit")}</button></dd></div>}
             {v.subject && <div><dt>{T("Om", "About")}</dt><dd>{v.subject}</dd></div>}
-            <div><dt>{T("Tid", "Time")}</dt><dd>{v.date && dateLabel(v.date)} {T("kl.", "at")} {v.time && fmtTime(v.time, en)} <button type="button" className="linklike" onClick={() => setStep(2)}>{T("Ret", "Edit")}</button></dd></div>
+            <div><dt>{T("Tid", "Time")}</dt><dd>{v.date && dateLabel(v.date)} <span className="nowrap">{T("kl.", "at")}{"\u00A0"}{v.time && fmtTime(v.time, en)}</span> <button type="button" className="linklike" onClick={() => setStep(2)}>{T("Ret", "Edit")}</button></dd></div>
             <div><dt>{T("Kontakt", "Contact")}</dt><dd>{v.name}, {v.email}, {v.phone} <button type="button" className="linklike" onClick={() => setStep(3)}>{T("Ret", "Edit")}</button></dd></div>
             {v.message && <div><dt>{T("Besked", "Message")}</dt><dd>{v.message}</dd></div>}
           </dl>
@@ -253,7 +253,7 @@ export function BookingReceipt() {
     if (!r)
         return (<div className="empty"><p>{T("Vi kan ikke finde en sendt forespørgsel i denne browser.", "We cannot find a sent request in this browser.")}</p><p className="btn-row" style={{ justifyContent: "center" }}><Link className="btn" href={en ? "/en/book" : "/book-tid"}>{T("Book en tid", "Book an appointment")}</Link></p></div>);
     const [y, m, d] = r.date.split("-").map(Number);
-    const when = new Date(y, m - 1, d).toLocaleDateString(en ? "en-GB" : "da-DK", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const when = fmtDate(`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, en, { year: true });
     const title = `${T("Møde hos Knud Pedersen", "Appointment at Knud Pedersen")}: ${r.purpose}${r.brand ? ` (${r.brand})` : ""}`;
     return (<div className="ok-box" role="status">
       <span className="label">{T("Tak", "Thank you")}, {r.name}</span>
@@ -261,7 +261,7 @@ export function BookingReceipt() {
       <dl className="summary">
         <div><dt>{T("Formål", "Purpose")}</dt><dd>{r.purpose}{r.brand ? `, ${r.brand}` : ""}</dd></div>
         {r.subject && <div><dt>{T("Om", "About")}</dt><dd>{r.subject}</dd></div>}
-        <div><dt>{T("Ønsket tid", "Requested time")}</dt><dd>{when} {T("kl.", "at")} {fmtTime(r.time, en)}</dd></div>
+        <div><dt>{T("Ønsket tid", "Requested time")}</dt><dd>{when} <span className="nowrap">{T("kl.", "at")}{"\u00A0"}{fmtTime(r.time, en)}</span></dd></div>
         <div><dt>{T("Sted", "Place")}</dt><dd>{business.name}, {business.street}, {business.postalCode} {business.city}</dd></div>
       </dl>
       <p>{T(`Vi bekræfter tiden på e-mail til ${r.email}. Har du spørgsmål, så ring på ${business.phone}.`, `We will confirm the time by email to ${r.email}. If you have questions, call +45 ${business.phone}.`)}</p>

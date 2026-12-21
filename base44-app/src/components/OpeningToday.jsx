@@ -8,6 +8,8 @@ export function openStatus(now = new Date(), en = false) {
     const t = dkNow(now);
     const today = dayInfo(t.y, t.m, t.d);
     const o = today.hours;
+    if (today.ask)
+        return { open: false, text: en ? "Today's hours: contact the store" : "Åbningstid i dag: kontakt butikken" };
     if (o && t.mins >= toMin(o.opens) && t.mins < toMin(o.closes)) {
         return { open: true, text: en ? `Open now · closes at ${fmtTime(o.closes, en)}` : `Åbent nu · lukker kl. ${fmtTime(o.closes, en)}` };
     }
@@ -16,6 +18,8 @@ export function openStatus(now = new Date(), en = false) {
     for (let i = 1; i <= 14; i++) {
         const x = addDays(t.y, t.m, t.d, i);
         const n = dayInfo(x.y, x.m, x.d);
+        if (n.ask)
+            return { open: false, text: en ? "Closed · contact the store for opening hours" : "Lukket · kontakt butikken om åbningstid" };
         if (!n.hours)
             continue;
         const when = i === 1 ? (en ? "tomorrow" : "i morgen") : (en ? EN[n.dow] : DA[n.dow]) + (i > 6 ? ` ${x.d}/${x.m}` : "");

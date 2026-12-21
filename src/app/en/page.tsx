@@ -8,6 +8,7 @@ import { showroomBrands } from "@/data/brands";
 import HomeIntro from "@/components/HomeIntro";
 import HistoryTimeline from "@/components/HistoryTimeline";
 import Reviews from "@/components/Reviews";
+import Social from "@/components/Social";
 
 export const metadata: Metadata = {
   title: { absolute: "Knud Pedersen – Watches and jewellery in Aarhus | Official Rolex Retailer" },
@@ -117,6 +118,8 @@ export default function HomeEn() {
       </section>
 
       <Reviews en />
+
+      <Social />
 
       <VisitBlock />
     </>

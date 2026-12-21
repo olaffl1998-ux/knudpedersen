@@ -8,13 +8,17 @@ import { jewelleryMedia } from "@/data/brandMedia";
 import JewelleryStylePage from "@/components/brand/JewelleryStylePage";
 import { jewelleryStyles } from "@/data/brandStyles";
 import { getJewelleryCategory, jewelleryCategories, piecesOfType } from "@/data/categories";
-import { SITE_URL, business, formatPrice } from "@/lib/site";
+import { MARC_HARIT_LIVE, SITE_URL, business, formatPrice } from "@/lib/site";
 import { L, altFor, tr, trName } from "@/lib/i18n";
 /* ---------- Smykkemærker og smykketyper (/smykker/<mærke eller type>) ---------- */
 // Samme adresseniveau rummer både mærker (/smykker/marselis) og typer (/smykker/ringe)
-export const jewelleryParams = () => [...jewelleryBrandList.map((b) => ({ brand: b.slug })), ...jewelleryCategories.map((c) => ({ brand: c.slug }))];
-export const hasJewellery = (slug) => !!(getJewelleryCategory(slug) || getJewelleryBrand(slug));
+export const jewelleryParams = () => [...jewelleryBrandList.map((b) => ({ brand: b.slug })), ...jewelleryCategories.map((c) => ({ brand: c.slug })), ...(MARC_HARIT_LIVE ? [{ brand: "marc-harit" }] : [])];
+export const hasJewellery = (slug) => !!(getJewelleryCategory(slug) || getJewelleryBrand(slug) || (slug === "marc-harit" && MARC_HARIT_LIVE));
 export function jewelleryMeta(slug, en) {
+    if (slug === "marc-harit")
+        return !MARC_HARIT_LIVE ? {} : en
+            ? { title: "Marc'Harit pearls in Aarhus", description: "Pearl jewellery from Marc'Harit at Knud Pedersen on Skt. Clemens Torv in Aarhus. We also restring pearl necklaces.", alternates: altFor("/smykker/marc-harit", true) }
+            : { title: "Marc'Harit perler i Aarhus", description: "Perlesmykker fra Marc'Harit hos Knud Pedersen på Skt. Clemens Torv i Aarhus. Vi trækker også perlekæder om.", alternates: altFor("/smykker/marc-harit", false) };
     const c = getJewelleryCategory(slug);
     if (c)
         return en
@@ -58,7 +62,27 @@ function CategoryView({ slug, en }) {
       </div>
     </>);
 }
+/** Marc'Harit-perler. Skjult, indtil butikken bekræfter mærket (MARC_HARIT_LIVE). Ingen produkter eller priser,
+    før de findes i butikkens data: kun mærket, perleservice og booking */
+function MarcHaritView({ en }) {
+    const T = (da, e) => (en ? e : da);
+    return (<>
+      <div className="container"><Breadcrumbs en={en} items={[{ name: T("Smykker", "Jewellery"), href: L("/smykker", en) }, { name: "Marc'Harit", href: L("/smykker/marc-harit", en) }]}/></div>
+      <section className="container page-head jw-head">
+        <span className="label">{T("Perler", "Pearls")}</span>
+        <h1>{T("Marc'Harit perler", "Marc'Harit pearls")}</h1>
+        <p className="lead">{T("Se perlesmykkerne fra Marc'Harit i butikken på Skt. Clemens Torv. Vi trækker også perlekæder om i vores eget værksted.", "See the Marc'Harit pearl jewellery in our store on Skt. Clemens Torv. We also restring pearl necklaces in our own workshop.")}</p>
+        {/* [Billeder, kollektioner og priser fra Marc'Harit leveres af butikken] */}
+        <div className="btn-row" style={{ justifyContent: "center" }}>
+          <Link className="btn" href={en ? "/en/book?formaal=smykker&maerke=marc-harit" : "/book-tid?formaal=smykker&maerke=marc-harit"}>{T("Book tid", "Book an appointment")}</Link>
+          <Link className="btn btn--outline" href={L("/service", en)}>{T("Omtrækning af perlekæder", "Pearl restringing")}</Link>
+        </div>
+      </section>
+    </>);
+}
 export function JewelleryView({ slug, en = false }) {
+    if (slug === "marc-harit")
+        return <MarcHaritView en={en}/>;
     if (getJewelleryCategory(slug))
         return <CategoryView slug={slug} en={en}/>;
     const b = getJewelleryBrand(slug);

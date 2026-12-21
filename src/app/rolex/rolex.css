@@ -212,7 +212,7 @@
 .rx fieldset { border: 1px solid var(--rx-line); border-radius: 4px; padding: 16px 20px; margin: 0; display: grid; gap: 8px; }
 .rx-radio { display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; }
 .rx-radio input { width: 20px; height: 20px; accent-color: var(--rx-green); }
-.rx-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.rx-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
 .rx-slots label { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid #b9ab9e; border-radius: 999px; cursor: pointer; font-weight: 700; }
 .rx-slots label.on { background: var(--rx-green); border-color: var(--rx-green); color: #fff; }
 .rx-slots input { position: absolute; opacity: 0; pointer-events: none; }
@@ -270,3 +270,12 @@
 /* Rolex-skilte i deres oprindelige størrelse (de findes ikke større), så de ikke bliver slørede */
 .rx .rx-plaque-img { display: block; width: 300px; max-width: 100%; height: auto; margin: 40px auto; }
 .rx-field .rx-label { margin: 0 0 8px; }
+/* Topbilledet på kontaktsiden i fuld bredde (".rx picture" satte bredden til 100 % af indholdsbredden). Billedet beskæres ikke og forvrænges ikke */
+.rx picture.rx-cover { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); }
+.rx picture.rx-cover img { width: 100%; height: auto; max-height: none; object-fit: contain; }
+.rx-special { margin-top: 24px; }
+.rx-special .special-hours__h { font-weight: 700; font-size: 1.25rem; margin: 0 0 12px; }
+.rx-special ul { list-style: none; margin: 0; padding: 0; }
+.rx-special li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rx-line); }
+.rx-special .special-hours__time { white-space: nowrap; }
+.rx-special.special-hours { background: none; border: 0; padding: 0; } .rx-special .special-hours__h { letter-spacing: 0; text-transform: none; font-family: inherit; }

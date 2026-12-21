@@ -20,6 +20,7 @@ const EXACT = [
 ];
 /** Dynamiske sider: dansk præfiks ↔ engelsk præfiks */
 const PREFIX = [
+    ["/maerker/montblanc/penne-og-tilbehoer", "/en/watches/montblanc/pens-and-accessories"],
     ["/maerker/", "/en/watches/"],
     ["/ure/", "/en/watches/"],
     ["/ur/", "/en/watch/"],
@@ -51,7 +52,7 @@ export function daPathOf(en) {
     const ex = EXACT.find(([, e]) => e === p);
     if (ex)
         return ex[0] + rest;
-    if (p.startsWith("/en/watches/")) {
+    if (p.startsWith("/en/watches/") && !p.startsWith(PREFIX[0][1])) {
         const tail = p.slice("/en/watches/".length);
         return (WATCH_CATS.includes(tail) ? "/ure/" : "/maerker/") + tail + rest;
     }

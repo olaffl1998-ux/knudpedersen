@@ -6,7 +6,7 @@
  *   [ ] De faste ugentlige åbningstider nedenfor (fra den nuværende knudpedersen.dk)
  *   [ ] Lukkedagene: 24., 25. og 26. december, 1. januar, skærtorsdag, langfredag, påskedag,
  *       2. påskedag, Kristi himmelfartsdag, pinsedag, 2. pinsedag og 5. juni (grundlovsdag)
- *   [ ] Åbningstiden 31. december (står som "ikke oplyst" = almindelig åbningstid, indtil I sætter den)
+ *   [ ] Åbningstiden 31. december: ret NEW_YEARS_EVE nedenfor (indtil da er dagen spærret for booking og vist som "Kontakt butikken")
  *   [ ] Eventuelle særlige åbningstider (fx udvidede åbningstider i december)
  * Sæt CONFIRMED_BY_STORE til true, når listen er gennemgået.
  */
@@ -27,8 +27,12 @@ export const WEEKLY_GROUPS = [
     { da: "Fredag", en: "Friday", days: [5], schema: ["Friday"] },
     { da: "Lørdag", en: "Saturday", days: [6], schema: ["Saturday"] },
 ];
-/** Åbningstid 31. december. null = ikke oplyst endnu (almindelig åbningstid for ugedagen gælder). Eksempel: { opens: "10:00", closes: "14:00" } */
-export const NEW_YEARS_EVE = undefined;
+/**
+ * ÅBNINGSTID 31. DECEMBER – ret kun her.
+ *   confirmed: false  → dagen er spærret i begge bookingforløb og vises som "Kontakt butikken"
+ *   confirmed: true   → hours gælder: { opens: "10:00", closes: "14:00" } eller null (lukket)
+ */
+export const NEW_YEARS_EVE = { confirmed: false, hours: null };
 /**
  * Særlige åbningstider for enkelte datoer (ÅÅÅÅ-MM-DD). Vinder over alt andet.
  * Eksempel: "2027-12-20": { opens: "10:00", closes: "20:00" }   eller   "2027-07-15": null (lukket)
@@ -73,8 +77,10 @@ export function dayInfo(y, m, d) {
     const hol = holidays(y)[date];
     if (hol)
         return { date, dow, hours: null, special: hol };
-    if (m === 12 && d === 31 && NEW_YEARS_EVE !== undefined)
-        return { date, dow, hours: NEW_YEARS_EVE, special: { da: "Nytårsaften", en: "New Year's Eve" } };
+    if (m === 12 && d === 31) {
+        const special = { da: "Nytårsaften", en: "New Year's Eve" };
+        return NEW_YEARS_EVE.confirmed ? { date, dow, hours: NEW_YEARS_EVE.hours, special } : { date, dow, hours: null, special, ask: true };
+    }
     return { date, dow, hours: WEEKLY[dow] };
 }
 /** Dato og klokkeslæt lige nu i Danmark (Europe/Copenhagen), uanset hvor den besøgende er */
@@ -126,3 +132,17 @@ export function bookableDays(months = 3, now = new Date()) {
     return out;
 }
 export const fmtTime = (t, en = false) => (en ? t : t.replace(":", "."));
+const DA_DAYS = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
+const DA_MONTHS = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
+/** Dato som "Torsdag 24. december" (dansk: måned med lille, ugedag med stort først i teksten, cap=false midt i en sætning)
+    eller "Thursday 24 December" (engelsk). ISO-dato ÅÅÅÅ-MM-DD */
+export function fmtDate(iso, en = false, opts = {}) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (en)
+        return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", ...(opts.year ? { year: "numeric" } : {}), timeZone: "UTC" }).replace(",", "");
+    const wd = opts.cap === false ? DA_DAYS[dow] : DA_DAYS[dow][0].toUpperCase() + DA_DAYS[dow].slice(1);
+    return `${wd} ${d}. ${DA_MONTHS[m - 1]}${opts.year ? ` ${y}` : ""}`;
+}
+/** "kl. 10.00" / "10:00" med hårdt mellemrum, så det aldrig deles over to linjer */
+export const fmtKl = (t, en = false) => (en ? t : `kl.\u00A0${fmtTime(t)}`);

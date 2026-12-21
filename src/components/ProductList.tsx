@@ -11,7 +11,7 @@ import { L, trName } from "@/lib/i18n";
 
 function Card({ it }: { it: IndexItem }) {
   const en = useEn();
-  const name = trName(it.name, en);
+  const name = (en && it.nameEn) || trName(it.name, en);
   const label = `${it.brand} ${name}`;
   return (
     <article className="card">
@@ -42,7 +42,7 @@ export function SearchClient({ items }: { items: IndexItem[] }) {
   const hits = useMemo(() => {
     const words = norm(q).split(/\s+/).filter(Boolean);
     if (!words.length) return [];
-    return items.filter((it) => { const hay = norm(`${it.brand} ${it.name} ${trName(it.name, true)} ${it.ref} ${it.kind}`); return words.every((w) => hay.includes(w)); });
+    return items.filter((it) => { const hay = norm(`${it.brand} ${it.name} ${it.nameEn ?? trName(it.name, true)} ${it.ref} ${it.kind}`); return words.every((w) => hay.includes(w)); });
   }, [q, items]);
   const update = (v: string) => {
     setQ(v); setN(24);

@@ -56,7 +56,7 @@ export const storeJsonLd = {
     closes: o.closes,
   })),
   // Lukkedage og særlige åbningstider de næste 120 dage (fra den fælles fil src/data/hours.ts)
-  specialOpeningHoursSpecification: upcomingSpecial(120).map((d) => d.hours
+  specialOpeningHoursSpecification: upcomingSpecial(120).filter((d) => !d.ask).map((d) => d.hours
     ? { "@type": "OpeningHoursSpecification", validFrom: d.date, validThrough: d.date, opens: d.hours.opens, closes: d.hours.closes }
     : { "@type": "OpeningHoursSpecification", validFrom: d.date, validThrough: d.date, opens: "00:00", closes: "00:00" }),
   foundingDate: "1887",

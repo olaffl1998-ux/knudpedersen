@@ -10,7 +10,7 @@ export const Route = createFileRoute("/$")({
     if (to) throw redirect({ href: to, statusCode: 301 });
     throw notFound();
   },
-  head: () => ({ meta: [{ title: "Siden findes ikke | Knud Pedersen" }, { name: "robots", content: "noindex" }] }),
+  head: ({ params }) => ({ meta: [{ title: `${/^en(\/|$)/.test(params?._splat || "") ? "Page not found" : "Siden findes ikke"} | Knud Pedersen` }, { name: "robots", content: "noindex" }] }),
   component: NotFoundPage,
   notFoundComponent: NotFoundPage,
 });
