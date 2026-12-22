@@ -169,7 +169,6 @@ function Priser({ numre, onLuk, onFaerdig }) {
           {vis ? <GemKnap venter={g.venter} disabled={g.venter || !aendres.length}>Gem {antal(aendres.length, "ny pris", "nye priser")}</GemKnap> : <button type="submit" className="a-knap" disabled={!gyldig || !liste}>Vis før og efter</button>}
           <button type="button" className="a-knap a-knap--let" disabled={g.venter} onClick={onLuk}>Fortryd</button>
         </div>
-        <div className="a-filtre"><button type="button" aria-pressed={s.mangler === "gennemgang"} onClick={() => ret({ mangler: s.mangler === "gennemgang" ? undefined : "gennemgang" })}>Ikke gennemgået i 90 dage</button></div>
       </form>
     </Vindue>
   );
