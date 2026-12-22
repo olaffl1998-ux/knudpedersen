@@ -235,13 +235,12 @@ export const tagImodInvitation = createServerFn({ method: "POST" })
   });
 
 /** De handlinger, admin må kalde i databasen. Databasen kontrollerer rettigheden igen i hver enkelt */
-const TILLADT = ["adm_brugere", "adm_inviter", "adm_invitation_fortryd", "adm_skift_rolle", "adm_saet_rettighed", "adm_saet_slutdato", "adm_saet_aktiv", "adm_log_ud_alle", "adm_nulstil_tofaktor", "adm_fjern_bruger", "adm_log", "adm_henvendelse_opdater", "adm_henvendelse_slet", "adm_set_velkommen", "adm_besked_laest", "adm_testtilstand", "adm_testtilstand_saet", "adm_testside_kode", "adm_testadresse"];
+const TILLADT = ["adm_brugere", "adm_inviter", "adm_invitation_fortryd", "adm_skift_rolle", "adm_saet_rettighed", "adm_saet_slutdato", "adm_saet_aktiv", "adm_log_ud_alle", "adm_nulstil_tofaktor", "adm_fjern_bruger", "adm_log", "adm_henvendelse_gem", "adm_henvendelse_slet", "adm_set_velkommen", "adm_besked_laest", "adm_testtilstand", "adm_testtilstand_saet", "adm_testside_kode", "adm_testadresse"];
 export const adminKald = createServerFn({ method: "POST" })
   .validator(z.object({ fn: z.enum(TILLADT), args: z.record(z.string(), z.union([z.string().max(5000), z.number(), z.boolean(), z.null()])).default({}) }))
   .handler(async ({ data }) => (await core()).rpc(data.fn, data.args));
 
 /** Beskeder uden mødetid. Bookinger hentes i booking-fns.js */
-export const hentHenvendelser = createServerFn({ method: "GET" }).handler(async () => (await core()).rpc("adm_beskeder"));
 
 /** Tallene til forsiden. Databasen sender kun det, rollen må se */
 export const hentOverblik = createServerFn({ method: "GET" }).handler(async () => { await (await import("./katalog.server")).sikrFlyttet(); return (await core()).rpc("adm_overblik"); });
@@ -251,7 +250,7 @@ export const eksporter = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const r = await (await core()).rpc("adm_eksport", { p_mode: data.type });
     if (!r.ok) return r;
-    const felter = [["created_at", "Modtaget"], ["status", "Status"], ["name", "Navn"], ["email", "E-mail"], ["phone", "Telefon"], ["purpose", "Formål"], ["brand", "Mærke"], ["subject", "Om"], ["date", "Dato"], ["time", "Tid"], ["kilde", "Kilde"], ["ansvarlig", "Ansvarlig"], ["message", "Besked"], ["note", "Intern note"]];
+    const felter = [["created_at", "Modtaget"], ["type", "Type"], ["status", "Status"], ["name", "Navn"], ["email", "E-mail"], ["phone", "Telefon"], ["purpose", "Formål"], ["brand", "Mærke"], ["subject", "Om"], ["date", "Dato"], ["time", "Tid"], ["kilde", "Kilde"], ["ansvarlig", "Ansvarlig"], ["message", "Besked"], ["note", "Intern note"]];
     // Tekst, der begynder med = + - eller @, kan køre som en formel i Excel og får derfor en apostrof foran
     const celle = (v) => `"${String(v ?? "").replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""')}"`;
     return { ok: true, antal: r.data.length, csv: "\ufeff" + [felter.map((f) => celle(f[1])).join(";"), ...r.data.map((x) => felter.map((f) => celle(x[f[0]])).join(";"))].join("\r\n") };

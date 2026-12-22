@@ -111,20 +111,6 @@ create or replace function public.srv_booking_mail(p_id uuid) returns jsonb lang
   select jsonb_build_object('til', nullif(h.email,''), 'navn', h.name, 'dato', h.date, 'tid', h.time, 'varighed', coalesce(h.varighed, 60), 'status', h.status, 'formaal', h.purpose, 'maerke', h.brand, 'emne', h.subject, 'rolex', h.variant = 'rolex', 'kilde', h.kilde,
     'en', h.details->>'lang' = 'en', 'kort', case when h.kort_hash = kp.kort_hash(kp.kort(h.id)) then kp.kort(h.id) end, 'butik', kp.moeder()->>'butik_mail', 'kommer', kp.moede_start(h.date, h.time) > now())
   from public.henvendelser h where h.id = p_id and h.mode = 'Booking' $$;
--- Beskeder uden mødetid (kontakt, spørgsmål, brugte ure). Bookinger skal gennem srv_booking
-create or replace function public.srv_indsend(p jsonb, p_kort_hash text) returns uuid language plpgsql security definer set search_path = '' as $$
-declare i uuid;
-begin
-  if p->>'mode' is distinct from 'Besked' then raise exception 'Ugyldig type'; end if;
-  if length(trim(coalesce(p->>'name',''))) not between 1 and 200 then raise exception 'Navn mangler'; end if;
-  if coalesce(p->>'email','') !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(p->>'email') > 200 then raise exception 'Ugyldig e-mail'; end if;
-  if length(coalesce(p->>'message','')) > 4000 then raise exception 'Beskeden er for lang'; end if;
-  insert into public.henvendelser (mode, name, email, phone, purpose, variant, date, time, subject, brand, message, details, status)
-  values ('Besked', left(p->>'name',200), left(p->>'email',200), left(p->>'phone',40), left(p->>'purpose',100), left(p->>'variant',20), left(p->>'date',20), left(p->>'time',10),
-    left(p->>'subject',200), left(p->>'brand',100), left(p->>'message',4000), coalesce(p->'details','{}'::jsonb), 'Ny') returning id into i;
-  return i;
-end $$;
-
 -- ------------------------------------------------------------------ admin: medarbejdere, der kan få en booking
 create or replace function kp.bruger_har(u uuid, o text, h text) returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.kp_brugerroller r join public.kp_profiler p using (user_id) where r.user_id = u and p.aktiv and (p.slutdato is null or p.slutdato >= kp.idag())
@@ -243,9 +229,11 @@ begin
   if nullif(trim(p->>'purpose'),'') is null then raise exception 'Vælg et formål'; end if;
   perform kp.kraev(kp.maa_booking(p->>'purpose', 'opret'), 'Du har ikke adgang til at oprette den slags bookinger');
   perform kp.kraev_ansvarlig(nullif(p->>'ansvarlig','')::uuid, p->>'purpose');
+  if nullif(p->>'fra','') is not null then perform kp.besked_hent((p->>'fra')::uuid, 'rediger'); end if;
   begin r := kp.booking_ny(p, p_aaben, p_luk, 'Personale', 'Bekræftet');
   exception when raise_exception then if sqlerrm = 'OPTAGET' then raise exception 'Tiden er lige blevet optaget eller kan ikke længere bookes. Vælg en anden'; else raise; end if; end;
   perform kp.skriv('booking oprettet', kp.omraade('Booking', p->>'purpose'), jsonb_build_object('id', left(r->>'id', 8)));
+  if nullif(p->>'fra','') is not null then perform kp.henvendelse_booket((p->>'fra')::uuid, (r->>'id')::uuid); end if;
   return (r->>'id')::uuid;
 end $$;
 
@@ -296,34 +284,7 @@ begin
   perform kp.skriv('spærring fjernet', 'aabningstider', jsonb_build_object('dato', s.dato, 'fra', kp.klokken(s.fra), 'til', kp.klokken(s.til)));
 end $$;
 
--- ------------------------------------------------------------------ anonyme tal til roller med statistik. Aldrig navne eller tidspunkter
-create or replace function public.adm_statistik() returns jsonb language plpgsql stable security definer set search_path = '' as $$
-begin
-  perform kp.kraev(kp.har('statistik','se'), 'Du har ikke adgang til statistik');
-  return jsonb_build_object(
-    'maaneder', (select jsonb_agg(jsonb_build_object('maaned', to_char(m, 'YYYY-MM'), 'modtaget', (select count(*) from public.henvendelser h where h.mode = 'Booking' and date_trunc('month', h.created_at at time zone 'Europe/Copenhagen') = m),
-        'gennemfoert', (select count(*) from public.henvendelser h where h.mode = 'Booking' and left(h.date, 7) = to_char(m, 'YYYY-MM') and h.status = 'Gennemført'), 'aflyst', (select count(*) from public.henvendelser h where h.mode = 'Booking' and left(h.date, 7) = to_char(m, 'YYYY-MM') and h.status = 'Aflyst'),
-        'udeblevet', (select count(*) from public.henvendelser h where h.mode = 'Booking' and left(h.date, 7) = to_char(m, 'YYYY-MM') and h.status = 'Udeblevet')) order by m desc) from generate_series(date_trunc('month', kp.idag()::timestamp) - interval '5 months', date_trunc('month', kp.idag()::timestamp), interval '1 month') m),
-    'kilder', (select coalesce(jsonb_agg(jsonb_build_object('navn', k, 'antal', n) order by n desc, k), '[]') from (select kilde k, count(*) n from public.henvendelser where mode = 'Booking' and created_at > now() - interval '90 days' and kilde is not null group by 1) x),
-    'formaal', (select coalesce(jsonb_agg(jsonb_build_object('navn', k, 'antal', n) order by n desc, k), '[]') from (select coalesce(purpose, 'Uden formål') k, count(*) n from public.henvendelser where mode = 'Booking' and created_at > now() - interval '90 days' group by 1) x));
-end $$;
-
--- ------------------------------------------------------------------ det, der før læste direkte i tabellen
-create or replace function public.adm_beskeder() returns setof jsonb language plpgsql stable security definer set search_path = '' as $$
-begin
-  perform kp.kraev(kp.har('henvendelser_salg','se') or kp.har('henvendelser_service','se'), 'Du har ikke adgang til henvendelser');
-  return query select jsonb_build_object('id', h.id, 'created_at', h.created_at, 'mode', h.mode, 'name', h.name, 'email', h.email, 'phone', h.phone, 'purpose', h.purpose, 'variant', h.variant, 'subject', h.subject, 'brand', h.brand, 'message', h.message, 'status', h.status, 'note', h.note)
-    from public.henvendelser h where h.mode <> 'Booking' and kp.har(kp.omraade(h.mode, h.purpose), 'se') order by h.created_at desc limit 300;
-end $$;
-create or replace function public.adm_henvendelse_opdater(p_id uuid, p_status text, p_date text default null, p_time text default null, p_note text default null) returns void language plpgsql security definer set search_path = '' as $$
-declare h public.henvendelser;
-begin
-  select * into h from public.henvendelser where id = p_id and mode <> 'Booking' for update;
-  perform kp.kraev(h.id is not null and kp.har(kp.omraade(h.mode, h.purpose), 'rediger'), 'Du har ikke adgang til at ændre denne henvendelse');
-  if p_status is not null and p_status not in ('Ny','I gang','Afsluttet') then raise exception 'Ukendt status'; end if;
-  update public.henvendelser set status = coalesce(p_status, status), note = coalesce(left(p_note, 4000), note), opdateret = now(), version = version + 1 where id = p_id;
-  perform kp.skriv('henvendelse opdateret', kp.omraade(h.mode, h.purpose), jsonb_build_object('id', left(p_id::text,8), 'status', p_status));
-end $$;
+-- ------------------------------------------------------------------ sletning og eksport, fælles for bookinger og henvendelser
 create or replace function public.adm_henvendelse_slet(p_id uuid) returns void language plpgsql security definer set search_path = '' as $$
 declare h public.henvendelser;
 begin
@@ -343,24 +304,6 @@ begin
   perform kp.skriv('kundedata eksporteret', 'eksport', jsonb_build_object('type', p_mode, 'antal', n));
   return query select (to_jsonb(x) - 'kort_hash' - 'details') || jsonb_build_object('ansvarlig', kp.navn(x.ansvarlig)) from public.henvendelser x where (x.mode = 'Booking') = (p_mode = 'Booking') and kp.har(kp.omraade(x.mode, x.purpose), 'eksporter') order by x.created_at desc;
 end $$;
-create or replace function public.adm_overblik() returns jsonb language plpgsql stable security definer set search_path = '' as $$
-declare i text := kp.idag()::text; uge text := (kp.idag() + 7)::text;
-  bk boolean := kp.har('bookinger_salg','se') or kp.har('bookinger_service','se');
-  he boolean := kp.har('henvendelser_salg','se') or kp.har('henvendelser_service','se');
-begin
-  if kp.rolle() is null then raise exception 'Du har ikke adgang' using errcode = '42501'; end if;
-  return jsonb_build_object(
-    'bookinger', case when bk then (select jsonb_build_object(
-        'idag', count(*) filter (where h.date = i and h.status <> 'Aflyst'),
-        'uge', count(*) filter (where h.date > i and h.date <= uge and h.status <> 'Aflyst'),
-        'nye', count(*) filter (where h.status = 'Ny')) from public.henvendelser h where h.mode = 'Booking' and kp.maa_booking(h.purpose, 'se')) end,
-    'henvendelser', case when he then (select jsonb_build_object('nye', count(*)) from public.henvendelser h where h.mode <> 'Booking' and h.status = 'Ny' and kp.har(kp.omraade(h.mode, h.purpose), 'se')) end,
-    'idag', case when bk then (select coalesce(jsonb_agg(jsonb_build_object('id', h.id, 'tid', h.time, 'fornavn', split_part(trim(h.name), ' ', 1), 'formaal', h.purpose, 'status', h.status)
-        order by h.time, h.created_at), '[]'::jsonb) from public.henvendelser h where h.mode = 'Booking' and h.date = i and h.status <> 'Aflyst' and kp.maa_booking(h.purpose, 'se')) end,
-    'produkter', case when kp.har('produkter','se') then public.adm_produkt_tal() end,
-    'fejl', case when kp.fuld() then (select count(*) from public.kp_fejl f where f.tid > now() - interval '24 hours') end);
-end $$;
-
 -- ------------------------------------------------------------------ hvem må kalde hvad
 do $$ declare f record; begin
   for f in select p.oid::regprocedure sig, p.proname, n.nspname from pg_proc p join pg_namespace n on n.oid = p.pronamespace

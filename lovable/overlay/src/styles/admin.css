@@ -281,7 +281,7 @@ fieldset.a-kort > legend + * { clear: both; }
 .a-uge { display: grid; gap: 12px; margin-bottom: 20px; }
 .a-uge__dag { min-width: 0; padding: 12px; background: var(--white); border: 1px solid var(--line); }
 .a-uge__dag.er-idag { border-top: 3px solid var(--a-guld); }
-.a-uge h2 { margin: 0; font: 500 15px/1.3 inherit; font-family: inherit; }
+.a-uge h2 { margin: 0; font-family: var(--font-body); font-size: 15px; font-weight: 500; line-height: 1.3; }
 .a-uge h2 .a-link { text-align: left; }
 .a-uge p { font-size: 13px; margin: 0 0 8px; }
 .a-uge li { margin-bottom: 8px; }
@@ -305,3 +305,7 @@ fieldset.a-kort > legend + * { clear: both; }
 .a-tid legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
 .a-flueben { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-bottom: 12px; cursor: pointer; }
 .a-flueben input { width: 22px; height: 22px; accent-color: var(--ink); }
+.a-raekker .er-ulaest b { font-weight: 700; }
+.a-raekker li:not(.er-ulaest) b { font-weight: 500; }
+.a-raekker .er-ulaest button { background: #fbf6ee; }
+.a-budget h3 { font-size: 20px; margin: 16px 0 4px; }

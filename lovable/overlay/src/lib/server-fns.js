@@ -55,14 +55,19 @@ export const submitInquiry = createServerFn({ method: "POST" })
     rec.details = Object.fromEntries(
       Object.entries(data).filter(([k]) => !(k in KNOWN) && !["consent", "website"].includes(k)).slice(0, 30).map(([k, v]) => [clean(k, 60), clean(v, 500)]),
     );
+    // Kontaktformularen sender ikke sproget med. Det ses på den side, kunden skrev fra
+    if (!booking && /^\/en(\/|$)/.test(URL.canParse(getRequestHeader("referer") || "") ? new URL(getRequestHeader("referer")).pathname : "")) rec.details.lang = "en";
     // Databasen kontrollerer tiden igen under en lås, så to kunder aldrig kan få den samme
-    const r = booking ? await c.srv("srv_booking", { p: rec, p_aaben: dag.a, p_luk: dag.l }) : await c.srv("srv_indsend", { p: rec, p_kort_hash: null });
+    const r = booking ? await c.srv("srv_booking", { p: rec, p_aaben: dag.a, p_luk: dag.l }) : await c.srv("srv_besked", { p: rec });
     if (r.data?.message === "OPTAGET") return { ok: false, optaget: true };
     if (!r.ok) await c.noterFejl(`formular: ${rec.mode}`, r.data?.code || r.status);
     if (!r.ok) throw new Error(`Henvendelsen kunne ikke gemmes (${r.status})`);
-    if (!booking) return { ok: true };
-    // Bookingen er gemt, uanset om mailene kan sendes
-    const { mailBooking } = await import("./mail.server");
+    // Den er gemt, uanset om mailene kan sendes
+    const { mailBesked, mailBooking } = await import("./mail.server");
+    if (!booking) {
+      if (!r.data.spam) await mailBesked(r.data.id).catch(() => c.noterFejl("mail: ny henvendelse", "fejl"));
+      return { ok: true };
+    }
     await mailBooking(r.data.id, ["butik", "modtaget"]).catch(() => c.noterFejl("mail: ny booking", "fejl"));
     return { ok: true, kort: r.data.kort };
   });

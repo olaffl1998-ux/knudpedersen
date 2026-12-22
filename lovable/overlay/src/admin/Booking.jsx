@@ -4,7 +4,7 @@ import { MonthCalendar } from "@/components/MonthCalendar";
 import { FORMAAL } from "@/data/formaal";
 import { fmtDate, fmtKl, fmtTime } from "@/data/hours";
 import { flytBooking, gemBooking, hentBooking, hentLedige, opretBooking, saetStatus } from "@/lib/booking-fns";
-import { SletForAltid } from "./Indbakke";
+import { SletForAltid } from "./SletForAltid";
 import { tid } from "./navne";
 import { kan } from "./session";
 import { Besked, Felt, GemKnap, Vindue, data, useHandling } from "./ui";
@@ -13,6 +13,13 @@ export const farve = (s) => (s === "Ny" ? "ny" : s === "Bekræftet" ? "ok" : s =
 export const erService = (t) => /(service|reparation|repair)/i.test(t || "");
 const ROLEX = ["Køb af et Rolex-ur", "Se et bestemt Rolex-ur", "Serviceeftersyn af mit Rolex"];
 const MAIL = { sendt: " Kunden har fået en mail.", "ikke sendt": " Kunden har ikke fået en mail. Ring eller skriv til kunden.", ingen: "" };
+/** Beskeder og historik, ens for bookinger og henvendelser */
+export const MailLog = ({ mails }) => <section className="a-bk__log"><h3>Beskeder til kunde og butik</h3>
+  {mails.length ? <ul className="a-liste">{mails.map((m) => <li key={m.id}><span className="a-bryd"><b>{m.type}</b><small>{m.til} · {tid(m.tid)}</small></span><span className={`a-status a-status--${m.status === "sendt" ? "ok" : m.status === "fejlede" ? "fejl" : "x"}`}>{m.status}</span></li>)}</ul> : <p className="a-graa">Der er ingen beskeder endnu.</p>}
+</section>;
+export const Historik = ({ liste }) => <details className="a-bk__log"><summary>Historik</summary>
+  {liste.length ? <ul className="a-historik">{liste.map((r) => <li key={r.id}><p>{HIST[r.handling]?.(r) ?? r.handling}</p><small>{r.bruger || "Hjemmesiden"} · {tid(r.tid)}</small></li>)}</ul> : <p className="a-graa">Der er ingen ændringer endnu.</p>}
+</details>;
 const slut = (t, v) => { const m = +t.slice(0, 2) * 60 + +t.slice(3) + v; return `${String(Math.floor(m / 60)).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`; };
 export const interval = (x) => `${fmtTime(x.tid)}–${slut(x.tid, x.varighed)}`;
 /** Bookingen ligger der stadig, men dagen er lukket eller spærret siden. Den aflyses aldrig af sig selv */
@@ -107,28 +114,25 @@ export function BookingVindue({ id, mig, medarbejdere, onLuk, onAendret }) {
         </div>
         {del === "slet" && <SletForAltid id={id} h={h} efter={() => { onAendret(); onLuk(); }} onFortryd={() => setDel("")} />}
       </form>
-      <section className="a-bk__log"><h3>Beskeder om bookingen</h3>
-        {x.mails.length ? <ul className="a-liste">{x.mails.map((m) => <li key={m.id}><span className="a-bryd"><b>{m.type}</b><small>{m.til} · {tid(m.tid)}</small></span><span className={`a-status a-status--${m.status === "sendt" ? "ok" : m.status === "fejlede" ? "fejl" : "x"}`}>{m.status}</span></li>)}</ul> : <p className="a-graa">Der er ingen beskeder endnu.</p>}
-      </section>
-      <details className="a-bk__log"><summary>Historik</summary>
-        <ul className="a-historik">{x.historik.map((r) => <li key={r.id}><p>{HIST[r.handling]?.(r) ?? r.handling}</p><small>{r.bruger || "Hjemmesiden"} · {tid(r.tid)}</small></li>)}</ul>
-      </details>
+      <MailLog mails={x.mails} />
+      <Historik liste={x.historik} />
     </Vindue>
   );
 }
 const naar = (o) => `${fmtDate(o.dato, false, { cap: false })} kl. ${fmtTime(o.tid)}`;
-const HIST = {
+export const HIST = {
   oprettet: (r) => `Booket til ${naar(r.efter)}`,
   status: (r) => `Status ændret fra ${r.foer.status} til ${r.efter.status}`,
   flyttet: (r) => `Flyttet fra ${naar(r.foer)} til ${naar(r.efter)}`,
   ansvarlig: (r) => `Ansvarlig ændret fra ${r.foer.ansvarlig || "ingen"} til ${r.efter.ansvarlig || "ingen"}`,
+  booking: () => "Lavet om til en booking",
   note: () => "Intern note ændret",
 };
 
 const TOM = { purpose: "", brand: "", subject: "", name: "", phone: "", email: "", message: "", note: "", ansvarlig: "", lang: "da" };
 /** Booking fra et telefonopkald eller en kunde i butikken. Den er bekræftet med det samme */
-export function NyBooking({ mig, medarbejdere, dato, mailOpsat, onLuk, onOprettet }) {
-  const [f, setF] = useState(TOM);
+export function NyBooking({ mig, medarbejdere, dato, mailOpsat, fra, onLuk, onOprettet }) {
+  const [f, setF] = useState({ ...TOM, ...fra });
   const [t, setT] = useState({ dato: dato || "", tid: "" });
   const h = useHandling();
   const felt = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }) });
@@ -136,7 +140,7 @@ export function NyBooking({ mig, medarbejdere, dato, mailOpsat, onLuk, onOprette
   const rolex = ROLEX.includes(f.purpose);
   const opret = () => h.koer(() => (t.tid ? opretBooking({ data: { ...f, brand: rolex ? "Rolex" : f.brand, rolex, date: t.dato, time: t.tid } }) : { ok: false, fejl: "Vælg en dato og et tidspunkt." }), { efter: (r) => onOprettet(r.data, `Bookingen er oprettet og bekræftet.${MAIL[r.mail] ?? ""}`) });
   return (
-    <Vindue titel="Ny booking" onLuk={onLuk}>
+    <Vindue titel={fra ? "Lav henvendelsen om til en booking" : "Ny booking"} onLuk={onLuk}>
       <form noValidate onSubmit={(e) => { e.preventDefault(); opret(); }}>
         <Felt som="select" label="Formål" required {...felt("purpose")}><option value="">Vælg</option>
           <optgroup label="Butik">{FORMAAL.filter((x) => maa(x.da)).map((x) => <option key={x.key}>{x.da}</option>)}</optgroup>
@@ -161,5 +165,5 @@ export function NyBooking({ mig, medarbejdere, dato, mailOpsat, onLuk, onOprette
   );
 }
 /** Vises, indtil e-mail er sat op, så ingen tror, at kunden får besked */
-export const MailAdvarsel = ({ d, maaRette }) => (!d.mailOpsat ? <p className="a-besked a-besked--afvig"><b>E-mail er ikke sat op.</b> Hverken kunder eller butik får mails om bookinger. Giv selv kunden besked, når du bekræfter, flytter eller aflyser.</p>
-  : !d.harButikMail ? <p className="a-besked a-besked--afvig">Butikken får ikke mail om nye bookinger, fordi der ikke er valgt en adresse.{maaRette && <> <Link to="/admin/moedetider">Vælg den under Mødetider</Link>.</>}</p> : null);
+export const MailAdvarsel = ({ d, maaRette, hvad = "bookinger" }) => (!d.mailOpsat ? <p className="a-besked a-besked--afvig"><b>E-mail er ikke sat op.</b> Hverken kunder eller butik får mails om {hvad}.{hvad === "bookinger" ? " Giv selv kunden besked, når du bekræfter, flytter eller aflyser." : " Hold selv øje med nye henvendelser her."}</p>
+  : !d.harButikMail ? <p className="a-besked a-besked--afvig">Butikken får ikke mail om nye {hvad}, fordi der ikke er valgt en adresse.{maaRette && <> <Link to="/admin/moedetider">Vælg den under Mødetider</Link>.</>}</p> : null);

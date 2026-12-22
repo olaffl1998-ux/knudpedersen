@@ -55,7 +55,7 @@ export const gemBooking = createServerFn({ method: "POST" })
   .validator(z.object({ id, version: z.number().int(), ansvarlig: id.nullable(), note: z.string().max(4000) }))
   .handler(async ({ data: d }) => (await core()).rpc("adm_booking_gem", { p_id: d.id, p_ansvarlig: d.ansvarlig, p_note: d.note, p_version: d.version }));
 export const opretBooking = createServerFn({ method: "POST" })
-  .validator(z.object({ purpose: z.string().max(100), brand: z.string().max(100), subject: z.string().max(200), date: dato, time: tid, name: z.string().max(200), phone: z.string().max(40), email: z.string().max(200), message: z.string().max(4000), note: z.string().max(4000), ansvarlig: z.string().max(40), rolex: z.boolean(), lang: z.enum(["da", "en"]) }))
+  .validator(z.object({ purpose: z.string().max(100), brand: z.string().max(100), subject: z.string().max(200), date: dato, time: tid, name: z.string().max(200), phone: z.string().max(40), email: z.string().max(200), message: z.string().max(4000), note: z.string().max(4000), ansvarlig: z.string().max(40), rolex: z.boolean(), fra: id.optional(), lang: z.enum(["da", "en"]) }))
   .handler(async ({ data: d }) => {
     const a = aabent(d.date);
     if (!a) return { ok: false, fejl: "Butikken har lukket den dag. Vælg en anden." };
@@ -79,3 +79,10 @@ export const spaerTid = createServerFn({ method: "POST" })
   .handler(async ({ data: d }) => (await core()).rpc("adm_spaer", { p_dato: d.dato, p_fra: d.fra, p_til: d.til, p_grund: d.grund, p_alligevel: d.alligevel }));
 export const fjernSpaerring = createServerFn({ method: "POST" }).validator(z.object({ id: z.number().int() })).handler(async ({ data }) => (await core()).rpc("adm_spaer_fjern", { p_id: data.id }));
 export const hentStatistik = createServerFn({ method: "GET" }).handler(async () => (await core()).rpc("adm_statistik"));
+
+/** Henvendelser. Søgeord sendes i selve kaldet og står aldrig i adressen */
+export const hentHenvendelser = createServerFn({ method: "POST" })
+  .validator(z.object({ type: kort, status: kort, ansvarlig: kort, fra: dato.optional(), til: dato.optional(), q: z.string().max(100).optional(), side: z.number().int().min(1).max(1000).optional() }))
+  .handler(async ({ data }) => medMail(await (await core()).rpc("adm_henvendelser", { p: data })));
+export const hentHenvendelse = createServerFn({ method: "POST" }).validator(z.object({ id })).handler(async ({ data }) => (await core()).rpc("adm_henvendelse", { p_id: data.id }));
+export const hentBrugteUre = createServerFn({ method: "GET" }).handler(async () => (await core()).rpc("adm_brugte_ure"));

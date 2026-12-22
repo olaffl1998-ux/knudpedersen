@@ -43,7 +43,7 @@ function Regler({ d }) {
         <Felt label="Antal møder på samme tid" type="number" min={1} max={20} inputMode="numeric" {...felt("samtidige")} />
         <Felt label="Korteste varsel i timer" type="number" min={0} max={336} step={0.5} inputMode="decimal" hjaelp="Så lang tid i forvejen skal et møde senest bookes." {...felt("varsel")} />
       </div>
-      <Felt label="Mail til butikken om nye bookinger" type="email" autoComplete="off" autoCapitalize="none" hjaelp={!d.mailOpsat ? "E-mail er ikke sat op endnu, så der sendes ingen mails." : d.testtilstand ? "I testtilstand sendes der kun, hvis adressen også er godkendt under Testtilstand." : "Tomt felt: butikken får ingen mails."} {...felt("butik_mail")} />
+      <Felt label="Mail til butikken om nye bookinger og henvendelser" type="email" autoComplete="off" autoCapitalize="none" hjaelp={!d.mailOpsat ? "E-mail er ikke sat op endnu, så der sendes ingen mails." : d.testtilstand ? "I testtilstand sendes der kun, hvis adressen også er godkendt under Testtilstand." : "Tomt felt: butikken får ingen mails."} {...felt("butik_mail")} />
       <p className="a-graa">Bookinger, der allerede er lavet, ændres ikke.</p>
       <Besked status={h.status} />
       <GemKnap venter={h.venter}>Gem mødetider</GemKnap>

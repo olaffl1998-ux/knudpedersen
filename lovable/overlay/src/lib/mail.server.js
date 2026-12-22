@@ -7,13 +7,13 @@ import { omBesoeg } from "./server-fns";
 import { maaSende, mailSlut } from "./testside.server";
 
 /**
- * MAILS OM BOOKINGER. Neutral skabelon med butikkens navn og logo, aldrig Rolex-materiale eller interne noter.
+ * MAILS OM BOOKINGER OG HENVENDELSER. Neutral skabelon med butikkens navn og logo, aldrig Rolex-materiale eller interne noter.
  * Der sendes først, når både nøglen (RESEND_API_KEY) og afsenderen (MAIL_FRA) er sat som hemmeligheder på serveren.
  * Alt går gennem maaSende, så testtilstand gælder, og hver mail bliver logget på bookingen med sin rigtige status.
  */
 const env = () => globalThis.process?.env ?? {};
 export const mailOpsat = () => !!(env().RESEND_API_KEY && env().MAIL_FRA);
-const TYPER = { butik: "Ny booking (til butikken)", modtaget: "Booking modtaget", bekraeftet: "Booking bekræftet", flyttet: "Booking flyttet", aflyst: "Booking aflyst" };
+const TYPER = { butik: "Ny booking (til butikken)", modtaget: "Booking modtaget", bekraeftet: "Booking bekræftet", flyttet: "Booking flyttet", aflyst: "Booking aflyst", henv_butik: "Ny henvendelse (til butikken)", kvittering: "Kvittering for henvendelse" };
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const enLinje = (t) => String(t ?? "").replace(/[\r\n]+/g, " ");
 
@@ -71,20 +71,34 @@ export function byg(type, b, origin) {
   };
 }
 
-/** Sender mails om en booking og logger dem på den. Svarer med, hvordan det gik: "sendt", "ikke sendt" eller "ingen" */
-export async function mailBooking(id, typer) {
-  const r = await srv("srv_booking_mail", { p_id: id });
+/** Mails om henvendelser. Kundens besked sendes aldrig med, så den kun kan læses, når man er logget ind */
+export function bygBesked(type, b, origin) {
+  if (type === "henv_butik") {
+    const titel = "Ny henvendelse på hjemmesiden", raekker = [["Type", b.type], ["Navn", b.navn]], tekst = "En kunde har skrevet til butikken.", knap = ["Åbn henvendelsen i admin", `${origin}/admin/henvendelser?id=${b.id}`], slut = "Kundens besked, telefon og e-mail kan ses, når du er logget ind.";
+    return { emne: `Ny henvendelse: ${b.type}`, html: skabelon({ titel, tekst, raekker, knap, slut, origin }), tekst: [titel, "", tekst, "", ...raekker.map((x) => x.join(": ")), "", `${knap[0]}: ${knap[1]}`, "", slut].join("\n") };
+  }
+  const T = (da, e) => (b.en ? e : da);
+  const titel = T("Tak for din besked", "Thank you for your message"), tekst = T("Tak, vi har modtaget din besked og svarer hurtigst muligt.", "Thank you, we have received your message and will reply as soon as possible.");
+  const raekker = [[T("Butik", "Store"), `${business.name}, ${business.street}, ${business.postalCode} ${business.city}`]], slut = T(`Haster det, så ring på ${business.phone}.`, `If it is urgent, call +45 ${business.phone}.`), hej = T(`Hej ${b.navn}`, `Dear ${b.navn}`);
+  return { emne: `${titel} | Knud Pedersen`, html: skabelon({ en: b.en, titel, tekst: `${hej}. ${tekst}`, raekker, slut, origin }), tekst: [titel, "", `${hej}. ${tekst}`, "", slut, "", business.name].join("\n") };
+}
+
+/** Sender mails om en booking eller henvendelse og logger dem på den. Svarer med, hvordan det gik: "sendt", "ikke sendt" eller "ingen" */
+async function sendTil(fn, id, typer, bygger, maaKunde) {
+  const r = await srv(fn, { p_id: id });
   if (!r.ok || !r.data) return {};
   const b = { ...r.data, id }, origin = getRequestUrl().origin;
   return Object.fromEntries(await Promise.all(typer.map(async (type) => {
-    const til = type === "butik" ? b.butik : b.til;
+    const butik = type === "butik" || type === "henv_butik", til = butik ? b.butik : b.til;
     // Uden en adresse, eller når mødet er overstået, er der ikke noget at sende
-    if (!til || (type !== "butik" && !b.kommer)) return [type, "ingen"];
+    if (!til || (!butik && !maaKunde(b))) return [type, "ingen"];
     const nr = await maaSende(til, TYPER[type], mailOpsat(), id);
     if (!nr) return [type, "ikke sendt"];
     let ok = false;
-    try { ok = await send({ til, ...byg(type, b, origin) }); } catch { ok = false; }
+    try { ok = await send({ til, ...bygger(type, b, origin) }); } catch { ok = false; }
     await mailSlut(nr, ok);
     return [type, ok ? "sendt" : "ikke sendt"];
   })));
 }
+export const mailBooking = (id, typer) => sendTil("srv_booking_mail", id, typer, byg, (b) => b.kommer);
+export const mailBesked = (id) => sendTil("srv_besked_mail", id, ["henv_butik", "kvittering"], bygBesked, () => true);
