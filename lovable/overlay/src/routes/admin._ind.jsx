@@ -66,7 +66,7 @@ function Ramme() {
           {MENU.map(([gruppe, punkter]) => [gruppe, punkter.filter((m) => m[2](mig))]).filter(([, p]) => p.length).map(([gruppe, punkter], i) => (
             <div key={gruppe} role="group" aria-labelledby={`a-g${i}`} className="a-gruppe"><p id={`a-g${i}`}>{gruppe}</p>
               {punkter.map(([to, navn, , tal]) => (
-                <Link key={to} to={to} preload={false} activeOptions={{ exact: to === "/admin" }}>
+                <Link key={to} to={to} preload="intent" activeOptions={{ exact: to === "/admin" }}>
                   {navn}{tal && mig[tal] > 0 && <span className="a-tal">{mig[tal]}<span className="sr-only"> nye</span></span>}
                 </Link>
               ))}

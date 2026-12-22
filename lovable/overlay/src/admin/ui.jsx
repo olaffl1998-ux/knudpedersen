@@ -136,7 +136,7 @@ const SideFejl = ({ reset, error }) => (
   <div className="a-kort a-tom" role="alert"><h1>Siden kunne ikke hentes</h1><p>{/Noget gik|Der er ikke/.test(error?.message || "") ? error.message : "Der er måske ikke forbindelse lige nu."}</p><button type="button" className="a-knap" onClick={() => (reset ? reset() : window.location.reload())}>Prøv igen</button></div>
 );
 /** Fælles for alle sider i admin: det lille logo vises i indholdet efter 300 ms, mens menuen bliver stående */
-export const side = { pendingComponent: Venter, pendingMs: 300, pendingMinMs: 0, errorComponent: SideFejl };
+export const side = { preloadStaleTime: 5000, pendingComponent: Venter, pendingMs: 300, pendingMinMs: 0, errorComponent: SideFejl };
 /** Loadere kaster ved fejl, så "Prøv igen" vises */
 export const data = (r) => { if (r?.ok) return r.data; if (r?.logind) { if (typeof window !== "undefined") window.location.assign("/admin/login"); return null; } throw new Error(r?.fejl || "Noget gik galt."); };
 

@@ -50,10 +50,15 @@ export async function harAdgang(request) {
 /** Admin har sit eget login. Serverfunktionerne kontrollerer adgangen hver for sig, og robots.txt skal kunne læses af søgemaskiner */
 const AABEN = /^\/(admin(\/|$)|_serverFn(\/|$)|robots\.txt$|(assets|fonts|logo)\/|favicon\.ico$|icon|apple-touch-icon|site\.webmanifest$)/;
 
+/** En offentlig side bruger tre opslag: testtilstand, varer og indhold. De hentes på samme tid, så siden kun venter på databasen én gang */
+const SIDE = /^\/(?!admin(\/|$)|_serverFn|api\/|assets\/|fonts\/|logo\/|billeder\/|brands\/|video\/)[^.]*$/;
+const klargoer = () => Promise.all([tilstand(), import("./katalog.server").then((m) => m.katalog()), import("./indhold.server").then((m) => m.indhold())]).catch(() => null);
+
 /** null = lad forespørgslen fortsætte. Ellers et svar, der lukker siden */
 export async function vagt(request) {
   const url = new URL(request.url);
   if (url.pathname === "/testside" && request.method === "POST") return tjekKode(request, url);
+  if (SIDE.test(url.pathname) && request.method === "GET") await klargoer();
   if (AABEN.test(url.pathname) || (await harAdgang(request))) return null;
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Testsiden er lukket", { status: 401, headers: HOVED });
   return side(url.pathname + url.search, "", 401);

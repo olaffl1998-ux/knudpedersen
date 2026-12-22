@@ -21,7 +21,7 @@ export function forskel(db, faste, base) {
   return { b: base, r, n, s: db.skjult, f: db.fokus ?? null };
 }
 
-let gemt = null, hentet = 0;
+let gemt = null, hentet = 0, raa = null;
 const FRISK = 15_000;
 /** Kan databasen ikke svare, vises de sidst kendte varer eller den faste kopi */
 export async function katalog() {
@@ -36,6 +36,10 @@ async function hentNyt() {
   ]);
   hentet = Date.now();
   if (!r.ok || !r.data) return gemt;
+  // Er intet ændret, skal varerne ikke sammenlignes igen
+  const nu = JSON.stringify(r.data);
+  if (gemt && r.data.flyttet && nu === raa) return gemt;
+  raa = nu;
   const db = r.data.flyttet ? r.data : (await flyt()) ? { produkter: [], skjult: [], fokus: null } : r.data;
   const d = forskel(db, fasteRaekker(), process.env.SUPABASE_URL || "");
   gemt = { v: (await hash(JSON.stringify(d))).slice(0, 12), ...d };
