@@ -14,8 +14,9 @@ let gemt = null, hentet = 0, igang = 0;
 export async function tilstand(frisk) {
   const alder = Date.now() - hentet;
   if (gemt && !frisk && alder < 30_000) return gemt;
-  // Højst 10 minutter gammelt: svar straks, og hent det nye bagefter
-  if (gemt && !frisk && alder < 600_000 && (Date.now() - igang < 5000 || bagefter(() => { igang = Date.now(); return hentTilstand(); }))) return gemt;
+  // Er siden åben for alle (lanceret), svares der straks, og det nye hentes bagefter. I testtilstand ventes der altid på svaret,
+  // så en ny adgangskode lukker de gamle ude inden for 30 sekunder
+  if (gemt && gemt.til === false && !frisk && alder < 600_000 && (Date.now() - igang < 5000 || bagefter(() => { igang = Date.now(); return hentTilstand(); }))) return gemt;
   return hentTilstand();
 }
 async function hentTilstand() {
