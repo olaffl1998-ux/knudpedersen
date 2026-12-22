@@ -16,7 +16,7 @@ export const OMRAADER = [
   ["nyhedsbrev", "Nyhedsbrev"], ["nyheder", "Nyheder"], ["i_fokus", "I fokus"], ["kampagner", "Kampagnebeskeder"], ["aabningstider", "Åbningstider"], ["medarbejdere", "Medarbejderprofiler"], ["statistik", "Statistik"],
 ];
 export const HANDLINGER = [["se", "Se"], ["opret", "Opret"], ["rediger", "Rediger"], ["offentliggoer", "Offentliggør"], ["eksporter", "Eksportér"], ["slet", "Slet"]];
-export const omraadenavn = (o) => OMRAADER.find((x) => x[0] === o)?.[1] ?? ({ brugere: "Brugere", login: "Login", eksport: "Eksport", testtilstand: "Testtilstand" })[o] ?? o ?? "";
+export const omraadenavn = (o) => OMRAADER.find((x) => x[0] === o)?.[1] ?? ({ brugere: "Brugere", login: "Login", eksport: "Eksport", testtilstand: "Testtilstand", moeder: "Mødetider" })[o] ?? o ?? "";
 export const handlingsnavn = (h) => HANDLINGER.find((x) => x[0] === h)?.[1] ?? h;
 
 const TZ = "Europe/Copenhagen";

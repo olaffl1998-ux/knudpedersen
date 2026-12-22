@@ -11,7 +11,7 @@ export const Route = createFileRoute("/api/besoeg/$kort")({
         if (!k) return new Response("null", { status: 404, headers: { ...HOVED, "Content-Type": "application/json" } });
         if (new URL(request.url).searchParams.get("ics") !== "1") return new Response(JSON.stringify(k), { headers: { ...HOVED, "Content-Type": "application/json" } });
         const { visitIcs } = await import("@/lib/calendar");
-        const ics = visitIcs({ date: k.dato, time: k.tid, what: k.produkt, confirmed: k.status === "Bekræftet", en: k.en, id: params.kort.slice(0, 16) });
+        const ics = visitIcs({ date: k.dato, time: k.tid, what: k.produkt, confirmed: k.status === "Bekræftet", en: k.en, minutes: k.varighed, id: params.kort.slice(0, 16) });
         return new Response(ics, { headers: { ...HOVED, "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="knud-pedersen.ics"' } });
       },
     },

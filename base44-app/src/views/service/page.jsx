@@ -54,7 +54,7 @@ const faq = [
     { q: "Hvor ofte skal mit ur have service?", a: "Det afhænger af uret og af, hvordan du bruger det. Ligesom en bil har et ur godt af et eftersyn med jævne mellemrum. Vi fortæller dig gerne, hvad producenten anbefaler for netop dit ur." },
     { q: "Hvilken garanti får jeg?", a: "Vi giver 2 års garanti på reparationen, og vi bruger udelukkende originale dele, når slidte dele skal skiftes." },
     { q: "Kan I servicere ure af mærker, I ikke forhandler?", a: "Ja, i mange tilfælde. Vi udfører service på ure fra en række internationalt kendte mærker i samarbejde med de enkelte producenter. Spørg os, så ser vi på dit ur." },
-    { q: "Skal jeg bestille tid?", a: `Det er ikke nødvendigt, men med en tid sidder en fagperson klar til dig. Du kan bestille en tid mindst 24 timer frem eller ringe på ${business.phone}.` },
+    { q: "Skal jeg bestille tid?", a: `Det er ikke nødvendigt, men med en tid sidder en fagperson klar til dig. Du kan bestille en tid eller ringe på ${business.phone}.` },
 ];
 export default function Service() {
     return (<>

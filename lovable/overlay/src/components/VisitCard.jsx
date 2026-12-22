@@ -34,7 +34,7 @@ export default function VisitCard({ k, kort, en }) {
         {k.produkt && <div><dt>{T("Om", "About")}</dt><dd>{k.produkt}</dd></div>}
         <div><dt>{T("Sted", "Place")}</dt><dd>{business.name}<br />{business.street}<br />{business.postalCode} {business.city}</dd></div>
       </dl>
-      {!af && <AddToCalendar visit={{ date: k.dato, time: k.tid, what: k.produkt, confirmed: ok, en, id: kort.slice(0, 16) }} href={`/api/besoeg/${kort}?ics=1`} />}
+      {!af && <AddToCalendar visit={{ date: k.dato, time: k.tid, what: k.produkt, confirmed: ok, en, minutes: k.varighed, id: kort.slice(0, 16) }} href={`/api/besoeg/${kort}?ics=1`} />}
       <div className="kort__knapper"><a className="btn" href={directions} target="_blank" rel="noopener noreferrer">{T("Find vej", "Get directions")}</a>{ring}</div>
     </div></div>
   );

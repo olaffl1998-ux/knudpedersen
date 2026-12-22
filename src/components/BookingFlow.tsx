@@ -1,22 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { business } from "@/lib/site";
-import { bookableDays, fmtDate, fmtKl, fmtTime, meetingSlots } from "@/data/hours";
+import { FORMAAL as PURPOSES } from "@/data/formaal";
+import { fmtDate, fmtKl, fmtTime, openDays } from "@/data/hours";
+import { useLedige, varighed } from "@/lib/ledige";
 import { useEn } from "@/lib/useEn";
 import { googleCalendar, visitIcs, type Visit } from "@/lib/calendar";
 import ConfirmMark from "./ConfirmMark";
 import { MonthCalendar } from "./MonthCalendar";
 
 type Brand = { slug: string; name: string };
-const PURPOSES = [
-  { key: "ur", da: "Se eller prøve et ur", en: "See or try on a watch" },
-  { key: "smykker", da: "Smykker", en: "Jewellery" },
-  { key: "vielsesringe", da: "Vielsesringe", en: "Wedding rings" },
-  { key: "service", da: "Service eller reparation", en: "Service or repair" },
-  { key: "andet", da: "Andet", en: "Something else" },
-];
 const STEPS = { da: ["Formål", "Mærke", "Dato og tid", "Dine oplysninger", "Bekræft"], en: ["Purpose", "Brand", "Date and time", "Your details", "Confirm"] };
 const DRAFT = "kp-booking-draft-v1";
 export const RECEIPT = "kp-booking-receipt-v1";
@@ -59,7 +54,7 @@ export default function BookingFlow({ brands }: { brands: Brand[] }) {
       start = init.purpose && init.brand ? 2 : init.purpose ? 1 : 0;
     }
     // Datoer, der ikke længere kan bookes, fjernes fra kladden
-    if (init.date && !bookableDays(6).some((x) => x.date === init.date)) { delete init.date; delete init.time; if (start > 2) start = 2; }
+    if (init.date && !openDays(6).some((x) => x.d === init.date)) { delete init.date; delete init.time; if (start > 2) start = 2; }
     setV(init);
     setStepRaw(start);
     window.history.replaceState({ ...(window.history.state ?? {}), kpStep: start }, "");
@@ -74,9 +69,10 @@ export default function BookingFlow({ brands }: { brands: Brand[] }) {
     try { sessionStorage.setItem(DRAFT, JSON.stringify({ v: { ...v, consent: "" }, step: Math.min(step, 3) })); } catch { /* privat browsing */ }
   }, [v, step, ready]);
 
-  const days = useMemo(() => bookableDays(3), []);
-  const allowed = useMemo(() => new Set(days.map((d) => d.date)), [days]);
-  const chosen = days.find((d) => d.date === v.date);
+  const { dage, datoer: allowed, laengde, henter, hent } = useLedige(3);
+  const chosen = v.date && allowed.has(v.date) ? v.date : undefined;
+  // Er tiden i kladden optaget i mellemtiden, skal der vælges en ny
+  useEffect(() => { if (!ready || henter || !v.time || !v.date || dage[v.date]?.includes(v.time)) return; setV((o) => ({ ...o, time: "", date: dage[v.date] ? v.date : "" })); setStepRaw((n) => (n > 2 ? 2 : n)); }, [ready, henter, dage, v.date, v.time]);
   const p = PURPOSES.find((x) => x.key === v.purpose);
   const purposeLabel = p ? (en ? p.en : p.da) : "";
   const dateLabel = (date: string) => fmtDate(date, en);
@@ -104,6 +100,15 @@ export default function BookingFlow({ brands }: { brands: Brand[] }) {
     setState("sending");
     try {
       const r = await fetch("/api/booking", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...v, purpose: purposeLabel, mode: "appointment", lang: en ? "en" : "da", consent: true }) });
+      if ((r as { optaget?: boolean }).optaget) {
+        // En anden nåede at booke tiden. Alt andet er bevaret, og de ledige tider hentes igen
+        setState("idle");
+        set("time", "");
+        setStep(2);
+        setErr({ time: T("Tiden er lige blevet booket af en anden. Vælg en anden tid. Resten af dine valg er gemt.", "Someone else has just booked that time. Choose another time. The rest of your choices are saved.") });
+        hent();
+        return;
+      }
       if (!r.ok) { setState("failed"); return; }
       // Kvitteringen vises kun, når forespørgslen er modtaget og gemt
       const receipt: Receipt = { purpose: purposeLabel, brand: v.brand, subject: v.subject, date: v.date, time: v.time, name: v.name, email: v.email, phone: v.phone, en, kort: (r as { kort?: string }).kort };
@@ -169,15 +174,15 @@ export default function BookingFlow({ brands }: { brands: Brand[] }) {
             {chosen ? (
               <fieldset>
                 <legend className="h3 booking__legend">{T("Vælg et tidspunkt", "Choose a time")}</legend>
-                <p className="muted" style={{ marginTop: 0 }}>{dateLabel(chosen.date)}. {T("Møderne varer en time.", "Appointments last one hour.")}</p>
+                <p className="muted" style={{ marginTop: 0 }}>{dateLabel(chosen)}. {T(`Møderne varer ${varighed(laengde)}.`, `Appointments last ${varighed(laengde, true)}.`)}</p>
                 <div className="slots" id="b-slots" tabIndex={-1} role="group" aria-label={T("Ledige tider", "Available times")} aria-describedby={err.time ? "b-time-err" : undefined}>
-                  {meetingSlots(chosen.y, chosen.m, chosen.d).map((t) => (
+                  {dage[chosen].map((t) => (
                     <button key={t} type="button" className={`slot${v.time === t ? " is-on" : ""}`} aria-pressed={v.time === t} onClick={() => set("time", t)}>{fmtKl(t, en)}</button>
                   ))}
                 </div>
                 <E k="time" />
               </fieldset>
-            ) : <p className="muted booking__hint">{T("Vælg en dato i kalenderen for at se de ledige tider.", "Choose a date in the calendar to see the available times.")}</p>}
+            ) : err.time ? <E k="time" /> : <p className="muted booking__hint">{T("Vælg en dato i kalenderen for at se de ledige tider.", "Choose a date in the calendar to see the available times.")}</p>}
           </div>
         </div>
       )}
@@ -221,7 +226,7 @@ export default function BookingFlow({ brands }: { brands: Brand[] }) {
 
 /** Status på besøget: Ny, Bekræftet eller Aflyst. Hentes med kundens hemmelige nøgle */
 const CARD_API = "/api/besoeg";
-type Status = { status: string; dato: string; tid: string };
+type Status = { status: string; dato: string; tid: string; varighed?: number };
 
 /** Kvitteringssiden. Vises kun med en forespørgsel, der er sendt og gemt i denne browserfane */
 export function BookingReceipt() {
@@ -246,7 +251,7 @@ export function BookingReceipt() {
   const confirmed = s?.status === "Bekræftet";
   const cancelled = s?.status === "Aflyst";
   const date = s?.dato ?? r.date, time = s?.tid ?? r.time;
-  const visit: Visit = { date, time, what: [r.purpose, r.brand].filter(Boolean).join(", "), confirmed, en, id: r.kort?.slice(0, 16) ?? `${r.date}-${r.time.replace(/\D/g, "")}` };
+  const visit: Visit = { date, time, what: [r.purpose, r.brand].filter(Boolean).join(", "), confirmed, en, minutes: s?.varighed, id: r.kort?.slice(0, 16) ?? `${r.date}-${r.time.replace(/\D/g, "")}` };
   return (
     <div className="ok-box">
       {!cancelled && <ConfirmMark />}

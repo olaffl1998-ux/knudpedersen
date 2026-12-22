@@ -4,8 +4,8 @@ import { data, side } from "@/admin/ui";
 import { hentHenvendelser } from "@/lib/admin-fns";
 
 export const Route = createFileRoute("/admin/_ind/henvendelser")({
-  loader: async () => data(await hentHenvendelser({ data: { type: "Besked" } })) ?? [],
+  loader: async () => data(await hentHenvendelser()) ?? [],
   staleTime: 0,
   ...side,
-  component: function Side() { return <Indbakke type="Besked" mig={Route.useRouteContext().mig} raekker={Route.useLoaderData()} />; },
+  component: function Side() { return <Indbakke mig={Route.useRouteContext().mig} raekker={Route.useLoaderData()} />; },
 });

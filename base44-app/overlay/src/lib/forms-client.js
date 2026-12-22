@@ -4,7 +4,8 @@ import { getRolexPrice, submitInquiry, subscribeNewsletter } from "@/lib/server-
 export async function postBooking(payload) {
   try {
     const r = await submitInquiry({ data: payload });
-    return { ok: true, kort: r?.kort || undefined };
+    // optaget: en anden nåede at booke tiden, så kunden skal vælge en ny
+    return r?.optaget ? { ok: false, optaget: true } : { ok: true, kort: r?.kort || undefined };
   } catch {
     return { ok: false };
   }

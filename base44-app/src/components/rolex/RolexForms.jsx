@@ -1,15 +1,16 @@
 "use client";
 import { postBooking } from "@/lib/forms-client";
-import { bookableDays, fmtDate, fmtKl, meetingSlots } from "@/data/hours";
+import { fmtDate, fmtKl } from "@/data/hours";
+import { useLedige, varighed } from "@/lib/ledige";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import Link from "@/lib/next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { availabilityText, messageIntro } from "@/data/rolex";
 const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 async function send(payload) {
     try {
         const r = await postBooking(payload);
-        return r.ok;
+        return r.optaget ? "optaget" : r.ok;
     }
     catch {
         return false;
@@ -114,9 +115,6 @@ export function RolexMessage({ subject }) {
     </form>);
 }
 const PURPOSES = ["Køb af et Rolex-ur", "Se et bestemt Rolex-ur", "Serviceeftersyn af mit Rolex", "Andet"];
-/** Åbningstider → mødetider af én time (styres af src/data/hours.ts, inkl. lukkedage) */
-const slotsFor = (d) => meetingSlots(d.getFullYear(), d.getMonth() + 1, d.getDate());
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** Book en tid: formål → tilgængelighed → dato og tid → oplysninger → bekræftelse */
 export function RolexAppointment({ subject }) {
     const [step, setStep] = useState(1);
@@ -124,16 +122,16 @@ export function RolexAppointment({ subject }) {
     const [errors, setErrors] = useState({});
     const [state, setState] = useState("idle");
     const set = (k, x) => setV((o) => ({ ...o, [k]: x }));
-    const days = useMemo(() => {
-        return bookableDays(6).map((x) => new Date(x.y, x.m - 1, x.d));
-    }, []);
-    const allowedDays = useMemo(() => new Set(days.map(iso)), [days]);
-    const chosen = days.find((d) => iso(d) === v.date);
+    // Samme ledige tider, lukkedage og indstillinger som på /book-tid
+    const { dage, datoer: allowedDays, laengde, henter, hent } = useLedige(6);
+    const chosen = v.date && allowedDays.has(v.date) ? v.date : undefined;
+    useEffect(() => { if (step < 5 && !henter && v.date && v.time && !dage[v.date]?.includes(v.time))
+        setV((o) => ({ ...o, time: "" })); }, [henter, dage, v.date, v.time, step]);
     const labels = ["Formål", "Tilgængelighed", "Dato og tid", "Dine oplysninger"];
     if (step === 5)
         return (<div className="rx-ok" role="status">
         <h3>Tak for din forespørgsel</h3>
-        <p>Vi har modtaget dit ønske om et møde {chosen ? `${fmtDate(iso(chosen), false, { cap: false })} ${fmtKl(v.time || "")}` : ""}. Knud Pedersen bekræfter tiden på e-mail.</p>
+        <p>Vi har modtaget dit ønske om et møde {v.date ? `${fmtDate(v.date, false, { cap: false })} ${fmtKl(v.time || "")}` : ""}. Knud Pedersen bekræfter tiden på e-mail.</p>
       </div>);
     const next = async () => {
         const e = {};
@@ -156,6 +154,14 @@ export function RolexAppointment({ subject }) {
             return setStep(step + 1);
         setState("sending");
         const ok = await send({ ...v, name: `${v.first} ${v.last}`, mode: "appointment", variant: "rolex", subject, availability: true, consent: true });
+        if (ok === "optaget") {
+            setState("idle");
+            set("time", "");
+            setErrors({ time: "Tiden er lige blevet booket af en anden. Vælg en anden tid." });
+            setStep(3);
+            hent();
+            return;
+        }
         if (ok)
             setStep(5);
         else
@@ -184,9 +190,9 @@ export function RolexAppointment({ subject }) {
             {errors.date && <p className="rx-error" id="rx-date-err">{errors.date}</p>}
           </div>
           {chosen && (<fieldset className={errors.time ? "err" : ""}>
-              <legend>Tidspunkt (møder af én time) *</legend>
+              <legend>Tidspunkt (møder af {laengde === 60 ? "én time" : varighed(laengde)}) *</legend>
               <div className="rx-slots">
-                {slotsFor(chosen).map((t) => (<label key={t} className={v.time === t ? "on" : ""}><input type="radio" name="time" checked={v.time === t} onChange={() => set("time", t)}/> <span className="nowrap">{fmtKl(t)}</span></label>))}
+                {dage[chosen].map((t) => (<label key={t} className={v.time === t ? "on" : ""}><input type="radio" name="time" checked={v.time === t} onChange={() => set("time", t)}/> <span className="nowrap">{fmtKl(t)}</span></label>))}
               </div>
               {errors.time && <p className="rx-error">{errors.time}</p>}
             </fieldset>)}

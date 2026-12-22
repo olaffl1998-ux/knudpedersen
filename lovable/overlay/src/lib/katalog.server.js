@@ -47,6 +47,9 @@ export async function flyt() {
   if (proevet) return false;
   proevet = true;
   const r = await srv("srv_produkter_start", { p_produkter: fasteRaekker().map((x, i) => ({ ...x, raekke: i })) }).catch(() => ({ ok: false }));
+  if (!r.ok) proevet = false;
   return r.ok;
 }
+/** Flytningen må ikke vente på, at nogen åbner den offentlige side først. Ellers er admin tom ved den første åbning */
+export const sikrFlyttet = () => (gemt ? null : katalog().catch(() => null));
 export const glemKatalog = () => { hentet = 0; };

@@ -25,7 +25,7 @@ const campaigns = [
 const stories = [
     { href: "/en/service", img: "/billeder/pics/Service_billede_forside.webp", alt: "Watchmaker at the bench in Knud Pedersen's workshop", title: "Professional service", text: "Our qualified watchmakers follow the manufacturers' training and are approved to service your watch.", cta: "About service" },
     { href: "/rolex/servicing", img: "/billeder/pics/Rolex/v7images/discover-rolex-page-assets/discover-rolex-page-assets-landscape/keep-exploring-landscape/rolex-keep-exploring-servicing-2234_rolex-sav_retailers_176_controle-final_mise_heure_v2-landscape.jpg", alt: "Rolex servicing", title: "Authorised Rolex service centre", text: "Our Rolex-trained watchmakers service your Rolex to Rolex's own standards.", cta: "Rolex servicing" },
-    { href: "/en/book", img: "/billeder/pics/Bundslider_Knud-Pedersen_11.jpg", alt: "The staff at Knud Pedersen on Skt. Clemens Torv", title: "Personal advice in the store", text: "Book an appointment and we will have the watches or jewellery ready when you arrive. Appointments last one hour.", cta: "Book an appointment" },
+    { href: "/en/book", img: "/billeder/pics/Bundslider_Knud-Pedersen_11.jpg", alt: "The staff at Knud Pedersen on Skt. Clemens Torv", title: "Personal advice in the store", text: "Book an appointment and we will have the watches or jewellery ready when you arrive.", cta: "Book an appointment" },
 ];
 export default function HomeEn() {
     const s = rolexAssets.slides[0];

@@ -72,8 +72,8 @@ function Forside() {
 }
 
 function Nyt({ d }) {
-  const nye = [d.bookinger?.nye > 0 && [antal(d.bookinger.nye, "ny booking", "nye bookinger"), "/admin/bookinger"], d.henvendelser?.nye > 0 && [antal(d.henvendelser.nye, "ny henvendelse", "nye henvendelser"), "/admin/henvendelser"]].filter(Boolean);
-  if (nye.length) return <p>Du har {nye.map(([t, to], i) => <span key={to}>{i > 0 && " og "}<Link to={to}>{t}</Link></span>)}.</p>;
+  const nye = [d.bookinger?.nye > 0 && [antal(d.bookinger.nye, "ny booking", "nye bookinger"), "/admin/bookinger", { vis: "liste", periode: "alle", status: "Ny" }], d.henvendelser?.nye > 0 && [antal(d.henvendelser.nye, "ny henvendelse", "nye henvendelser"), "/admin/henvendelser"]].filter(Boolean);
+  if (nye.length) return <p>Du har {nye.map(([t, to, search], i) => <span key={to}>{i > 0 && " og "}<Link to={to} search={search}>{t}</Link></span>)}.</p>;
   // Roller uden bookinger og henvendelser er ajour, når ingen produkter mangler noget
   return d.bookinger || d.henvendelser || !d.produkter?.mangler ? <p>Du er helt ajour.</p> : null;
 }
@@ -99,9 +99,9 @@ function Aabent({ mig }) {
 
 function Tal({ d }) {
   const kort = [
-    d.bookinger && [d.bookinger.idag, "Dagens bookinger", "/admin/bookinger", { vis: "idag" }],
-    d.bookinger && [d.bookinger.uge, "Bookinger de næste 7 dage", "/admin/bookinger", { vis: "uge" }],
-    d.bookinger && [d.bookinger.nye, "Nye bookinger, der venter på bekræftelse", "/admin/bookinger", {}, true],
+    d.bookinger && [d.bookinger.idag, "Dagens bookinger", "/admin/bookinger", { vis: "dag" }],
+    d.bookinger && [d.bookinger.uge, "Bookinger de næste 7 dage", "/admin/bookinger", { vis: "liste", periode: "uge" }],
+    d.bookinger && [d.bookinger.nye, "Nye bookinger, der venter på bekræftelse", "/admin/bookinger", { vis: "liste", periode: "alle", status: "Ny" }, true],
     d.henvendelser && [d.henvendelser.nye, "Nye henvendelser", "/admin/henvendelser", {}, true],
     d.produkter && [d.produkter.mangler, `Produkter uden billede${d.produkter.medPris ? " eller pris" : ""}`, "/admin/produkter", { mangler: "noget" }, true],
     d.produkter && [d.produkter.gennemgang, "Produkter, der ikke er gennemgået i 90 dage", "/admin/produkter", { mangler: "gennemgang" }],
@@ -123,7 +123,7 @@ function Idag({ liste }) {
       <p className="a-graa" suppressHydrationWarning>{fmtDate(idag())}</p>
       {liste.length === 0 ? <p>Der er ingen bookinger i dag.</p> : (
         <ol>{liste.map((x) => (
-          <li key={x.id}><Link to="/admin/bookinger" search={{ vis: "idag", id: x.id }}>
+          <li key={x.id}><Link to="/admin/bookinger" search={{ vis: "dag", id: x.id }}>
             <time dateTime={x.tid}>{(x.tid || "").replace(":", ".")}</time>
             <span><b>{x.fornavn}</b><small>{x.formaal || "Uden formål"}</small></span>
             <span className={`a-status a-status--${x.status === "Ny" ? "ny" : x.status === "Bekræftet" ? "ok" : "x"}`}>{x.status}</span>

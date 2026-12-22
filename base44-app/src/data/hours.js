@@ -107,7 +107,7 @@ export function upcomingSpecial(days = 45, now = new Date()) {
     }
     return out;
 }
-/** Mødetider af én time en bestemt dato */
+/** Mødetider af én time en bestemt dato. Bruges kun, når de ledige tider ikke kan hentes fra serveren (se src/lib/ledige.ts) */
 export function meetingSlots(y, m, d) {
     const h = dayInfo(y, m, d).hours;
     if (!h)
@@ -117,7 +117,22 @@ export function meetingSlots(y, m, d) {
         out.push(`${p2(Math.floor(t / 60))}:${p2(t % 60)}`);
     return out;
 }
-/** Dage, der kan bookes: fra i morgen (mindst 24 timer frem) og et antal måneder frem */
+/** Dage med åbent et antal måneder frem, også i dag: åbning og lukning i minutter fra midnat */
+export function openDays(months = 3, now = new Date()) {
+    const t = dkNow(now);
+    const out = [];
+    const endT = Date.UTC(t.y, t.m - 1 + months, t.d);
+    for (let i = 0;; i++) {
+        const x = addDays(t.y, t.m, t.d, i);
+        if (Date.UTC(x.y, x.m - 1, x.d) > endT)
+            break;
+        const i2 = dayInfo(x.y, x.m, x.d);
+        if (i2.hours)
+            out.push({ d: i2.date, a: toMin(i2.hours.opens), l: toMin(i2.hours.closes) });
+    }
+    return out;
+}
+/** Dage, der kan bookes, hvis de ledige tider ikke kan hentes: fra i morgen og et antal måneder frem */
 export function bookableDays(months = 3, now = new Date()) {
     const t = dkNow(now);
     const out = [];

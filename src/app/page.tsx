@@ -55,7 +55,7 @@ const TEAM_IMG = "/billeder/pics/Bundslider_Knud-Pedersen_11.jpg";
 const stories = [
   { href: "/service", img: WORKSHOP, alt: "Urmager ved arbejdsbordet i Knud Pedersens værksted", title: "Professionel service", text: "Vores faguddannede urmagere følger urproducenternes træning og efteruddannelse og er godkendt til at servicere dit ur.", cta: "Læs om service" },
   { href: "/rolex/servicing", img: ROLEX_SERVICE_IMG, alt: "Rolex-serviceeftersyn", title: "Autoriseret Rolex-servicecenter", text: "Vores Rolex-oplærte urmagere servicerer dit Rolex-ur efter Rolex' egne standarder.", cta: "Rolex-serviceeftersyn" },
-  { href: "/book-tid", img: TEAM_IMG, alt: "Medarbejderne hos Knud Pedersen på Skt. Clemens Torv", title: "Personlig rådgivning i butikken", text: "Book et møde, så har vi urene eller smykkerne klar, når du kommer. Møderne varer en time.", cta: "Book tid" },
+  { href: "/book-tid", img: TEAM_IMG, alt: "Medarbejderne hos Knud Pedersen på Skt. Clemens Torv", title: "Personlig rådgivning i butikken", text: "Book et møde, så har vi urene eller smykkerne klar, når du kommer.", cta: "Book tid" },
 ];
 const jewelLinks = [
   { href: "/smykker/ringe", label: "Ringe" },
@@ -186,7 +186,7 @@ export default function Home() {
         <div className="container center">
           <span className="label">Personlig rådgivning</span>
           <h2>Book et møde i butikken</h2>
-          <p className="lead">Fortæl os, hvad du er interesseret i, så har vi urene eller smykkerne klar, når du kommer. Møderne varer en time.</p>
+          <p className="lead">Fortæl os, hvad du er interesseret i, så har vi urene eller smykkerne klar, når du kommer.</p>
           <div className="btn-row" style={{ justifyContent: "center" }}>
             <Link className="btn" href="/book-tid">Book tid</Link>
             <a className="btn btn--outline" href={`tel:${business.phoneE164}`}>Ring {business.phone}</a>

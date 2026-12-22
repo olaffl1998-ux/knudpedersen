@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { bookableDays, meetingSlots } from "@/data/hours";
+import { FORMAAL, formaalEn } from "@/data/formaal";
+import { openDays } from "@/data/hours";
 import { rolexPriceFor } from "@/data/rolex";
 
 const core = () => import("./admin-core.server");
@@ -17,10 +18,10 @@ async function tooMany(c) {
   const r = await c.srv("srv_forsoeg", { p_noegle: `f:${await c.hash(c.ip())}`, p_maks: 6, p_minutter: 10, p_taeller: true });
   return r.ok && r.data === false;
 }
-/** Kan tiden bookes? Samme åbningstider og lukkedage som i kalenderen på siden */
-function kanBookes(date, time, rolex) {
-  const d = bookableDays(rolex ? 6 : 3).find((x) => x.date === date);
-  return !!d && meetingSlots(d.y, d.m, d.d).includes(String(time).replace(".", ":"));
+/** Ledige tider til begge bookingforløb. Databasen fjerner optagede tider, spærringer og tider, der ligger for tæt på */
+export async function ledige(maaneder) {
+  const r = await (await core()).srv("srv_ledige", { p_dage: openDays(maaneder) });
+  return r.ok ? r.data : null;
 }
 
 /** Testsiden er lukket for andre end inviterede. Det gælder også, når nogen kalder serveren uden om siderne */
@@ -44,23 +45,26 @@ export const submitInquiry = createServerFn({ method: "POST" })
     for (const [k, max] of Object.entries(KNOWN)) rec[k] = clean(data[k], max, k === "message") || null;
     rec.mode = rec.mode === "message" ? "Besked" : "Booking";
     if (!rec.name || !EMAIL.test(rec.email || "") || data.consent !== true) throw new Error("Manglende felter");
-    if (rec.mode === "Booking" && !kanBookes(rec.date, rec.time, rec.variant === "rolex")) throw new Error("Tiden kan ikke bookes");
+    const booking = rec.mode === "Booking";
+    const dag = booking && openDays(rec.variant === "rolex" ? 6 : 3).find((x) => x.d === rec.date);
+    if (booking && !dag) throw new Error("Tiden kan ikke bookes");
     const c = await core();
     if (await tooMany(c)) throw new Error("For mange henvendelser. Prøv igen om lidt.");
+    rec.purpose = FORMAAL.find((x) => x.en === rec.purpose)?.da ?? rec.purpose;
+    if (booking && rec.brand === "Not sure yet") rec.brand = "Ved ikke endnu";
     rec.details = Object.fromEntries(
       Object.entries(data).filter(([k]) => !(k in KNOWN) && !["consent", "website"].includes(k)).slice(0, 30).map(([k, v]) => [clean(k, 60), clean(v, 500)]),
     );
-    // Hemmelig nøgle til kundens besøgskort. Databasen gemmer kun en kode, som ikke kan regnes tilbage
-    const kort = rec.mode === "Booking" ? [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, "0")).join("") : null;
-    let r = await c.srv("srv_indsend", { p: rec, p_kort_hash: kort && (await c.hash(kort)) });
-    if (r.status === 404) {
-      // Databasen er ikke opdateret endnu: gem som hidtil, uden besøgskort
-      r = await c.kald("/rest/v1/henvendelser", { method: "POST", service: true, body: { ...rec, status: "Ny" }, headers: { Prefer: "return=minimal" } });
-      if (r.ok) return { ok: true };
-    }
+    // Databasen kontrollerer tiden igen under en lås, så to kunder aldrig kan få den samme
+    const r = booking ? await c.srv("srv_booking", { p: rec, p_aaben: dag.a, p_luk: dag.l }) : await c.srv("srv_indsend", { p: rec, p_kort_hash: null });
+    if (r.data?.message === "OPTAGET") return { ok: false, optaget: true };
     if (!r.ok) await c.noterFejl(`formular: ${rec.mode}`, r.data?.code || r.status);
     if (!r.ok) throw new Error(`Henvendelsen kunne ikke gemmes (${r.status})`);
-    return { ok: true, kort };
+    if (!booking) return { ok: true };
+    // Bookingen er gemt, uanset om mailene kan sendes
+    const { mailBooking } = await import("./mail.server");
+    await mailBooking(r.data.id, ["butik", "modtaget"]).catch(() => c.noterFejl("mail: ny booking", "fejl"));
+    return { ok: true, kort: r.data.kort };
   });
 
 /** Tilmelding til nyhedsbrev gemmes i tabellen nyhedsbrev (kobles på en udbyder med double opt-in senere) */
@@ -99,6 +103,11 @@ export const getNews = createServerFn({ method: "GET" }).handler(async () => {
   }
 });
 
+/** Hvad drejer besøget sig om? På kundens sprog. Bruges på besøgskortet og i mails, men aldrig for Rolex-bookinger */
+export function omBesoeg({ formaal, emne, maerke, en }) {
+  const m = maerke === "Ved ikke endnu" || (emne || "").includes(maerke) ? "" : maerke;
+  return [emne, m].filter(Boolean).join(", ") || (en ? formaalEn(formaal) : formaal) || "";
+}
 /** Kundens besøgskort. Nøglen er hemmelig og tilfældig, og kortet udløber dagen efter besøget. Kontaktoplysninger og noter sendes aldrig med */
 export async function kortData(noegle) {
   if (!/^[0-9a-f]{48}$/.test(noegle)) return null;
@@ -107,7 +116,7 @@ export async function kortData(noegle) {
   if (!r.ok || !r.data) return null;
   // Rolex-bookinger får et neutralt kort uden produkt og mærke
   const { rolex, formaal, emne, maerke, ...k } = r.data;
-  return { ...k, en: !!k.en, tid: k.tid.replace(".", ":"), produkt: rolex ? "" : [emne, maerke && !(emne || "").includes(maerke) ? maerke : ""].filter(Boolean).join(", ") || formaal || "" };
+  return { ...k, en: !!k.en, produkt: rolex ? "" : omBesoeg({ formaal, emne, maerke, en: k.en }) };
 }
 export const hentKort = createServerFn({ method: "GET" })
   .validator(z.object({ kort: z.string().max(100) }))
