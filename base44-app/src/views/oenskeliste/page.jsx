@@ -2,7 +2,7 @@ import { Breadcrumbs } from "@/components/Seo";
 import { WishlistClient } from "@/components/ProductList";
 import { productIndex } from "@/lib/productIndex";
 import { altFor } from "@/lib/i18n";
-export const metadata = { title: "Ønskeliste", alternates: altFor("/oenskeliste", false), robots: { index: false, follow: true } };
+export const metadata = { title: "Ønskeliste", description: "Dine gemte ure og smykker hos Knud Pedersen i Aarhus.", alternates: altFor("/oenskeliste", false), robots: { index: false, follow: true } };
 export default function Oenskeliste() {
     return (<>
       <div className="container"><Breadcrumbs items={[{ name: "Ønskeliste", href: "/oenskeliste" }]}/></div>

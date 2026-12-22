@@ -11,7 +11,7 @@ import Reviews from "@/components/Reviews";
 import Social from "@/components/Social";
 export const metadata = {
     title: { absolute: "Knud Pedersen – Watches and jewellery in Aarhus | Official Rolex Retailer" },
-    description: "Watches and jewellery in Aarhus, Denmark, since 1887 – on Skt. Clemens Torv since 1967. Official Rolex Retailer and authorised dealer of Tudor, Omega, Breitling, Chopard, Georg Jensen and more.",
+    description: "Watches and jewellery in Aarhus, Denmark, since 1887. Official Rolex Retailer and authorised dealer of Tudor, Omega, Breitling, Chopard, Georg Jensen and more.",
     alternates: enAlternates("/en"),
     openGraph: { locale: "en_GB" },
 };
@@ -69,7 +69,7 @@ export default function HomeEn() {
           <div className="hp-jw__head"><span className="label">Jewellery</span><h2 id="en-jewel">Jewellery in precious metals</h2><p>Rings, earrings, necklaces and bracelets with certified diamonds from four of the finest jewellery houses.</p></div>
           <ul className="hp-jw__tiles">
             {enJewellery.map((t) => (<li key={t.href}><Link href={t.href} className="hp-jw__tile">
-                                <span className="hp-jw__img"><img src={t.img} alt={`${t.name}: ${t.line}`} loading="eager"/></span>
+                                <span className="hp-jw__img" style={{ ["--z"]: t.zoom }}><img src={t.img} alt={t.alt} loading="lazy" decoding="async"/></span>
                 <span className="hp-jw__name">{t.name}</span><span className="hp-jw__line">{t.line}</span>
               </Link></li>))}
           </ul>

@@ -4,7 +4,7 @@ import { SearchClient } from "@/components/ProductList";
 import { productIndex } from "@/lib/productIndex";
 import { altFor } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Søg", alternates: altFor("/soeg", false), robots: { index: false, follow: true } };
+export const metadata: Metadata = { title: "Søg", description: "Søg blandt ure, smykker og sider hos Knud Pedersen i Aarhus.", alternates: altFor("/soeg", false), robots: { index: false, follow: true } };
 
 export default function Soeg() {
   return (

@@ -24,7 +24,7 @@ export default function ModelCard({ model, eager }: { model: Model; eager?: bool
       <div className="card__body">
         <span className="card__brand">{brand.name}</span>
         <Link className="card__name" href={L(modelHref(model), en)}>{model.name}</Link>
-        <span className="card__meta">{model.ref}{model.size && ` · ${model.size}`}</span>
+        <span className="card__meta"><span>{model.ref}</span>{model.size && <span className="card__size"><i aria-hidden="true"> · </i>{model.size}</span>}</span>
         <span className="card__price">{model.price > 0 && <small>{en ? "Rec. price" : "Vejl. pris"}</small>}{priceText(model.price, en)}</span>
         {!brand.rolex && <CompareButton id={modelKey(model)} label={label} />}
       </div>

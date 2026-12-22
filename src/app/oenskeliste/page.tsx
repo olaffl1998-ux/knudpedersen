@@ -4,7 +4,7 @@ import { WishlistClient } from "@/components/ProductList";
 import { productIndex } from "@/lib/productIndex";
 import { altFor } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Ønskeliste", alternates: altFor("/oenskeliste", false), robots: { index: false, follow: true } };
+export const metadata: Metadata = { title: "Ønskeliste", description: "Dine gemte ure og smykker hos Knud Pedersen i Aarhus.", alternates: altFor("/oenskeliste", false), robots: { index: false, follow: true } };
 
 export default function Oenskeliste() {
   return (

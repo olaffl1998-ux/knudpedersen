@@ -57,7 +57,7 @@ export function SearchClient({ items }: { items: IndexItem[] }) {
         <label htmlFor="q" className="sr-only">{T("Søg efter ure og smykker", "Search watches and jewellery")}</label>
         <input id="q" type="search" value={q} onChange={(e) => update(e.target.value)} placeholder={T("Søg efter mærke, model eller reference", "Search by brand, model or reference")} autoFocus autoComplete="off" />
       </form>
-      <p className="muted" role="status" aria-live="polite">{q ? (en ? `${hits.length} result${hits.length === 1 ? "" : "s"} for "${q}"` : `${hits.length} resultat${hits.length === 1 ? "" : "er"} for "${q}"`) : T("Skriv for at søge blandt ure og smykker.", "Type to search watches and jewellery.")}</p>
+      <p className="muted" style={{ marginTop: 16 }} role="status" aria-live="polite">{q ? (en ? `${hits.length} result${hits.length === 1 ? "" : "s"} for "${q}"` : `${hits.length} resultat${hits.length === 1 ? "" : "er"} for "${q}"`) : T("Skriv for at søge blandt ure og smykker.", "Type to search watches and jewellery.")}</p>
       {hits.length > 0 && <div className="cards">{hits.slice(0, n).map((it) => <Card key={it.id} it={it} />)}</div>}
       {hits.length > n && <p className="center"><button className="btn btn--outline" type="button" onClick={() => setN(n + 24)}>{T("Vis flere", "Show more")}</button></p>}
       {q && !hits.length && <div className="empty"><p>{T("Ingen resultater. Prøv et andet ord, eller ", "No results. Try another word, or ")}<Link href={en ? "/en/visit" : "/kontakt"}>{T("kontakt os", "contact us")}</Link>{T(", så hjælper vi dig.", " and we will help you.")}</p></div>}

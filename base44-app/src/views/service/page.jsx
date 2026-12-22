@@ -6,7 +6,7 @@ import { business, SITE_URL } from "@/lib/site";
 import { ServicePrices } from "@/components/StoreContent";
 export const metadata = {
     title: "Urmager og service i Aarhus – reparation af ure og smykker",
-    description: "Certificerede urmagere og guldsmede på Skt. Clemens Torv i Aarhus. Service og reparation af ure, 2 års garanti og kun originale dele. Smykkeservice, perlekæder og omsmeltning af guld. Autoriseret Rolex-servicecenter.",
+    description: "Service og reparation af ure og smykker på Skt. Clemens Torv i Aarhus. Certificerede urmagere, 2 års garanti og originale dele. Autoriseret Rolex-servicecenter.",
     alternates: daAlternates("/service"),
 };
 const WORKSHOP = "/billeder/pics/Service_billede_forside.webp";

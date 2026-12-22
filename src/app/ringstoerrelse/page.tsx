@@ -56,7 +56,7 @@ export default function Ringstoerrelse() {
         </div>
         <div>
           <h2 className="label">Størrelsestabel</h2>
-          <div className="ring-table-wrap">
+          <div className="ring-table-wrap" role="region" aria-label="Tabel over ringstørrelser" tabIndex={0}>
             <table className="ring-table">
               <thead><tr><th scope="col">Dansk / EU</th><th scope="col">Diameter</th><th scope="col">US</th><th scope="col">UK</th></tr></thead>
               <tbody>{SIZES.map((s) => <tr key={s}><th scope="row">{s}</th><td>{diaOf(s)} mm</td><td>{usOf(s)}</td><td>{ukOf(s)}</td></tr>)}</tbody>

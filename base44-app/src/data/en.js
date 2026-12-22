@@ -30,16 +30,17 @@ export const enWatchBrands = [
     { slug: "ole-mathiesen", name: "Ole Mathiesen", text: "Danish design with clean lines." },
 ];
 export const enJewellery = [
-    { href: "/en/jewellery/marselis", name: "Marselis Jewellery", line: "Diamonds in 18 carat gold", text: "Certified diamonds in 18 carat gold: Eternity, Flower, Rainbow Sapphire and tennis bracelets.", img: `${T}0641-0554-4-Marselis--banner_mobile.w640.h640.jpg` },
-    { href: "/en/jewellery/georg-jensen", name: "Georg Jensen", line: "Danish design since 1904", text: "Danish silver and goldsmithing since 1904: Mercy, Offspring, Moonlight Grapes, Reflect, Fusion and Torun.", img: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg` },
-    { href: "/en/jewellery/chopard", name: "Chopard", line: "Happy Diamonds", text: "Happy Diamonds, Happy Hearts and Ice Cube: jewellery with freely moving diamonds and ethical gold.", img: "/brands/chopard/happy-poster.jpg" },
-    { href: "/en/jewellery/gucci", name: "Gucci", line: "Interlocking G", text: "Jewellery in 18 carat gold: Interlocking G, Horsebit, Link to Love and Icon.", img: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg` },
+    { href: "/en/jewellery/marselis", name: "Marselis Jewellery", line: "Diamonds in 18 carat gold", text: "Certified diamonds in 18 carat gold: Eternity, Flower, Rainbow Sapphire and tennis bracelets.", img: "/billeder/shop/R-ASO4-S-GG-Aisling-Ring-Oval-Center-Round-Sides-GG-standing-1200.webp", zoom: 1, alt: "Marselis Elegance ring in gold with diamonds" },
+    { href: "/en/jewellery/georg-jensen", name: "Georg Jensen", line: "Fusion", text: "Danish silver and goldsmithing since 1904: Mercy, Offspring, Moonlight Grapes, Reflect, Fusion and Torun.", img: "/billeder/shop/20000332.webp", zoom: 1.12, alt: "Georg Jensen Fusion ring in white gold" },
+    { href: "/en/jewellery/chopard", name: "Chopard", line: "Happy Diamonds", text: "Happy Diamonds, Happy Hearts and Ice Cube: jewellery with freely moving diamonds and ethical gold.", img: "/billeder/shop/798232-9001.webp", zoom: 1, alt: "Chopard Happy Spirit pendant with moving diamonds" },
+    { href: "/en/jewellery/gucci", name: "Gucci", line: "Interlocking G", text: "Jewellery in 18 carat gold: Interlocking G, Horsebit, Link to Love and Icon.", img: "/billeder/shop/YBD786563002_001.webp", zoom: 1.3, alt: "Gucci Interlocking earrings with green enamel" },
 ];
 export const enJewelleryTypes = [
     { href: "/en/jewellery/ringe", label: "Rings" },
     { href: "/en/jewellery/oereringe", label: "Earrings" },
     { href: "/en/jewellery/halskaeder", label: "Necklaces" },
     { href: "/en/jewellery/armbaand", label: "Bracelets" },
+    { href: "/en/jewellery/manchetknapper", label: "Cufflinks" },
     { href: "/vielsesringe", label: "Wedding rings" },
 ];
 /** canonical og hreflang (stierne styres af src/lib/i18n.ts) */

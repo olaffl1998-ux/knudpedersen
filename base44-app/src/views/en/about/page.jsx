@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/Seo";
 import { StaffCards } from "@/components/StoreContent";
 export const metadata = {
     title: "About Knud Pedersen – watches and jewellery in Aarhus",
-    description: "Founded in Vestergade, Aarhus, in 1887 and on Clemens Torv since 1967. A watch and jewellery store with its own workshop, Official Rolex and Tudor Retailer and authorised Rolex service centre.",
+    description: "Watch and jewellery store in Aarhus since 1887, on Clemens Torv since 1967. Own workshop, Official Rolex and Tudor Retailer and authorised Rolex service centre.",
     alternates: enAlternates("/en/about"),
 };
 export default function AboutEn() {

@@ -81,8 +81,8 @@ export function watchMeta(slug, en) {
     return {
         title: `${b.name} ${m.name} ${m.ref}${en ? " – watch in Aarhus" : ""}`,
         description: en
-            ? `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. ${m.price ? `Recommended retail price ${formatPrice(m.price)}. ` : ""}See the watch and book an appointment at Knud Pedersen in Aarhus.`
-            : `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. ${m.price ? `Vejledende pris ${formatPrice(m.price)}. ` : ""}Se uret og book tid hos Knud Pedersen i Aarhus.`,
+            ? `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. ${m.price ? `Recommended retail price ${formatPrice(m.price)} ` : ""}See the watch and book an appointment at Knud Pedersen in Aarhus.`
+            : `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. ${m.price ? `Vejledende pris ${formatPrice(m.price)} ` : ""}Se uret og book tid hos Knud Pedersen i Aarhus.`,
         openGraph: m.image ? { images: [m.image] } : undefined,
         alternates: altFor(modelHref(m), en),
     };

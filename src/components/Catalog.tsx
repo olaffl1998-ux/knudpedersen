@@ -94,6 +94,8 @@ export default function Catalog({ items, bandOrder }: { items: Item[]; bandOrder
         {FACETS.map((f) => {
           let values = Array.from(new Set(items.map(f.get).filter(Boolean))) as string[];
           values = f.key === "pris" ? bandOrder.filter((b) => values.includes(b)) : values.sort((a, b) => tr(a, en).localeCompare(tr(b, en), en ? "en" : "da"));
+          // Et filter med kun én mulighed (fx mærket på en mærkeside) hjælper ingen
+          if (values.length < 2 && !sel[f.key].length) return null;
           return (
             <details key={f.key} open={f.key === "maerke" || f.key === "koen" || sel[f.key].length > 0}>
               <summary>{en ? f.en : f.label}</summary>

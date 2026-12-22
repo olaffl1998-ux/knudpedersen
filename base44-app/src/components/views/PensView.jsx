@@ -60,8 +60,8 @@ export function penMeta(slug, en) {
     return {
         title,
         description: en
-            ? `See the ${title} at Knud Pedersen in Aarhus.${p.price ? ` Recommended retail price ${formatPrice(p.price)}.` : ""} Book an appointment or drop in.`
-            : `Se ${title} hos Knud Pedersen i Aarhus.${p.price ? ` Vejledende pris ${formatPrice(p.price)}.` : ""} Book tid, eller kig forbi butikken.`,
+            ? `See the ${title} at Knud Pedersen in Aarhus.${p.price ? ` Recommended retail price ${formatPrice(p.price)}` : ""} Book an appointment or drop in.`
+            : `Se ${title} hos Knud Pedersen i Aarhus.${p.price ? ` Vejledende pris ${formatPrice(p.price)}` : ""} Book tid, eller kig forbi butikken.`,
         openGraph: p.image ? { images: [p.image] } : undefined,
         alternates: altFor(penHref(p), en),
     };

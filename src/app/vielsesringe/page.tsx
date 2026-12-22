@@ -22,7 +22,7 @@ export default function Vielsesringe() {
   return (
     <>
       <div className="container"><Breadcrumbs items={[{ name: "Smykker", href: "/smykker" }, { name: "Vielsesringe", href: "/vielsesringe" }]} /></div>
-      <section className="container split" style={{ paddingBottom: 96 }}>
+      <section className="container split" style={{ marginTop: 24, paddingBottom: 96 }}>
         <div className="split__media">{hero ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={hero.image} alt={hero.name} className="on-stage" /> : null}</div>
         <div className="split__text">
           <span className="label">Vielsesringe</span>

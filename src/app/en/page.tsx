@@ -13,7 +13,7 @@ import Social from "@/components/Social";
 
 export const metadata: Metadata = {
   title: { absolute: "Knud Pedersen – Watches and jewellery in Aarhus | Official Rolex Retailer" },
-  description: "Watches and jewellery in Aarhus, Denmark, since 1887 – on Skt. Clemens Torv since 1967. Official Rolex Retailer and authorised dealer of Tudor, Omega, Breitling, Chopard, Georg Jensen and more.",
+  description: "Watches and jewellery in Aarhus, Denmark, since 1887. Official Rolex Retailer and authorised dealer of Tudor, Omega, Breitling, Chopard, Georg Jensen and more.",
   alternates: enAlternates("/en"),
   openGraph: { locale: "en_GB" },
 };
@@ -78,7 +78,7 @@ export default function HomeEn() {
             {enJewellery.map((t) => (
               <li key={t.href}><Link href={t.href} className="hp-jw__tile">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className="hp-jw__img"><img src={t.img} alt={`${t.name}: ${t.line}`} loading="eager" /></span>
+                <span className="hp-jw__img" style={{ ["--z" as string]: t.zoom } as React.CSSProperties}><img src={t.img} alt={t.alt} loading="lazy" decoding="async" /></span>
                 <span className="hp-jw__name">{t.name}</span><span className="hp-jw__line">{t.line}</span>
               </Link></li>
             ))}

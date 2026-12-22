@@ -17,7 +17,7 @@ export default function Vielsesringe() {
     const hero = rings.find((p) => /Aisling-Ring-Oval/.test(p.image)) ?? rings[0];
     return (<>
       <div className="container"><Breadcrumbs items={[{ name: "Smykker", href: "/smykker" }, { name: "Vielsesringe", href: "/vielsesringe" }]}/></div>
-      <section className="container split" style={{ paddingBottom: 96 }}>
+      <section className="container split" style={{ marginTop: 24, paddingBottom: 96 }}>
         <div className="split__media">{hero ?  <img src={hero.image} alt={hero.name} className="on-stage"/> : null}</div>
         <div className="split__text">
           <span className="label">Vielsesringe</span>
