@@ -76,12 +76,29 @@ export const Route = createRootRoute({
   component: RootComponent,
 });
 
+/** Billeder og skrifter gemmes i browseren (public/sw.js), når siden er færdig med at hente, så næste besøg er hurtigt */
+function gemFiler() {
+  if (!("serviceWorker" in navigator)) return undefined;
+  const start = async () => {
+    try {
+      await navigator.serviceWorker.register("/sw.js");
+      const sw = (await navigator.serviceWorker.ready).active;
+      sw?.postMessage({ filer: performance.getEntriesByType("resource").map((x) => x.name).filter((x) => x.startsWith(window.location.origin)) });
+    } catch { /* privat vindue eller slået fra: siden virker uden */ }
+  };
+  let ur;
+  const klar = () => { ur = setTimeout(start, 1500); };
+  if (document.readyState === "complete") klar(); else window.addEventListener("load", klar, { once: true });
+  return () => { clearTimeout(ur); window.removeEventListener("load", klar); };
+}
+
 function RootComponent() {
   const [queryClient] = useState(() => new QueryClient());
   // Admin og kundernes besøgskort har deres egen ramme: ingen sidehoved, sidefod, cookieboks, målescripts eller effekter
   const admin = useRouterState({ select: (s) => EGEN_RAMME.test(s.location.pathname) });
   // Et link til ny adgangskode, der lander på forsiden, sendes til den rigtige side
   useEffect(() => { if (!admin && window.location.hash.includes("type=recovery")) window.location.replace(`/admin/ny-adgangskode${window.location.hash}`); }, [admin]);
+  useEffect(gemFiler, []);
   const data = Route.useLoaderData();
   saetKatalog(data?.katalog); // før siderne vises, så server og browser viser det samme
   saetIndhold(data?.indhold);
