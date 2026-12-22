@@ -1,4 +1,4 @@
-import { HeadContent, Outlet, Scripts, createRootRoute, useRouterState } from "@tanstack/react-router";
+import { HeadContent, Outlet, Scripts, createRootRoute, redirect, useRouterState } from "@tanstack/react-router";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
@@ -8,18 +8,28 @@ import Chrome from "@/components/en/Chrome";
 import HeaderEn from "@/components/en/HeaderEn";
 import FooterEn from "@/components/en/FooterEn";
 import { MobileBar, PreviewFlag, SkipLink } from "@/components/Shell";
+import TestBesked from "@/components/TestBesked";
 import Reveal from "@/components/Reveal";
 import ScrollFX from "@/components/ScrollFX";
 import { ConsentProvider, ConsentScripts } from "@/components/Consent";
 import { JsonLd, storeJsonLd } from "@/components/Seo";
 import NotFoundPage from "@/views/not-found";
+import { hentTest } from "@/lib/server-fns";
 import { SHOW_PREVIEW_BANNER, business } from "@/lib/site";
 import globalsCss from "@/styles/globals.css?url";
 import rolexCss from "@/styles/rolex.css?url";
 
 const FONTS = "/fonts/cormorant-garamond-wght-300-400-500-family-inter-wght-300-400-500.css"; // egen server, ikke Google (GDPR)
 
+const EGEN_RAMME = /^\/(admin|besoeg|en\/visit-card)(\/|$)/;
+const ADMIN = /^\/admin(\/|$)/;
+/** Blev siden åbnet i admin? Så hentes den offentlige side fra serveren igen, så testsidens adgangskode altid kontrolleres */
+const startetIAdmin = typeof window !== "undefined" && ADMIN.test(window.location.pathname);
+
 export const Route = createRootRoute({
+  beforeLoad: ({ location }) => { if (startetIAdmin && !ADMIN.test(location.pathname)) throw redirect({ href: location.href, reloadDocument: true }); },
+  loader: () => hentTest().catch(() => ({ til: true })),
+  staleTime: Infinity,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -55,10 +65,11 @@ export const Route = createRootRoute({
 function RootComponent() {
   const [queryClient] = useState(() => new QueryClient());
   // Admin og kundernes besøgskort har deres egen ramme: ingen sidehoved, sidefod, cookieboks, målescripts eller effekter
-  const admin = useRouterState({ select: (s) => /^\/(admin|besoeg|en\/visit-card)(\/|$)/.test(s.location.pathname) });
+  const admin = useRouterState({ select: (s) => EGEN_RAMME.test(s.location.pathname) });
   // Et link til ny adgangskode, der lander på forsiden, sendes til den rigtige side
   useEffect(() => { if (!admin && window.location.hash.includes("type=recovery")) window.location.replace(`/admin/ny-adgangskode${window.location.hash}`); }, [admin]);
-  if (admin) return <QueryClientProvider client={queryClient}><main id="indhold"><Outlet /></main></QueryClientProvider>;
+  const test = Route.useLoaderData()?.til !== false;
+  if (admin) return <QueryClientProvider client={queryClient}><main id="indhold"><Outlet /></main>{test && <TestBesked />}</QueryClientProvider>;
   return (
     <QueryClientProvider client={queryClient}>
       <SkipLink />
@@ -70,6 +81,7 @@ function RootComponent() {
         </main>
         <Chrome da={<Footer />} en={<FooterEn />} />
         <MobileBar phone={business.phone} tel={business.phoneE164} />
+        {test && <TestBesked />}
         <ConsentScripts />
         <Reveal />
         <ScrollFX />

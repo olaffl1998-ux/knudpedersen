@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { getRequest, getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { bookableDays, meetingSlots } from "@/data/hours";
 import { rolexPriceFor } from "@/data/rolex";
@@ -23,10 +23,19 @@ function kanBookes(date, time, rolex) {
   return !!d && meetingSlots(d.y, d.m, d.d).includes(String(time).replace(".", ":"));
 }
 
+/** Testsiden er lukket for andre end inviterede. Det gælder også, når nogen kalder serveren uden om siderne */
+async function kraevAdgang() {
+  const { harAdgang } = await import("./testside.server");
+  if (!(await harAdgang(getRequest()))) throw new Error("Testsiden er lukket");
+}
+/** Er testtilstand slået til? Styrer den faste besked på siderne med formularer */
+export const hentTest = createServerFn({ method: "GET" }).handler(async () => { const { tilstand } = await import("./testside.server"); return { til: (await tilstand()).til }; });
+
 /** Booking, kontakt og Rolex-formularer. Alle felter kontrolleres her og igen i databasen, og kun serveren kan gemme */
 export const submitInquiry = createServerFn({ method: "POST" })
   .validator(z.record(z.string().max(60), z.unknown()))
   .handler(async ({ data }) => {
+    await kraevAdgang();
     if (clean(data.website)) return { ok: true }; // honeypot
     const rec = {};
     for (const [k, max] of Object.entries(KNOWN)) rec[k] = clean(data[k], max, k === "message") || null;
@@ -55,6 +64,7 @@ export const submitInquiry = createServerFn({ method: "POST" })
 export const subscribeNewsletter = createServerFn({ method: "POST" })
   .validator(z.object({ email: z.string().max(200), consent: z.literal(true) }))
   .handler(async ({ data }) => {
+    await kraevAdgang();
     const email = clean(data.email, 200).toLowerCase();
     if (!EMAIL.test(email)) throw new Error("Ugyldig e-mail");
     const c = await core();
@@ -70,6 +80,7 @@ export const subscribeNewsletter = createServerFn({ method: "POST" })
 export const getRolexPrice = createServerFn({ method: "GET" })
   .validator(z.object({ rmc: z.string().max(40) }))
   .handler(async ({ data }) => {
+    await kraevAdgang();
     const country = (getRequestHeader("cf-ipcountry") || "").toUpperCase();
     return { price: country === "DK" ? rolexPriceFor(data.rmc) : null };
   });
@@ -77,6 +88,7 @@ export const getRolexPrice = createServerFn({ method: "GET" })
 /** Nyheder og arrangementer fra tabellen nyheder (kun publicerede rækker kan læses) */
 export const getNews = createServerFn({ method: "GET" }).handler(async () => {
   try {
+    await kraevAdgang();
     const r = await (await core()).kald("/rest/v1/nyheder?select=id,type,titel,dato,tidspunkt,tekst,billede,link&publiceret=eq.true&order=dato.desc.nullslast&limit=60");
     return r.ok ? r.data : [];
   } catch {
@@ -96,4 +108,4 @@ export async function kortData(noegle) {
 }
 export const hentKort = createServerFn({ method: "GET" })
   .validator(z.object({ kort: z.string().max(100) }))
-  .handler(async ({ data }) => kortData(data.kort));
+  .handler(async ({ data }) => { await kraevAdgang(); return kortData(data.kort); });

@@ -155,6 +155,7 @@ function System({ d, mig }) {
         <R navn="Fejl de sidste 24 timer" tekst="Når data hentes eller gemmes på serveren." status={d.fejl > 0 ? "fejl" : "ok"} vis={d.fejl > 0 ? antal(d.fejl, "fejl", "fejl") : "Ingen fejl"} />
         <R navn="E-mail" tekst="Hjemmesiden sender ikke mails til kunder eller personale endnu." status="x" vis="Ikke opsat" />
       </ul>
+      <Link to="/admin/testtilstand" className="a-link">Se testtilstand og mails</Link>
       {kan(mig, "teknik") && <Link to="/admin/system" className="a-link">Se systemstatus</Link>}
     </section>
   );

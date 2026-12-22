@@ -2384,3 +2384,14 @@ body *:not(.rx *, .cx__dots span, .mbar), body *:not(.rx *)::before, body *:not(
   .tl-on .ht__year::before { content: none; }
   .ht__title, .ht__text { grid-column: 2; }
 }
+
+/* Testtilstand: fast besked på sider med booking og beskeder. Ligger over mobilbjælken */
+.testnote { position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #7a1f1f; color: #fff; font-size: 15px; font-weight: 500; line-height: 1.4; text-align: center; }
+body:has(.testnote) { padding-bottom: 68px; }
+body:has(.testnote) .back-to-top { bottom: 84px; }
+@media (max-width: 767px) {
+  body:has(.testnote):has(.mbar) { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+  body:has(.testnote):has(.mbar) .back-to-top { bottom: calc(144px + env(safe-area-inset-bottom)); }
+  body:has(.mbar) .testnote { bottom: calc(60px + env(safe-area-inset-bottom)); padding-bottom: 12px; }
+}
+@media print { .testnote { position: static; } }

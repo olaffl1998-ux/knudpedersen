@@ -166,3 +166,9 @@
 .a-qr svg { display: block; width: 100%; height: auto; }
 .a-noegle code { font-size: 17px; letter-spacing: .04em; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .a-login__venter { animation: none; background: rgb(255 253 250 / .97); } }
+
+/* Testtilstand */
+.a-testlinje { margin: 0 0 24px; padding: 12px 16px; background: #fff; border-left: 4px solid #7a1f1f; font-size: 15px; }
+.a-punkter { margin: 0 0 16px; padding-left: 20px; }
+.a-bryd { min-width: 0; overflow-wrap: anywhere; }
+.a-liste li:has(.a-bryd) { flex-wrap: wrap; }

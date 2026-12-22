@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, Outlet, createFileRoute, useRouter, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, useLoaderData, useRouter, useRouterState } from "@tanstack/react-router";
 import { glemMig, huskMig, kan, kraevLogin } from "@/admin/session";
 import { BekraeftLogin, Skjold, Vindue, side } from "@/admin/ui";
 import { holdLogin, logUd } from "@/lib/admin-fns";
@@ -16,6 +16,7 @@ const MENU = [
   ["/admin/bookinger", "Bookinger", (m) => m.maaSeBookinger, "nyeBookinger"],
   ["/admin/henvendelser", "Henvendelser", (m) => m.maaSeHenvendelser, "nyeHenvendelser"],
   ["/admin/brugere", "Brugere og adgang", (m) => kan(m, "brugere")],
+  ["/admin/testtilstand", "Testtilstand", (m) => m.fuld],
   ["/admin/log", "Log", (m) => kan(m, "log")],
   ["/admin/system", "Systemstatus", (m) => kan(m, "teknik")],
   ["/admin/konto", "Min konto", () => true],
@@ -23,6 +24,7 @@ const MENU = [
 
 function Ramme() {
   const { mig } = Route.useRouteContext();
+  const test = useLoaderData({ from: "__root__", select: (d) => d?.til !== false });
   const sti = useRouterState({ select: (s) => s.location.pathname });
   const [aaben, setAaben] = useState(false);
   useEffect(() => setAaben(false), [sti]);
@@ -49,7 +51,10 @@ function Ramme() {
           <div className="a-hvem"><b>{mig.fornavn || mig.email}</b><span>{mig.rollenavn}</span><button type="button" className="a-link" onClick={() => ud()}>Log ud</button></div>
         </nav>
       </header>
-      <div id="indhold-admin" className="a-indhold" tabIndex={-1}><Outlet /></div>
+      <div id="indhold-admin" className="a-indhold" tabIndex={-1}>
+        {test && <p className="a-testlinje"><b>Testtilstand er slået til.</b> Bookinger og beskeder går ikke til butikken, og mails sendes kun til godkendte testadresser.</p>}
+        <Outlet />
+      </div>
       <Inaktiv onUd={ud} />
     </BekraeftLogin>
   );
