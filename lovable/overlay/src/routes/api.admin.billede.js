@@ -41,7 +41,14 @@ export const Route = createFileRoute("/api/admin/billede")({
         // Originalen først: den lille udgave må aldrig stå alene
         for (const { n, b, type } of filer) {
           const sti = n === "original" ? `originaler/${id}.${type[0]}` : `produkter/lager/${id}_${n}_${bredde}.${ext}`;
-          const r = await c.lager(sti, b, type[1], t).catch(() => ({ ok: false, status: 0 }));
+          const send = () => c.lager(sti, b, type[1], t).catch(() => ({ ok: false, status: 0 }));
+          let r = await send();
+          // Et kort udfald hos lageret må ikke koste brugeren billedet: prøv op til to gange mere. 409 betyder, at filen nåede frem første gang
+          for (let i = 1; i <= 2 && !r.ok && (r.status === 0 || r.status >= 500); i++) {
+            await new Promise((k) => setTimeout(k, 400 * i));
+            r = await send();
+            if (r.status === 409 || (r.status === 400 && /Duplicate|already exists/i.test(await r.text().catch(() => "")))) r = { ok: true };
+          }
           if (!r.ok) { await c.noterFejl("admin: billede", r.status); return svar(502, { fejl: r.status === 403 || r.status === 400 ? "Lageret afviste billedet. Tal med Digital Arkitekt." : "Billedet kunne ikke gemmes. Prøv igen." }); }
         }
         return svar(200, { src: `lager/${id}_m_${bredde}.${ext}` });
