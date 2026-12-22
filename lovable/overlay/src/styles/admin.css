@@ -400,6 +400,7 @@ fieldset.a-kort > legend + * { clear: both; }
 .a-historik__top { display: grid; gap: 2px 20px; }
 @media (min-width: 760px) { .a-historik__top { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; } }
 .a-historik--alt .a-link { min-height: 44px; }
+.a-historik--alt .a-link + .a-link { margin-left: 24px; }
 .a-gendan { margin: 0 0 16px; }
 .a-gendan ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
 .a-gendan legend { padding: 0; margin: 0 0 8px; font-weight: 500; }
