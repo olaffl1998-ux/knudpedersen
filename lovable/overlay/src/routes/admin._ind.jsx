@@ -16,22 +16,29 @@ export const Route = createFileRoute("/admin/_ind")({
   component: Ramme,
 });
 
+/** Tallene i menuen er kun det, der kræver handling: nye bookinger og nye henvendelser. Tomme grupper vises ikke */
 const MENU = [
-  ["/admin", "Forside", () => true],
-  ["/admin/bookinger", "Bookinger", (m) => m.maaSeBookinger, "nyeBookinger"],
-  ["/admin/henvendelser", "Henvendelser", (m) => m.maaSeHenvendelser, "nyeHenvendelser"],
-  ["/admin/produkter", "Produkter", (m) => kan(m, "produkter")],
-  ["/admin/aabningstider", "Åbningstider", (m) => kan(m, "aabningstider")],
-  ["/admin/indhold", "Indhold", (m) => ["topbesked", "medarbejdere", "servicepriser", "nyheder", "kampagner"].some((o) => kan(m, o))],
-  ["/admin/statistik", "Statistik", (m) => kan(m, "statistik")],
-  ["/admin/brugere", "Brugere og adgang", (m) => kan(m, "brugere")],
-  ["/admin/testtilstand", "Testtilstand", (m) => m.fuld],
-  ["/admin/persondata", "Persondata", (m) => m.fuld],
-  ["/admin/historik", "Historik", (m) => m.fuld || m.rolle === "butikschef"],
-  ["/admin/log", "Log", (m) => kan(m, "log")],
-  ["/admin/system", "Systemstatus", (m) => kan(m, "teknik")],
-  ["/admin/hjaelp", "Hjælp", () => true],
-  ["/admin/konto", "Min konto", () => true],
+  ["Daglig drift", [
+    ["/admin", "Forside", () => true],
+    ["/admin/bookinger", "Bookinger", (m) => m.maaSeBookinger, "nyeBookinger"],
+    ["/admin/henvendelser", "Henvendelser", (m) => m.maaSeHenvendelser, "nyeHenvendelser"],
+  ]],
+  ["Butik", [
+    ["/admin/produkter", "Produkter", (m) => kan(m, "produkter")],
+    ["/admin/aabningstider", "Åbningstider", (m) => kan(m, "aabningstider")],
+    ["/admin/indhold", "Indhold", (m) => ["topbesked", "medarbejdere", "servicepriser", "nyheder", "kampagner"].some((o) => kan(m, o))],
+  ]],
+  ["Indsigt", [
+    ["/admin/statistik", "Statistik", (m) => kan(m, "statistik")],
+    ["/admin/historik", "Historik", (m) => m.fuld || m.rolle === "butikschef"],
+  ]],
+  ["System", [
+    ["/admin/brugere", "Brugere og adgang", (m) => kan(m, "brugere")],
+    ["/admin/persondata", "Persondata", (m) => m.fuld],
+    ["/admin/log", "Log", (m) => kan(m, "log")],
+    ["/admin/system", "Systemstatus", (m) => kan(m, "teknik")],
+    ["/admin/testtilstand", "Testtilstand", (m) => m.fuld],
+  ]],
 ];
 
 function Ramme() {
@@ -56,21 +63,37 @@ function Ramme() {
           <button type="button" className="a-menu" aria-expanded={aaben} aria-controls="a-nav" onClick={() => setAaben(!aaben)}>{aaben ? "Luk" : "Menu"}</button>
         </div>
         <nav id="a-nav" aria-label="Admin" className={aaben ? "er-aaben" : ""}>
-          {MENU.filter((m) => m[2](mig)).map(([to, navn, , tal]) => (
-            <Link key={to} to={to} preload={false} activeOptions={{ exact: to === "/admin" }}>
-              {navn}{tal && mig[tal] > 0 && <span className="a-tal">{mig[tal]}<span className="sr-only"> nye</span></span>}
-            </Link>
+          {MENU.map(([gruppe, punkter]) => [gruppe, punkter.filter((m) => m[2](mig))]).filter(([, p]) => p.length).map(([gruppe, punkter], i) => (
+            <div key={gruppe} role="group" aria-labelledby={`a-g${i}`} className="a-gruppe"><p id={`a-g${i}`}>{gruppe}</p>
+              {punkter.map(([to, navn, , tal]) => (
+                <Link key={to} to={to} preload={false} activeOptions={{ exact: to === "/admin" }}>
+                  {navn}{tal && mig[tal] > 0 && <span className="a-tal">{mig[tal]}<span className="sr-only"> nye</span></span>}
+                </Link>
+              ))}
+            </div>
           ))}
-          <div className="a-hvem"><b>{mig.fornavn || mig.email}</b><span>{mig.rollenavn}</span><button type="button" className="a-link" onClick={() => ud()}>Log ud</button></div>
+          <div className="a-hvem">
+            <p><b>{mig.fornavn || mig.email}</b> <span>{mig.rollenavn}</span></p>
+            <Link to="/admin/konto" preload={false}>Min konto</Link>
+            <Link to="/admin/hjaelp" preload={false}>Hjælp</Link>
+            <button type="button" onClick={() => ud()}>Log ud</button>
+          </div>
         </nav>
       </header>
-      <div id="indhold-admin" className="a-indhold" tabIndex={-1}>
-        {test && <p className="a-testlinje"><b>Testtilstand er slået til.</b> Bookinger og beskeder går ikke til butikken, og mails sendes kun til godkendte testadresser.</p>}
-        <Outlet />
+      <div className="a-hoved">
+        <Bjaelke test={test} mail={mig.mailOpsat} fuld={mig.fuld} />
+        <div id="indhold-admin" className="a-indhold" tabIndex={-1}><Outlet /></div>
       </div>
       <Inaktiv onUd={ud} />
     </BekraeftLogin>
   );
+}
+
+/** Én smal linje med det, alle skal vide. Forklaringen står under Testtilstand for fuld adgang og under Hjælp for resten */
+function Bjaelke({ test, mail, fuld }) {
+  const dele = [test && "Testtilstand", !mail && "E-mail ikke opsat"].filter(Boolean);
+  if (!dele.length) return null;
+  return <p className="a-testlinje" role="note"><b>{dele.join(" · ")}</b> <Link to={fuld ? "/admin/testtilstand" : "/admin/hjaelp"} hash={fuld ? undefined : "test"} preload={false}>Se detaljer</Link></p>;
 }
 
 /** Log ud efter 30 minutter uden aktivitet, med en advarsel 2 minutter før. Gælder på tværs af åbne faner */

@@ -11,7 +11,7 @@ import { thumb } from "@/lib/site";
 const tekst = (v, m = 60) => (typeof v === "string" || typeof v === "number" ? String(v).slice(0, m) || undefined : undefined);
 const kun = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 export const Route = createFileRoute("/admin/_ind/produkter/")({
-  // Forsiden linker hertil med ?mangler=noget og ?mangler=gennemgang
+  // Forsiden linker hertil med ?mangler=noget
   validateSearch: (s) => kun({ q: tekst(s.q, 100), kategori: tekst(s.kategori), maerke: tekst(s.maerke), status: tekst(s.status), synlighed: tekst(s.synlighed), mangler: tekst(s.mangler), sorter: tekst(s.sorter), side: Number(s.side) > 1 ? Math.floor(Number(s.side)) : undefined }),
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => (kan(context.mig, "produkter") ? data(await hentProdukter({ data: deps })) : null),
@@ -27,6 +27,7 @@ function Produkter() {
   const gaa = useNavigate({ from: "/admin/produkter/" });
   const [valgt, setValgt] = useState(() => new Set());
   const [q, setQ] = useState(s.q || "");
+  const [fold, setFold] = useState(false); // filtrene er foldet sammen på mobil
   const ret = (x) => gaa({ search: (f) => kun({ ...f, side: undefined, ...x }), replace: true, resetScroll: false });
   useEffect(() => { if (q === (s.q || "")) return; const t = setTimeout(() => ret({ q: q.trim() || undefined }), 300); return () => clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   // Valget gælder kun de produkter, listen viser nu
@@ -39,7 +40,8 @@ function Produkter() {
   const her = d.produkter.map((p) => p.nr), alleHer = her.length > 0 && her.every((n) => valgt.has(n));
   const maerker = [...new Map(d.maerker.filter((m) => !s.kategori || m.kategori === s.kategori).map((m) => [m.slug, m.navn])).entries()].sort((a, b) => a[1].localeCompare(b[1], "da"));
   const filtreret = Object.keys(s).some((k) => !["side", "sorter"].includes(k));
-  const Valg = ({ navn, k, alle = "Alle", children }) => <Felt som="select" label={navn} value={s[k] || ""} onChange={(e) => ret({ [k]: e.target.value || undefined, ...(k === "kategori" ? { maerke: undefined } : {}) })}><option value="">{alle}</option>{children}</Felt>;
+  const brugte = ["kategori", "maerke", "status", "synlighed", "sorter"].filter((k) => s[k]).length + (s.mangler && s.mangler !== "gennemgang" ? 1 : 0);
+  const Valg = ({ navn, k, alle = "Alle", children }) => <Felt som="select" label={navn} value={s[k] === "gennemgang" ? "" : s[k] || ""} onChange={(e) => ret({ [k]: e.target.value || undefined, ...(k === "kategori" ? { maerke: undefined } : {}) })}><option value="">{alle}</option>{children}</Felt>;
   return (
     <>
       <div className="a-top"><h1>Produkter</h1>
@@ -51,14 +53,16 @@ function Produkter() {
       </div>
       <form className="a-kort a-soeg" role="search" onSubmit={(e) => { e.preventDefault(); ret({ q: q.trim() || undefined }); }}>
         <Felt label="Søg på mærke, model eller reference" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="a-soeg__valg">
+        <button type="button" className="a-link a-soeg__fold" aria-expanded={fold} onClick={() => setFold(!fold)}>{fold ? "Skjul filtre" : "Filtre og sortering"}{brugte > 0 && ` (${brugte} valgt)`}</button>
+        <div className={`a-soeg__valg${fold ? "" : " er-lukket"}`}>
           {Valg({ navn: "Kategori", k: "kategori", children: KATEGORIER.map(([k, n]) => <option key={k} value={k}>{n}</option>) })}
           {Valg({ navn: "Mærke", k: "maerke", children: maerker.map(([k, n]) => <option key={k} value={k}>{n}</option>) })}
           {Valg({ navn: "Status", k: "status", children: STATUSSER.map((x) => <option key={x}>{x}</option>) })}
           {Valg({ navn: "Synlighed", k: "synlighed", alle: "Ikke arkiverede", children: [...SYNLIGHEDER.map((x) => <option key={x}>{x}</option>), <option key="alle" value="alle">Alle</option>] })}
-          {Valg({ navn: "Mangler", k: "mangler", alle: "Vis alle", children: [<option key="b" value="billede">Mangler billede</option>, maaPris && <option key="p" value="pris">Mangler pris</option>, maaPris && <option key="n" value="noget">Mangler billede eller pris</option>, !maaPris && s.mangler === "noget" && <option key="n" value="noget">Mangler billede</option>, <option key="g" value="gennemgang">Ikke gennemgået i 90 dage</option>] })}
+          {Valg({ navn: "Mangler", k: "mangler", alle: "Vis alle", children: [<option key="b" value="billede">Mangler billede</option>, maaPris && <option key="p" value="pris">Mangler pris</option>, maaPris && <option key="n" value="noget">Mangler billede eller pris</option>, !maaPris && s.mangler === "noget" && <option key="n" value="noget">Mangler billede</option>] })}
           {Valg({ navn: "Sortér efter", k: "sorter", alle: "Nyeste", children: [maaPris && <option key="o" value="pris_op">Pris, lav til høj</option>, maaPris && <option key="n" value="pris_ned">Pris, høj til lav</option>, <option key="m" value="maerke">Mærke</option>, <option key="g" value="gennemgaaet">Sidst gennemgået, ældste først</option>] })}
         </div>
+        <div className="a-filtre"><button type="button" aria-pressed={s.mangler === "gennemgang"} onClick={() => ret({ mangler: s.mangler === "gennemgang" ? undefined : "gennemgang" })}>Ikke gennemgået i 90 dage</button></div>
       </form>
       <div className="a-top a-top--lille">
         <p role="status">{filtreret ? `${antal(d.antal, "produkt", "produkter")} af ${d.alle.toLocaleString("da-DK")}` : antal(d.antal, "produkt", "produkter")}. Rolex er ikke med, fordi det indhold er låst.</p>
@@ -165,6 +169,7 @@ function Priser({ numre, onLuk, onFaerdig }) {
           {vis ? <GemKnap venter={g.venter} disabled={g.venter || !aendres.length}>Gem {antal(aendres.length, "ny pris", "nye priser")}</GemKnap> : <button type="submit" className="a-knap" disabled={!gyldig || !liste}>Vis før og efter</button>}
           <button type="button" className="a-knap a-knap--let" disabled={g.venter} onClick={onLuk}>Fortryd</button>
         </div>
+        <div className="a-filtre"><button type="button" aria-pressed={s.mangler === "gennemgang"} onClick={() => ret({ mangler: s.mangler === "gennemgang" ? undefined : "gennemgang" })}>Ikke gennemgået i 90 dage</button></div>
       </form>
     </Vindue>
   );

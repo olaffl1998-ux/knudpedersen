@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { DatoInput, TidInput } from "@/admin/felter";
 import LogoLoader from "@/components/LogoLoader";
 import { announce } from "@/lib/announce";
 import { bekraeftIgen } from "@/lib/admin-fns";
@@ -24,7 +25,7 @@ export function Vindue({ titel, onLuk, children }) {
 
 export function Felt({ label, hjaelp, fejl, children, ...p }) {
   const id = useId();
-  const Tag = p.som || "input";
+  const Tag = p.som || { date: DatoInput, time: TidInput }[p.type] || "input";
   const { som, ...rest } = p;
   return (
     <div className={`a-felt${fejl ? " a-felt--fejl" : ""}`}>

@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import { FORMAAL } from "@/data/formaal";
-import { fmtDate, fmtKl, fmtTime } from "@/data/hours";
+import { fmtKl, fmtTime } from "@/data/hours";
 import { flytBooking, gemBooking, hentBooking, hentLedige, opretBooking, saetStatus } from "@/lib/booking-fns";
 import { SletForAltid } from "./SletForAltid";
-import { tid } from "./navne";
+import { fmtDate, tid } from "./navne";
 import { kan } from "./session";
 import { Besked, Felt, GemKnap, Vindue, data, useHandling } from "./ui";
 
@@ -164,6 +164,5 @@ export function NyBooking({ mig, medarbejdere, dato, mailOpsat, fra, onLuk, onOp
     </Vindue>
   );
 }
-/** Vises, indtil e-mail er sat op, så ingen tror, at kunden får besked */
-export const MailAdvarsel = ({ d, maaRette, hvad = "bookinger" }) => (!d.mailOpsat ? <p className="a-besked a-besked--afvig"><b>E-mail er ikke sat op.</b> Hverken kunder eller butik får mails om {hvad}.{hvad === "bookinger" ? " Giv selv kunden besked, når du bekræfter, flytter eller aflyser." : " Hold selv øje med nye henvendelser her."}</p>
-  : !d.harButikMail ? <p className="a-besked a-besked--afvig">Butikken får ikke mail om nye {hvad}, fordi der ikke er valgt en adresse.{maaRette && <> <Link to="/admin/moedetider">Vælg den under Mødetider</Link>.</>}</p> : null);
+/** At e-mail ikke er sat op, står i linjen øverst. Her nævnes kun, at butikken mangler en adresse */
+export const MailAdvarsel = ({ d, maaRette, hvad = "bookinger" }) => (d.mailOpsat && !d.harButikMail ? <p className="a-besked a-besked--afvig">Butikken får ikke mail om nye {hvad}, fordi der ikke er valgt en adresse.{maaRette && <> <Link to="/admin/moedetider">Vælg den under Mødetider</Link>.</>}</p> : null);

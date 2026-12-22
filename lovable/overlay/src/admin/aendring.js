@@ -1,6 +1,6 @@
-import { fmtDate, fmtTime } from "@/data/hours";
+import { fmtTime } from "@/data/hours";
 import { TYPER } from "./indholdstyper";
-import { FELTNAVNE, feltvaerdi, handlingsnavn, omraadenavn, rollenavn } from "./navne";
+import { FELTNAVNE, feltvaerdi, fmtDate, handlingsnavn, omraadenavn, rollenavn, visDato, visTid } from "./navne";
 
 /** Gør historikkens rå værdier til almindelige ord. Bruges i listen og i vinduet, hvor en udgave gendannes */
 const DAGE = ["Søndag", "Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag"];
@@ -9,7 +9,7 @@ const tiden = (t) => (t?.a && t?.l ? `${fmtTime(t.a)}–${fmtTime(t.l)}` : "lukk
 const erDato = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
 const LOG = { bruger: "Bruger", rolle: "Rolle", fra: "Fra", til: "Til", email: "E-mail", slutdato: "Slutdato", antal: "Antal", type: "Type", status: "Status", grund: "Begrundelse", nyhedsbrev: "Tilmeldinger til nyhedsbrev", foer: "Før", maaneder: "Måneder", navn: "Navn" };
 const ANDRE = { dato: "Dato", tid: "Tid", status: "Status", kilde: "Kilde", ansvarlig: "Ansvarlig", grund: "Grund", fra: "Fra", til: "Til", i_fokus: "Produkt", antal: "Antal", raekkefoelge: "Rækkefølge", varighed: "Varighed", pause: "Pause", samtidige: "Samtidige bookinger", butik_mail: "Butikkens e-mail", personale: "Personale", formaal: "Formål" };
-const almindelig = (v) => (v === null || v === undefined || v === "" ? "tom" : typeof v === "boolean" ? (v ? "ja" : "nej") : Array.isArray(v) ? v.map(almindelig).join(", ") : typeof v === "object" ? Object.entries(v).map(([k, x]) => `${ANDRE[k] ?? k}: ${almindelig(x)}`).join(", ") : erDato(v) ? fmtDate(v, false, { cap: false, year: true }) : String(v));
+const almindelig = (v) => (v === null || v === undefined || v === "" ? "tom" : typeof v === "boolean" ? (v ? "ja" : "nej") : Array.isArray(v) ? v.map(almindelig).join(", ") : typeof v === "object" ? Object.entries(v).map(([k, x]) => `${ANDRE[k] ?? k}: ${almindelig(x)}`).join(", ") : erDato(v) ? visDato(v) : /^\d{2}:\d{2}$/.test(v) ? visTid(v) : String(v));
 
 /** [[nøgle, navn, før, efter], …] med de felter, der er forskellige */
 export function forskelle(omraade, emne, foer, efter) {
@@ -29,7 +29,7 @@ export function forskelle(omraade, emne, foer, efter) {
 /** Linjer fra loggen (adgang, testtilstand, eksport, persondata) */
 export function logDetaljer(d) {
   const { ret, tilladt, id, booking, ...r } = d || {};
-  const l = Object.entries(r).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${LOG[k] ?? k}: ${["rolle", "fra", "til"].includes(k) ? rollenavn(v) : v}`);
+  const l = Object.entries(r).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${LOG[k] ?? k}: ${["rolle", "fra", "til"].includes(k) ? rollenavn(v) : erDato(v) ? visDato(v) : v}`);
   if (ret) { const [o, h] = ret.split("."); l.push(`${omraadenavn(o)}: ${handlingsnavn(h).toLowerCase()} ${tilladt ? "tilladt" : "ikke tilladt"}`); }
   return l.join(" · ");
 }

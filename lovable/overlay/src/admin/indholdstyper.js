@@ -1,11 +1,10 @@
-import { fmtDate } from "@/data/hours";
-import { idag } from "./navne";
+import { idag, visDato } from "./navne";
 
 /** Det indhold, der kan rettes i admin, og felterne i hver formular. Reglerne kontrolleres igen i databasen (07-indhold.sql) */
 export const TYPER = {
   besked: {
     navn: "Besked øverst", en: "beskeden", ny: "Ny besked", omraade: "topbesked",
-    om: "En kort besked øverst på alle sider, fx \"Julelukket 24.–26. december\". Den forsvinder selv efter slutdatoen, og der kan kun vises én ad gangen. Den vises ikke på Rolex-siderne.",
+    om: "En kort besked øverst på alle sider, fx \"Vi holder julelukket\". Den forsvinder selv efter slutdatoen, og der kan kun vises én ad gangen. Den vises ikke på Rolex-siderne.",
     felter: [["tekst_da", "Besked på dansk", { maks: 160 }], ["tekst_en", "Besked på engelsk", { maks: 160 }], ["start", "Vises fra og med", { type: "date", halv: true }], ["slut", "Vises til og med", { type: "date", halv: true }]],
   },
   medarbejder: {
@@ -38,14 +37,13 @@ export const TYPER = {
 export const titel = (type, d) => ({ medarbejder: d.navn, servicepris: d.navn_da, nyhed: d.titel_da, kampagne: [d.maerke, d.titel_da].filter(Boolean).join(": "), besked: d.tekst_da, historie: [d.aar, d.titel_da].filter(Boolean).join(" ") })[type] || "Uden navn";
 /** Danske felter, der er udfyldt, uden at det engelske er det */
 export const manglerEngelsk = (type, d) => TYPER[type].felter.filter(([k]) => k.endsWith("_da") && String(d[k] ?? "").trim() && !String(d[`${k.slice(0, -3)}_en`] ?? "").trim() && !(k === "alt_da" && !d.billede)).map(([, l]) => l.replace(/ (på dansk|\(dansk\)|\(valgfrit\))/g, "").toLowerCase());
-const kort = (d) => fmtDate(d, false, { cap: false }).replace(/^\S+ /, "");
 /** Hvad ser kunderne lige nu? [tekst, farve] */
 export function status(type, r) {
   const o = r.offentlig, i = idag();
   if (!o) return ["Kladde", "x"];
   const rettet = JSON.stringify(o) !== JSON.stringify(r.kladde) ? ", med rettelser der ikke er vist" : "";
-  if (o.slut && o.slut < i) return [`Udløb ${kort(o.slut)}${rettet}`, "x"];
-  if (type === "besked" && o.start > i) return [`Vises fra ${kort(o.start)}${rettet}`, "ny"];
-  if (type === "nyhed" && o.dato > i) return [`Vises fra ${kort(o.dato)}${rettet}`, "ny"];
+  if (o.slut && o.slut < i) return [`Udløb ${visDato(o.slut)}${rettet}`, "x"];
+  if (type === "besked" && o.start > i) return [`Vises fra ${visDato(o.start)}${rettet}`, "ny"];
+  if (type === "nyhed" && o.dato > i) return [`Vises fra ${visDato(o.dato)}${rettet}`, "ny"];
   return [`Vises på siden${rettet}`, rettet ? "ny" : "ok"];
 }

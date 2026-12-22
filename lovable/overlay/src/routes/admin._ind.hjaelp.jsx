@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useLoaderData } from "@tanstack/react-router";
 import { kan } from "@/admin/session";
 import { side } from "@/admin/ui";
 
@@ -7,13 +7,18 @@ export const Route = createFileRoute("/admin/_ind/hjaelp")({ ...side, component:
 /** Korte vejledninger. Alle kan læse dem, men linkene følger rollen */
 function Hjaelp() {
   const { mig } = Route.useRouteContext();
+  const test = useLoaderData({ from: "__root__", select: (d) => d?.til !== false });
   const til = (maa, to, tekst, search) => (maa ? <p><Link to={to} search={search} className="a-knap a-knap--let">{tekst}</Link></p> : <p className="a-graa">Din rolle har ikke adgang til at gøre det her. Spørg din chef, hvis du mangler adgangen.</p>);
   const V = ({ id, titel, children }) => <section className="a-kort a-hjaelp" aria-labelledby={`${id}-t`} id={id}><h2 id={`${id}-t`}>{titel}</h2>{children}</section>;
-  const emner = [["login", "Sådan logger du ind"], ["produkt", "Sådan retter du en pris og tilføjer et produkt"], ["kunde", "Sådan behandler du en booking og en henvendelse"], ["luk", "Sådan lukker du en dag"], ["gendan", "Sådan fortryder du en ændring"], ...(mig.fuld ? [["backup", "Sådan gendanner du en backup"]] : [])];
+  const emner = [...(test || !mig.mailOpsat ? [["test", "Testtilstand og e-mail"]] : []), ["login", "Sådan logger du ind"], ["produkt", "Sådan retter du en pris og tilføjer et produkt"], ["kunde", "Sådan behandler du en booking og en henvendelse"], ["luk", "Sådan lukker du en dag"], ["gendan", "Sådan fortryder du en ændring"], ...(mig.fuld ? [["backup", "Sådan gendanner du en backup"]] : [])];
   return (
     <>
       <h1>Hjælp</h1>
       <nav aria-label="Vejledninger"><ul className="a-punkter">{emner.map(([id, t]) => <li key={id}><a href={`#${id}`}>{t}</a></li>)}</ul></nav>
+      {(test || !mig.mailOpsat) && <V id="test" titel="Testtilstand og e-mail">
+        {test && <p><b>Testtilstand er slået til.</b> Bookinger og beskeder fra hjemmesiden går ikke til butikken, og mails sendes kun til godkendte testadresser.</p>}
+        {!mig.mailOpsat && <p><b>E-mail er ikke sat op.</b> Hverken kunder eller butik får mails endnu. Giv selv kunden besked, når du bekræfter, flytter eller aflyser en booking, og hold øje med nye henvendelser i menuen.</p>}
+      </V>}
       <V id="login" titel="Sådan logger du ind">
         <ol>
           <li>Åbn hjemmesiden, og skriv /admin efter adressen.</li>

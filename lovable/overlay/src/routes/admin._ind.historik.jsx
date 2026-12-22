@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { forskelle, handling, logDetaljer } from "@/admin/aendring";
-import { antal, idag, omraadenavn, tid } from "@/admin/navne";
+import { antal, fmtDate, idag, omraadenavn, tid, visDato } from "@/admin/navne";
 import { Besked, Felt, GemKnap, Ingen, Vindue, data, side, useHandling } from "@/admin/ui";
-import { fmtDate, fmtTime } from "@/data/hours";
+import { fmtTime } from "@/data/hours";
 import { gendan, hentHistorik, visGendan } from "@/lib/afslutning-fns";
 
 export const maaHistorik = (m) => m.fuld || m.rolle === "butikschef";
@@ -20,6 +20,8 @@ export const Route = createFileRoute("/admin/_ind/historik")({
 });
 const klip = (t) => (String(t).length > 200 ? `${String(t).slice(0, 200)} …` : t);
 
+/** Dage og spærringer har datoen som navn */
+const navnet = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(x.navn || "") ? visDato(x.navn) : x.navn);
 function Historik() {
   const { mig } = Route.useRouteContext();
   const d = Route.useLoaderData();
@@ -56,10 +58,10 @@ function Linje({ x, onGendan }) {
   const d = x.detaljer ? logDetaljer(x.detaljer) : "";
   return (
     <li>
-      <div className="a-historik__top"><p><b>{handling(x.handling)}</b>{x.navn && <> · {x.navn}</>}</p><small className="a-graa">{omraadenavn(x.omraade)} · {x.bruger} · {tid(x.tid)}</small></div>
+      <div className="a-historik__top"><p><b>{handling(x.handling)}</b>{x.navn && <> · {navnet(x)}</>}</p><small className="a-graa">{omraadenavn(x.omraade)} · {x.bruger} · {tid(x.tid)}</small></div>
       {d && <p className="a-graa">{d}</p>}
       {f.length > 0 && <Forskelle liste={f} ny={!x.foer} vaek={!x.efter} />}
-      {x.kan && <button type="button" className="a-link" aria-label={`Gendan udgaven fra før ændringen af ${x.navn || omraadenavn(x.omraade)} ${tid(x.tid)}`} onClick={onGendan}>{x.handling.includes("slettet") ? "Hent tilbage" : "Gendan udgaven fra før"}</button>}
+      {x.kan && <button type="button" className="a-link" aria-label={`Gendan udgaven fra før ændringen af ${navnet(x) || omraadenavn(x.omraade)} ${tid(x.tid)}`} onClick={onGendan}>{x.handling.includes("slettet") ? "Hent tilbage" : "Gendan udgaven fra før"}</button>}
     </li>
   );
 }
@@ -92,7 +94,7 @@ function Gendan({ x, onLuk }) {
   });
   return (
     <Vindue titel={x.handling.includes("slettet") ? "Hent tilbage" : "Gendan tidligere udgave"} onLuk={() => onLuk()}>
-      <p><b>{x.navn}</b><br />Udgaven fra lige før ændringen {tid(x.tid)}.</p>
+      <p><b>{navnet(x)}</b><br />Udgaven fra lige før ændringen {tid(x.tid)}.</p>
       {d && f.length === 0 && <p className="a-besked">Der er ikke noget at gendanne. Det ser allerede sådan ud i dag.</p>}
       {d && f.length > 0 && (<>
         {vaelg ? (

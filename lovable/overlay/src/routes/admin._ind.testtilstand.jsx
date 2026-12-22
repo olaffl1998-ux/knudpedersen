@@ -14,11 +14,13 @@ const kald = (fn, args) => adminKald({ data: { fn, args } });
 
 function Testtilstand() {
   const d = Route.useLoaderData();
+  const { mig } = Route.useRouteContext();
   if (!d) return <Ingen />;
   return (
     <>
       <h1>Testtilstand</h1>
       <Status d={d} />
+      {!mig.mailOpsat && <section className="a-kort"><h2>E-mail er ikke sat op</h2><p>Hverken kunder eller butik får mails endnu. Giv selv kunden besked, når du bekræfter, flytter eller aflyser en booking, og hold øje med nye henvendelser i menuen.</p><p className="a-graa">Den, der sætter e-mail op, skal bruge en nøgle fra mailtjenesten Resend og en afsenderadresse. De lægges i Lovable, aldrig her.</p></section>}
       <Kode sat={d.kodeSat} />
       <Adresser liste={d.adresser} />
       <Mails liste={d.mails} />
@@ -36,6 +38,7 @@ function Status({ d }) {
       <ul className="a-punkter">
         <li>Hele hjemmesiden kræver en adgangskode.</li>
         <li>Siderne med booking og beskeder viser, at intet sendes til butikken.</li>
+        <li>Bookinger og beskeder går ikke til butikken.</li>
         <li>Mails sendes kun til adresserne nedenfor.</li>
       </ul>
       {d.til && !d.lanceret ? <p className="a-graa">Den kan først slås fra, når siden lanceres.</p> : <GemKnap type="button" className="a-knap a-knap--let" venter={h.venter} onClick={skift}>{d.til ? "Slå testtilstand fra" : "Slå testtilstand til"}</GemKnap>}

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { idag } from "@/admin/navne";
+import { fmtDate, idag } from "@/admin/navne";
 import { kan } from "@/admin/session";
 import { Besked, Felt, GemKnap, Ingen, data, side, useHandling } from "@/admin/ui";
-import { fmtDate, fmtTime } from "@/data/hours";
+import { fmtTime } from "@/data/hours";
 import { fjernSpaerring, gemMoeder, hentMoeder, spaerTid } from "@/lib/booking-fns";
 
 export const Route = createFileRoute("/admin/_ind/moedetider")({

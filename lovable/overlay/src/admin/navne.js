@@ -20,9 +20,18 @@ export const omraadenavn = (o) => OMRAADER.find((x) => x[0] === o)?.[1] ?? ({ br
 export const handlingsnavn = (h) => HANDLINGER.find((x) => x[0] === h)?.[1] ?? h;
 
 const TZ = "Europe/Copenhagen";
-export const tid = (t) => (t ? new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(t)).replace(/ kl\. /, " kl. ") : "");
-/** 2026-12-24 -> torsdag 24. december 2026 */
-export const dag = (d, kort) => (/^\d{4}-\d{2}-\d{2}/.test(d || "") ? new Intl.DateTimeFormat("da-DK", kort ? { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" } : { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d.slice(0, 10) + "T12:00:00Z")) : d || "");
+/* Alle datoer i admin vises som 05.01.2027 og alle klokkeslæt som 17.30 */
+export const UGEDAGE = ["Søndag", "Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag"];
+export const MDR = ["Januar", "Februar", "Marts", "April", "Maj", "Juni", "Juli", "August", "September", "Oktober", "November", "December"];
+/** 2027-01-05 -> 05.01.2027 */
+export const visDato = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d || "") ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : "");
+/** 17:30 -> 17.30 */
+export const visTid = (t) => (t || "").replace(":", ".");
+/** 2027-01-05 -> Tirsdag 05.01.2027, eller "tirsdag 05.01.2027" midt i en sætning */
+export const fmtDate = (d, _en, { cap = true } = {}) => { const u = UGEDAGE[new Date(`${d.slice(0, 10)}T12:00:00Z`).getUTCDay()]; return `${cap ? u : u.toLowerCase()} ${visDato(d)}`; };
+/** Tidspunkt fra databasen -> 22.12.2026 kl. 12.13 i dansk tid */
+export const tid = (t) => { if (!t) return ""; const [d, k] = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeStyle: "short", timeZone: TZ }).format(new Date(t)).split(" "); return `${visDato(d)} kl.\u00A0${visTid(k)}`; };
+export const dag = (d) => (visDato(d) ? fmtDate(d, false, { cap: false }) : d || "");
 export const idag = () => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date());
 export const antal = (n, en, flere) => `${n} ${n === 1 ? en : flere}`;
 

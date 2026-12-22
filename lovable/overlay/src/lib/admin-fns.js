@@ -15,7 +15,7 @@ const kunTal = (s) => String(s ?? "").replace(/\s/g, "");
 export const hentMig = createServerFn({ method: "GET" }).handler(async () => {
   const m = await (await core()).mig();
   if (m.adgang) await aabnTestside();
-  return m;
+  return { ...m, mailOpsat: (await import("./mail.server")).mailOpsat() };
 });
 /** Den, der er logget ind i admin, kan også se den lukkede testside */
 async function aabnTestside() {

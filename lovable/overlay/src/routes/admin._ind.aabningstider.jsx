@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import Forhaandsvisning, { visUgemt } from "@/admin/Forhaandsvisning";
-import { antal, idag } from "@/admin/navne";
+import { antal, fmtDate, idag } from "@/admin/navne";
 import { kan } from "@/admin/session";
+import { TidInput } from "@/admin/felter";
 import { Besked, Felt, GemKnap, Ingen, Vindue, data, side, useHandling } from "@/admin/ui";
-import { WEEKLY, addDays, dkNow, fmtDate, fmtTime, grundDag, saetTider } from "@/data/hours";
+import { WEEKLY, addDays, dkNow, fmtTime, grundDag, saetTider } from "@/data/hours";
 import { fjernDag, gemDage, gemUge, hentTider } from "@/lib/indhold-fns";
 
 export const Route = createFileRoute("/admin/_ind/aabningstider")({
@@ -92,7 +93,7 @@ function Uge({ d, onVis }) {
       <ul className="a-ugetider">{RAEKKE.map((i) => (
         <li key={i}>
           <label className="a-flueben"><input type="checkbox" checked={uge[i].aaben} onChange={(e) => saet(i, { aaben: e.target.checked })} /> {DAGE[i]}</label>
-          {uge[i].aaben ? <span className="a-fratil"><input type="time" step={300} aria-label={`${DAGE[i]} åbner`} value={uge[i].a} onChange={(e) => saet(i, { a: e.target.value })} /><span aria-hidden="true">til</span><input type="time" step={300} aria-label={`${DAGE[i]} lukker`} value={uge[i].l} onChange={(e) => saet(i, { l: e.target.value })} /></span> : <span className="a-graa">Lukket</span>}
+          {uge[i].aaben ? <span className="a-fratil"><TidInput aria-label={`${DAGE[i]} åbner`} value={uge[i].a} onChange={(e) => saet(i, { a: e.target.value })} /><span aria-hidden="true">til</span><TidInput aria-label={`${DAGE[i]} lukker`} value={uge[i].l} onChange={(e) => saet(i, { l: e.target.value })} /></span> : <span className="a-graa">Lukket</span>}
         </li>
       ))}</ul>
       <Ramt h={h} />

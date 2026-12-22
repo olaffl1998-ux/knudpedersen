@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import LogoLoader from "@/components/LogoLoader";
+import { DatoInput } from "@/admin/felter";
 import { BookingVindue, MailAdvarsel, NyBooking, advarsel, farve, interval } from "@/admin/Booking";
 import { hentNed } from "@/admin/csv";
-import { antal, idag } from "@/admin/navne";
+import { antal, fmtDate, idag } from "@/admin/navne";
 import { glemMig, kan } from "@/admin/session";
 import { Besked, Felt, GemKnap, Ingen, data, side, useHandling } from "@/admin/ui";
-import { addDays, dayInfo, fmtDate, fmtTime, isoDate } from "@/data/hours";
+import { addDays, dayInfo, fmtTime, isoDate } from "@/data/hours";
 import { eksporter } from "@/lib/admin-fns";
 import { hentBookinger } from "@/lib/booking-fns";
 
@@ -95,7 +96,7 @@ function Liste({ mig }) {
           {vis === "liste" ? <div className="a-filtre" role="group" aria-label="Periode">{Object.entries(PERIODER).map(([k, n]) => <button key={k} type="button" aria-pressed={periode === k} onClick={() => ret({ periode: k })}>{n}</button>)}</div> : (
             <div className="a-bk__naeste">
               <button type="button" className="a-knap a-knap--let" aria-label={vis === "uge" ? "Forrige uge" : "Forrige dag"} onClick={() => ret({ dato: plus(dato, vis === "uge" ? -7 : -1) })}>‹</button>
-              <input type="date" aria-label={vis === "uge" ? "Vis ugen med datoen" : "Vis datoen"} value={dato} onChange={(e) => DATO.test(e.target.value) && ret({ dato: e.target.value })} />
+              <DatoInput behold aria-label={vis === "uge" ? "Vis ugen med datoen" : "Vis datoen"} value={dato} onChange={(e) => DATO.test(e.target.value) && ret({ dato: e.target.value })} />
               <button type="button" className="a-knap a-knap--let" aria-label={vis === "uge" ? "Næste uge" : "Næste dag"} onClick={() => ret({ dato: plus(dato, vis === "uge" ? 7 : 1) })}>›</button>
               {dato !== i && <button type="button" className="a-link" onClick={() => ret({ dato: undefined })}>I dag</button>}
             </div>
