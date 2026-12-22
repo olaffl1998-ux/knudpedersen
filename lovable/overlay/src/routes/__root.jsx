@@ -35,8 +35,10 @@ export const Route = createRootRoute({
     if (typeof window === "undefined" && !EGEN_RAMME.test(location.pathname)) {
       const [k, i] = await Promise.all([hentKatalog().catch(() => null), hentIndhold().catch(() => null)]);
       saetKatalog(k); saetIndhold(i);
+      return { gammel: !!(k?.gammel || i?.gammel) };
     }
     if (startetIAdmin && !ADMIN.test(location.pathname)) throw redirect({ href: location.href, reloadDocument: true });
+    return { gammel: false };
   },
   loader: async ({ location }) => {
     const egen = EGEN_RAMME.test(location.pathname);

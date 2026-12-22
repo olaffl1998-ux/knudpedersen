@@ -48,11 +48,17 @@ for (const dir of pages) {
   const code = `import { createFileRoute${dyn ? ", notFound" : ""} } from "@tanstack/react-router";
 import Page from "${view}";
 import { metaHead } from "@/lib/next/meta";
+${dyn ? `import { hentFrisk } from "@/lib/frisk";
+` : ""}
+${dyn ? `/** Findes siden? Ukendte sider har ingen titel */
+const findes = (mod, params) => !mod.generateMetadata || Object.keys(mod.generateMetadata({ params }) || {}).length > 0;
 
-export const Route = createFileRoute("${routePath}")({
-  loader: async (${dyn ? "{ params }" : ""}) => {
+` : ""}export const Route = createFileRoute("${routePath}")({
+${dyn ? `  // Kun på serveren: en helt ny vare må ikke være "ikke fundet", fordi serveren stadig husker den forrige liste
+  beforeLoad: async ({ params, context }) => { if (context.gammel && !findes(await import("${view}"), params)) await hentFrisk(); },
+` : ""}  loader: async (${dyn ? "{ params }" : ""}) => {
     const mod = await import("${view}");
-${dyn ? `    if (mod.generateMetadata && !Object.keys(mod.generateMetadata({ params }) || {}).length) throw notFound();
+${dyn ? `    if (!findes(mod, params)) throw notFound();
 ` : ""}    return { head: metaHead(mod${dyn ? ", params" : ""}) };
   },
   head: ({ loaderData }) => loaderData?.head ?? {},

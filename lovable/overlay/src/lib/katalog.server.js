@@ -25,6 +25,8 @@ export function forskel(db, faste, base) {
 let gemt = null, hentet = 0, raa = null;
 const FRISK = 15_000, HUSK = 3_600_000;
 let igang = 0;
+// Hentningernes rækkefølge: et svar må ikke afløse et nyere, og det, der blev bestilt før en ændring i admin, må ikke gemmes bagefter
+let nr = 0, sidst = 0, forGammel = 0;
 /** Kan databasen ikke svare, vises de sidst kendte varer eller den faste kopi */
 export async function katalog(nyeste) {
   const alder = Date.now() - hentet;
@@ -35,20 +37,23 @@ export async function katalog(nyeste) {
   return hentNyt();
 }
 async function hentNyt() {
+  const min = ++nr;
   const r = await Promise.race([
     kald("/rest/v1/rpc/pub_katalog", { method: "POST", body: {} }).catch(() => ({ ok: false })),
     new Promise((ok) => setTimeout(() => ok({ ok: false }), 4000)),
   ]);
   igang = 0;
-  hentet = Date.now();
-  if (!r.ok || !r.data) return gemt;
+  if (gemt && (min < sidst || min <= forGammel)) return gemt;
+  if (!r.ok || !r.data) { hentet = Date.now(); return gemt; }
   // Er intet ændret, skal varerne ikke sammenlignes igen
   const nu = JSON.stringify(r.data);
-  if (gemt && r.data.flyttet && nu === raa) return gemt;
-  raa = nu;
+  if (gemt && r.data.flyttet && nu === raa) { sidst = min; hentet = Date.now(); return gemt; }
   const db = r.data.flyttet ? r.data : (await flyt()) ? { produkter: [], skjult: [], fokus: null } : r.data;
   const d = forskel(db, fasteRaekker(), process.env.SUPABASE_URL || "");
-  gemt = { v: (await hash(JSON.stringify(d))).slice(0, 12), ...d };
+  const ny = { v: (await hash(JSON.stringify(d))).slice(0, 12), ...d };
+  if (gemt && (min < sidst || min <= forGammel)) return gemt;
+  // Alt skiftes på én gang, så en anden forespørgsel aldrig ser den gamle liste som ny
+  sidst = min; raa = nu; gemt = ny; hentet = Date.now();
   return gemt;
 }
 /** Første gang: flyt alle varer fra tekstfilerne til databasen. Databasen sørger for, at det kun sker én gang */
@@ -62,4 +67,4 @@ export async function flyt() {
 }
 /** Flytningen må ikke vente på, at nogen åbner den offentlige side først. Ellers er admin tom ved den første åbning */
 export const sikrFlyttet = () => (gemt ? null : katalog().catch(() => null));
-export const glemKatalog = () => { hentet = 0; };
+export const glemKatalog = () => { hentet = 0; forGammel = nr; };

@@ -5,6 +5,8 @@ import { bagefter } from "./gemt.server";
 let gemt = null, hentet = 0;
 const FRISK = 15_000, HUSK = 3_600_000;
 let igang = 0;
+// Hentningernes rækkefølge (se katalog.server.js)
+let nr = 0, sidst = 0, forGammel = 0;
 /** Det offentliggjorte indhold. Kan databasen ikke svare, vises det sidst kendte eller den faste kopi */
 export async function indhold(nyeste) {
   const alder = Date.now() - hentet;
@@ -29,15 +31,17 @@ async function start() {
   return r.ok;
 }
 async function hentNyt() {
+  const min = ++nr;
   let r = await spoerg();
   if (r.ok && r.data && !r.data.startet && (await start())) r = await spoerg();
   igang = 0;
-  hentet = Date.now();
-  if (!r.ok || !r.data) return;
-  gemt = { v: (await hash(JSON.stringify(r.data))).slice(0, 12), b: process.env.SUPABASE_URL || "", ...r.data };
+  if (!r.ok || !r.data) { if (min > forGammel) hentet = Date.now(); return; }
+  const ny = { v: (await hash(JSON.stringify(r.data))).slice(0, 12), b: process.env.SUPABASE_URL || "", ...r.data };
+  if (gemt && (min < sidst || min <= forGammel)) return;
+  sidst = min; gemt = ny; hentet = Date.now();
 }
-export const glemIndhold = () => { hentet = 0; };
+export const glemIndhold = () => { hentet = 0; forGammel = nr; };
 /** Før en booking kontrolleres, bruges de åbningstider, der står i databasen lige nu */
-export async function friskeTider() { glemIndhold(); await indhold(true); }
+export async function friskeTider() { hentet = 0; await indhold(true); }
 /** Kampagner og historie skal være i databasen, før de vises i admin, også når ingen har åbnet den offentlige side endnu */
 export const sikrIndhold = () => (gemt?.startet ? null : indhold().catch(() => null));
