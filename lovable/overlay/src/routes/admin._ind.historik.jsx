@@ -88,7 +88,7 @@ function Gendan({ x, onLuk }) {
   const gem = (alligevel) => h.koer(() => gendan({ data: { id: x.id, emne: d.emne, omraade: d.omraade, felter: vaelg ? valgte : null, version: d.version, alligevel } }), {
     efter: async (r) => {
       if (r.data?.gemt === false) { setRamt(r.data.bookinger); return; }
-      await router.invalidate();
+      await router.invalidate({ sync: true });
       onLuk(d.slettet ? (x.omraade === "produkter" ? "Produktet er hentet tilbage som kladde." : d.ud ? "Indholdet er hentet tilbage og vises på siden." : "Indholdet er hentet tilbage som kladde.") : "Den tidligere udgave er gendannet.");
     },
   });

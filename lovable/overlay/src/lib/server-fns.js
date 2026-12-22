@@ -41,6 +41,13 @@ export const hentTest = createServerFn({ method: "GET" }).handler(async () => { 
 /** Det, der er ændret i admin siden flytningen: rettede, nye og skjulte varer */
 export const hentKatalog = createServerFn({ method: "GET" }).handler(async () => { await kraevAdgang(); return (await import("./katalog.server")).katalog(); });
 
+/** Var siden vist med det, serveren huskede, spørger browseren her én gang. null = intet er ændret */
+export const hentNyeste = createServerFn({ method: "GET" }).validator(z.object({ k: z.string().max(20), i: z.string().max(20) })).handler(async ({ data }) => {
+  await kraevAdgang();
+  const [k, i] = await Promise.all([import("./katalog.server").then((m) => m.katalog(true)), import("./indhold.server").then((m) => m.indhold(true))]);
+  return (k && k.v !== data.k) || (i && i.v !== data.i) ? { katalog: k, indhold: i } : null;
+});
+
 /** Åbningstider, besked øverst, nyheder og andet indhold fra admin. Kun det, der er offentliggjort */
 export const hentIndhold = createServerFn({ method: "GET" }).handler(async () => { await kraevAdgang(); return (await import("./indhold.server")).indhold(); });
 

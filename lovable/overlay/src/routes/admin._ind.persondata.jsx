@@ -86,7 +86,7 @@ function Automatisk({ auto }) {
   const [m, setM] = useState(nu);
   const n = m ? auto.antal[m] : 0;
   return (
-    <form className="a-kort" onSubmit={(e) => { e.preventDefault(); h.koer(() => saetSletEfter({ data: { maaneder: m ? Number(m) : null } }), { ok: m ? `Gemt. Afsluttede bookinger og henvendelser slettes efter ${m} måneder.` : "Automatisk sletning er slået fra.", efter: () => router.invalidate() }); }}>
+    <form className="a-kort" onSubmit={(e) => { e.preventDefault(); h.koer(() => saetSletEfter({ data: { maaneder: m ? Number(m) : null } }), { ok: m ? `Gemt. Afsluttede bookinger og henvendelser slettes efter ${m} måneder.` : "Automatisk sletning er slået fra.", efter: () => router.invalidate({ sync: true }) }); }}>
       <h2>Slet automatisk</h2>
       <p>Bookinger, der er gennemført, aflyst eller udeblevet, og henvendelser, der er besvaret, lukket eller spam, kan slettes af sig selv. Alt, der stadig er i gang, bliver.</p>
       <Felt som="select" label="Slet automatisk efter" value={m} onChange={(e) => setM(e.target.value)}><option value="">Slået fra</option>{[3, 6, 12, 18, 24, 36, 60].map((x) => <option key={x} value={x}>{x} måneder</option>)}</Felt>

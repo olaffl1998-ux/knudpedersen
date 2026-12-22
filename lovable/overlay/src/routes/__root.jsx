@@ -14,7 +14,7 @@ import ScrollFX from "@/components/ScrollFX";
 import { ConsentProvider, ConsentScripts } from "@/components/Consent";
 import { JsonLd, storeJsonLd } from "@/components/Seo";
 import NotFoundPage from "@/views/not-found";
-import { hentIndhold, hentKatalog, hentTest } from "@/lib/server-fns";
+import { hentIndhold, hentKatalog, hentNyeste, hentTest } from "@/lib/server-fns";
 import { saetKatalog } from "@/data/katalog";
 import { saetIndhold } from "@/data/indhold";
 import TopBesked from "@/components/TopBesked";
@@ -99,13 +99,21 @@ function RootComponent() {
   // Et link til ny adgangskode, der lander på forsiden, sendes til den rigtige side
   useEffect(() => { if (!admin && window.location.hash.includes("type=recovery")) window.location.replace(`/admin/ny-adgangskode${window.location.hash}`); }, [admin]);
   useEffect(gemFiler, []);
-  const data = Route.useLoaderData();
+  const hentetData = Route.useLoaderData();
+  // Viste serveren det, den huskede? Så spørges der én gang, om noget er ændret, og kun da tegnes siden igen
+  const [ny, setNy] = useState(null);
+  const gammel = !admin && !!(hentetData?.katalog?.gammel || hentetData?.indhold?.gammel);
+  useEffect(() => {
+    if (!gammel) return;
+    hentNyeste({ data: { k: hentetData.katalog?.v ?? "", i: hentetData.indhold?.v ?? "" } }).then((n) => n && setNy(n)).catch(() => null);
+  }, [gammel, hentetData]);
+  const data = ny ? { ...hentetData, ...ny } : hentetData;
   saetKatalog(data?.katalog); // før siderne vises, så server og browser viser det samme
   saetIndhold(data?.indhold);
   const test = data?.til !== false;
   if (admin) return <QueryClientProvider client={queryClient}><main id="indhold"><Outlet /></main>{test && <TestBesked />}</QueryClientProvider>;
   return (
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider key={ny ? "ny" : "foerste"} client={queryClient}>
       <SkipLink />
       <ConsentProvider>
         {SHOW_PREVIEW_BANNER && <PreviewFlag />}

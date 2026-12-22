@@ -31,7 +31,7 @@ function Regler({ d }) {
   const [f, setF] = useState({ laengde: d.laengde, pause: d.pause, samtidige: d.samtidige, varsel: d.varsel / 60, foerste: d.foerste || "", sidste: d.sidste || "", butik_mail: d.butik_mail || "" });
   const h = useHandling();
   const felt = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }) });
-  const gem = () => h.koer(() => gemMoeder({ data: { ...f, laengde: +f.laengde, pause: +f.pause, samtidige: +f.samtidige, varsel: Math.round(+f.varsel * 60) } }), { ok: "Mødetiderne er gemt og gælder med det samme.", efter: () => router.invalidate() });
+  const gem = () => h.koer(() => gemMoeder({ data: { ...f, laengde: +f.laengde, pause: +f.pause, samtidige: +f.samtidige, varsel: Math.round(+f.varsel * 60) } }), { ok: "Mødetiderne er gemt og gælder med det samme.", efter: () => router.invalidate({ sync: true }) });
   return (
     <form className="a-kort" noValidate onSubmit={(e) => { e.preventDefault(); gem(); }}>
       <h2>Regler for booking</h2>
@@ -60,12 +60,12 @@ function Spaerringer({ liste }) {
   const spaer = (alligevel) => h.koer(async () => {
     if (!f.dato || (!f.hele && (!f.fra || !f.til))) return { ok: false, fejl: "Vælg en dato og et tidsrum." };
     return spaerTid({ data: { dato: f.dato, fra: f.hele ? "00:00" : f.fra, til: f.hele ? "24:00" : f.til, grund: f.grund, alligevel } });
-  }, { efter: async (r) => { if (!r.data.gemt) { setRamt(r.data.bookinger); return; } setRamt(null); setF({ dato: "", hele: false, fra: "", til: "", grund: "" }); await router.invalidate(); } }).then((r) => { if (r?.data?.gemt) h.setStatus({ ok: r.data.bookinger.length ? "Tidsrummet er spærret. Bookingerne ligger der stadig, så flyt eller aflys dem selv." : "Tidsrummet er spærret." }); });
+  }, { efter: async (r) => { if (!r.data.gemt) { setRamt(r.data.bookinger); return; } setRamt(null); setF({ dato: "", hele: false, fra: "", til: "", grund: "" }); await router.invalidate({ sync: true }); } }).then((r) => { if (r?.data?.gemt) h.setStatus({ ok: r.data.bookinger.length ? "Tidsrummet er spærret. Bookingerne ligger der stadig, så flyt eller aflys dem selv." : "Tidsrummet er spærret." }); });
   return (
     <section className="a-kort">
       <h2>Spærrede tider</h2>
       <p>Spær et tidsrum, fx ved et personalemøde. Kunderne kan ikke booke det, men ser ikke grunden.</p>
-      {liste.length > 0 && <ul className="a-liste">{liste.map((s) => <li key={s.id}><span className="a-bryd"><b>{fmtDate(s.dato, false, { year: true })}</b><small>{s.fra === "00:00" && s.til === "24:00" ? "Hele dagen" : `kl. ${fmtTime(s.fra)}–${fmtTime(s.til)}`}{s.grund ? ` · ${s.grund}` : ""}</small></span><button type="button" className="a-link" disabled={h.venter} aria-label={`Fjern spærringen ${fmtDate(s.dato, false, { cap: false })}`} onClick={() => h.koer(() => fjernSpaerring({ data: { id: s.id } }), { ok: "Spærringen er fjernet.", efter: () => router.invalidate() })}>Fjern</button></li>)}</ul>}
+      {liste.length > 0 && <ul className="a-liste">{liste.map((s) => <li key={s.id}><span className="a-bryd"><b>{fmtDate(s.dato, false, { year: true })}</b><small>{s.fra === "00:00" && s.til === "24:00" ? "Hele dagen" : `kl. ${fmtTime(s.fra)}–${fmtTime(s.til)}`}{s.grund ? ` · ${s.grund}` : ""}</small></span><button type="button" className="a-link" disabled={h.venter} aria-label={`Fjern spærringen ${fmtDate(s.dato, false, { cap: false })}`} onClick={() => h.koer(() => fjernSpaerring({ data: { id: s.id } }), { ok: "Spærringen er fjernet.", efter: () => router.invalidate({ sync: true }) })}>Fjern</button></li>)}</ul>}
       <form noValidate onSubmit={(e) => { e.preventDefault(); spaer(false); }}>
         <div className="a-to">
           <Felt label="Dato" type="date" min={idag()} {...felt("dato")} />

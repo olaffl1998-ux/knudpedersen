@@ -84,11 +84,11 @@ function Produkt({ d }) {
     return gem.koer(() => produktKald({ data: { fn: "adm_produkt_gem", args: { p_nr: p?.nr ?? null, p_data: x, p_version: version } } }), {
       ok, efter: async (r) => {
         setStart(f); setVersion(r.data.version); setBekraeft(null);
-        if (nyt) { forlader.current = true; await gaa({ to: "/admin/produkter/$nr", params: { nr: String(r.data.nr) }, search: { ny: 1 }, replace: true }); } else await router.invalidate();
+        if (nyt) { forlader.current = true; await gaa({ to: "/admin/produkter/$nr", params: { nr: String(r.data.nr) }, search: { ny: 1 }, replace: true }); } else await router.invalidate({ sync: true });
       },
     });
   };
-  const handling = (fn, args, ok, efter) => h.koer(() => produktKald({ data: { fn, args } }), { ok, efter: efter ?? (() => router.invalidate()) });
+  const handling = (fn, args, ok, efter) => h.koer(() => produktKald({ data: { fn, args } }), { ok, efter: efter ?? (() => router.invalidate({ sync: true })) });
   const link = p && synlighed === "Offentliggjort" ? { ur: `/ur/${p.maerke}-${p.slug}`, smykke: `/smykker/${p.maerke}/${p.slug}` }[p.kategori] ?? `/maerker/montblanc/penne-og-tilbehoer/${p.slug}` : null;
   const visRaekke = () => {
     const raekke = { ...(p ?? {}), noegle: p?.noegle, slug: p?.slug ?? "ny", kategori: f.kategori, maerke: f.maerke, ...Object.fromEntries(FELTER.map((k) => [k, k === "pris" ? prisTal(f.pris) : k === "billeder" ? f.billeder : f[k] || null])), ref: f.ref, navn: f.navn || "Uden navn" };

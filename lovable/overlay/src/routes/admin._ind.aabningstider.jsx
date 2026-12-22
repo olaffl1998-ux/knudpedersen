@@ -40,7 +40,7 @@ function useTider() {
   const gem = (fn, args, { ok, efter } = {}, alligevel = false) => h.koer(() => fn({ data: { ...args, alligevel } }), {
     efter: async (r) => {
       if (!r.data.gemt) { setRamt({ bookinger: r.data.bookinger, igen: () => gem(fn, args, { ok, efter }, true) }); return; }
-      setRamt(null); efter?.(besked(ok, r.data.bookinger)); await router.invalidate();
+      setRamt(null); efter?.(besked(ok, r.data.bookinger)); await router.invalidate({ sync: true });
     },
   }).then((r) => { if (r?.data?.gemt) h.setStatus({ ok: besked(ok, r.data.bookinger) }); return r; });
   return { ...h, gem, ramt, luk: () => setRamt(null) };

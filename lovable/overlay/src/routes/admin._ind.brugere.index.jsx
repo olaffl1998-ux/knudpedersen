@@ -34,12 +34,12 @@ function Brugere() {
         <section className="a-kort"><h2>Åbne invitationer</h2><Besked status={h.status} />
           <ul className="a-liste">{d.invitationer.map((i) => (
             <li key={i.id}><span><b>{i.email || "Første bruger"}</b><small>{rollenavn(i.rolle)}, udløber {tid(i.udloeber)}</small></span>
-              <button type="button" className="a-link a-link--fare" disabled={h.venter} onClick={() => h.koer(() => adminKald({ data: { fn: "adm_invitation_fortryd", args: { p_id: i.id } } }), { ok: "Invitationen er trukket tilbage.", efter: () => router.invalidate() })}>Træk tilbage</button></li>
+              <button type="button" className="a-link a-link--fare" disabled={h.venter} onClick={() => h.koer(() => adminKald({ data: { fn: "adm_invitation_fortryd", args: { p_id: i.id } } }), { ok: "Invitationen er trukket tilbage.", efter: () => router.invalidate({ sync: true }) })}>Træk tilbage</button></li>
           ))}</ul>
         </section>
       )}
       <section className="a-kort"><h2>Roller</h2><dl className="a-data">{ROLLER.map(([k, n, t]) => <div key={k}><dt>{n}</dt><dd>{t}</dd></div>)}</dl></section>
-      {ny && <Inviter onLuk={() => { setNy(false); router.invalidate(); }} />}
+      {ny && <Inviter onLuk={() => { setNy(false); router.invalidate({ sync: true }); }} />}
     </>
   );
 }

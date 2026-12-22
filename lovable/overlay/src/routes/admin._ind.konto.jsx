@@ -16,7 +16,7 @@ function Konto() {
   const t = useHandling();
   const a = useHandling();
   const u = useHandling();
-  const igen = () => { glemMig(); return router.invalidate(); };
+  const igen = () => { glemMig(); return router.invalidate({ sync: true }); };
   return (
     <>
       <h1>Min konto</h1>

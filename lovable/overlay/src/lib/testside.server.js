@@ -1,4 +1,5 @@
 import { ip, hash, maaProeve, srv } from "./admin-core.server";
+import { bagefter } from "./gemt.server";
 import { LOGO } from "@/lib/site";
 
 /**
@@ -8,11 +9,18 @@ import { LOGO } from "@/lib/site";
  */
 const PAS = "__Host-kp-test";
 const DAG = 86400;
-let gemt = null, hentet = 0;
+let gemt = null, hentet = 0, igang = 0;
 
 export async function tilstand(frisk) {
-  if (gemt && !frisk && Date.now() - hentet < 30_000) return gemt;
+  const alder = Date.now() - hentet;
+  if (gemt && !frisk && alder < 30_000) return gemt;
+  // Højst 10 minutter gammelt: svar straks, og hent det nye bagefter
+  if (gemt && !frisk && alder < 600_000 && (Date.now() - igang < 5000 || bagefter(() => { igang = Date.now(); return hentTilstand(); }))) return gemt;
+  return hentTilstand();
+}
+async function hentTilstand() {
   const r = await srv("srv_testside", {}).catch(() => ({ ok: false }));
+  igang = 0;
   if (r.ok && r.data) { gemt = r.data; hentet = Date.now(); return gemt; }
   return gemt ?? { til: true, noegle: null, kodeSat: false, ukendt: true };
 }

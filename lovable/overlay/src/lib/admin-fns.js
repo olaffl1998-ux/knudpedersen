@@ -245,7 +245,13 @@ export const adminKald = createServerFn({ method: "POST" })
 /** Beskeder uden mødetid. Bookinger hentes i booking-fns.js */
 
 /** Tallene til forsiden. Databasen sender kun det, rollen må se */
-export const hentOverblik = createServerFn({ method: "GET" }).handler(async () => { await (await import("./katalog.server")).sikrFlyttet(); return (await core()).rpc("adm_overblik"); });
+export const hentOverblik = createServerFn({ method: "GET" }).handler(async () => {
+  const c = await core(), r = await c.rpc("adm_overblik");
+  // Er varerne ikke flyttet til databasen endnu, sker det nu. Ellers spares opslaget
+  if (!r.ok || !r.data?.produkter || r.data.produkter.mangler || r.data.produkter.gennemgang) return r;
+  const f = (await import("./katalog.server")).sikrFlyttet();
+  return f ? (await f, c.rpc("adm_overblik")) : r;
+});
 
 export const eksporter = createServerFn({ method: "POST" })
   .validator(z.object({ type: z.enum(["Booking", "Besked"]) }))

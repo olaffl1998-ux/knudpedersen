@@ -9,8 +9,10 @@ const Filtre = z.object({ q: z.string().max(100), kategori: z.string().max(20), 
 const rens = (d) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, String(v)]));
 
 export const hentProdukter = createServerFn({ method: "GET" }).validator(Filtre).handler(async ({ data }) => {
-  await (await import("./katalog.server")).sikrFlyttet();
-  const r = await (await core()).rpc("adm_produkter", { p: rens(data) });
+  const c = await core(), p = { p: rens(data) };
+  let r = await c.rpc("adm_produkter", p);
+  // Tom database: varerne flyttes hertil nu
+  if (r.ok && !r.data.alle) { await (await import("./katalog.server")).sikrFlyttet(); r = await c.rpc("adm_produkter", p); }
   return r.ok ? { ok: true, data: { ...r.data, lager: lager() } } : r;
 });
 export const hentProdukt = createServerFn({ method: "GET" }).validator(z.object({ nr: z.number().int().positive() })).handler(async ({ data }) => {

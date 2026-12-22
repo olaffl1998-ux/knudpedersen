@@ -58,7 +58,7 @@ function Liste({ d }) {
   const skub = (i, n) => {
     const ids = d.raekker.map((x) => x.id);
     ids.splice(i + n, 0, ids.splice(i, 1)[0]);
-    h.koer(() => flytIndhold({ data: { type: d.type, ids } }), { efter: async () => { await router.invalidate(); announce(`${titel(d.type, d.raekker[i].kladde)} er nu nummer ${i + n + 1}`); } });
+    h.koer(() => flytIndhold({ data: { type: d.type, ids } }), { efter: async () => { await router.invalidate({ sync: true }); announce(`${titel(d.type, d.raekker[i].kladde)} er nu nummer ${i + n + 1}`); } });
   };
   return (
     <>
@@ -111,11 +111,11 @@ function Rediger({ d, r, netop }) {
       efter: async (x) => {
         setStart(f);
         if (ny) { netop.current = ok; forlader.current = true; await gaa({ to: "/admin/indhold", search: { type: d.type, id: x.data }, replace: true }); }
-        await router.invalidate();
+        await router.invalidate({ sync: true });
       },
     });
   };
-  const tilListen = async () => { forlader.current = true; await gaa({ to: "/admin/indhold", search: { type: d.type } }); await router.invalidate(); };
+  const tilListen = async () => { forlader.current = true; await gaa({ to: "/admin/indhold", search: { type: d.type } }); await router.invalidate({ sync: true }); };
   const visNu = () => {
     // Listen, som den ser ud på siden, med denne udgave på sin plads
     const denne = { ...felter(), id: r?.id ?? "ny" }, andre = d.raekker.filter((x) => x.offentlig || x.id === r?.id).map((x) => (x.id === r?.id ? denne : { ...x.offentlig, id: x.id }));
@@ -166,7 +166,7 @@ function Rediger({ d, r, netop }) {
       {spoerg === "fjern" && (
         <Vindue titel="Fjern fra hjemmesiden?" onLuk={() => setSpoerg(null)}>
           <p>Kunderne kan ikke se det mere. Det bliver liggende her som kladde og kan offentliggøres igen.</p>
-          <div className="a-knapper"><button type="button" className="a-knap" onClick={() => { setSpoerg(null); h.koer(() => fjernIndhold({ data: { id: r.id, version } }), { ok: "Det er fjernet fra hjemmesiden.", efter: () => router.invalidate() }); }}>Fjern fra hjemmesiden</button><button type="button" className="a-knap a-knap--let" onClick={() => setSpoerg(null)}>Fortryd</button></div>
+          <div className="a-knapper"><button type="button" className="a-knap" onClick={() => { setSpoerg(null); h.koer(() => fjernIndhold({ data: { id: r.id, version } }), { ok: "Det er fjernet fra hjemmesiden.", efter: () => router.invalidate({ sync: true }) }); }}>Fjern fra hjemmesiden</button><button type="button" className="a-knap a-knap--let" onClick={() => setSpoerg(null)}>Fortryd</button></div>
         </Vindue>
       )}
       {spoerg === "slet" && (

@@ -1,10 +1,15 @@
 import { fastIndhold, saetIndhold } from "@/data/indhold";
 import { hash, kald, srv } from "./admin-core.server";
+import { bagefter } from "./gemt.server";
 
 let gemt = null, hentet = 0;
-const FRISK = 15_000;
+const FRISK = 15_000, HUSK = 3_600_000;
+let igang = 0;
 /** Det offentliggjorte indhold. Kan databasen ikke svare, vises det sidst kendte eller den faste kopi */
-export async function indhold() {
+export async function indhold(nyeste) {
+  const alder = Date.now() - hentet;
+  // Højst en time gammelt: vis det med det samme, og hent det nye bagefter (se katalog.server.js)
+  if (gemt && !nyeste && alder >= FRISK && alder < HUSK && (Date.now() - igang < 5000 || bagefter(() => { igang = Date.now(); return hentNyt(); }))) { saetIndhold(gemt); return { ...gemt, gammel: true }; }
   // Hver forespørgsel henter selv. På serveren må to forespørgsler ikke vente på det samme kald: afbryder den første kunde, hænger de andre
   if (!gemt || Date.now() - hentet >= FRISK) await hentNyt();
   saetIndhold(gemt);
@@ -26,12 +31,13 @@ async function start() {
 async function hentNyt() {
   let r = await spoerg();
   if (r.ok && r.data && !r.data.startet && (await start())) r = await spoerg();
+  igang = 0;
   hentet = Date.now();
   if (!r.ok || !r.data) return;
   gemt = { v: (await hash(JSON.stringify(r.data))).slice(0, 12), b: process.env.SUPABASE_URL || "", ...r.data };
 }
 export const glemIndhold = () => { hentet = 0; };
 /** Før en booking kontrolleres, bruges de åbningstider, der står i databasen lige nu */
-export async function friskeTider() { glemIndhold(); await indhold(); }
+export async function friskeTider() { glemIndhold(); await indhold(true); }
 /** Kampagner og historie skal være i databasen, før de vises i admin, også når ingen har åbnet den offentlige side endnu */
 export const sikrIndhold = () => (gemt?.startet ? null : indhold().catch(() => null));

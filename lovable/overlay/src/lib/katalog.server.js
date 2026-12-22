@@ -2,6 +2,7 @@ import { modelRaekker } from "@/data/catalog";
 import { pieceRaekker } from "@/data/jewellery";
 import { penRaekker } from "@/data/pens";
 import { kald, srv, hash } from "./admin-core.server";
+import { bagefter } from "./gemt.server";
 
 /** Varerne, som de står i sidens tekstfiler (den faste kopi) */
 export const fasteRaekker = () => [...modelRaekker(), ...pieceRaekker(), ...penRaekker()];
@@ -22,10 +23,14 @@ export function forskel(db, faste, base) {
 }
 
 let gemt = null, hentet = 0, raa = null;
-const FRISK = 15_000;
+const FRISK = 15_000, HUSK = 3_600_000;
+let igang = 0;
 /** Kan databasen ikke svare, vises de sidst kendte varer eller den faste kopi */
-export async function katalog() {
-  if (gemt && Date.now() - hentet < FRISK) return gemt;
+export async function katalog(nyeste) {
+  const alder = Date.now() - hentet;
+  if (gemt && alder < FRISK) return gemt;
+  // Højst en time gammelt: vis det med det samme, og hent det nye bagefter. hentet er 0, når noget lige er ændret i admin, og så ventes der
+  if (gemt && !nyeste && alder < HUSK && (Date.now() - igang < 5000 || bagefter(() => { igang = Date.now(); return hentNyt(); }))) return { ...gemt, gammel: true };
   // Hver forespørgsel henter selv. På serveren må to forespørgsler ikke vente på det samme kald: afbryder den første kunde, hænger de andre
   return hentNyt();
 }
@@ -34,6 +39,7 @@ async function hentNyt() {
     kald("/rest/v1/rpc/pub_katalog", { method: "POST", body: {} }).catch(() => ({ ok: false })),
     new Promise((ok) => setTimeout(() => ok({ ok: false }), 4000)),
   ]);
+  igang = 0;
   hentet = Date.now();
   if (!r.ok || !r.data) return gemt;
   // Er intet ændret, skal varerne ikke sammenlignes igen

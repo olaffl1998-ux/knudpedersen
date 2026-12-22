@@ -31,7 +31,7 @@ function Testtilstand() {
 function Status({ d }) {
   const router = useRouter();
   const h = useHandling();
-  const skift = () => h.koer(() => kald("adm_testtilstand_saet", { p_til: !d.til }), { ok: d.til ? "Testtilstand er slået fra" : "Testtilstand er slået til", efter: () => router.invalidate() });
+  const skift = () => h.koer(() => kald("adm_testtilstand_saet", { p_til: !d.til }), { ok: d.til ? "Testtilstand er slået fra" : "Testtilstand er slået til", efter: () => router.invalidate({ sync: true }) });
   return (
     <section className="a-kort">
       <div className="a-top"><h2>Testtilstand er slået {d.til ? "til" : "fra"}</h2><span className={`a-status a-status--${d.til ? "ok" : "fejl"}`}>{d.til ? "Til" : "Fra"}</span></div>
@@ -54,7 +54,7 @@ function Kode({ sat }) {
     <section className="a-kort">
       <h2>Adgangskode til testsiden</h2>
       <p>{sat ? "Der er valgt en adgangskode. Vælger du en ny, skal alle inviterede bruge den nye." : "Der er ikke valgt en adgangskode endnu. Indtil da kan kun brugere af admin se testsiden."} Brug ikke din egen adgangskode, for du skal dele den med dem, du inviterer.</p>
-      <form method="post" onSubmit={(e) => { e.preventDefault(); h.koer(() => kald("adm_testside_kode", { p_kode: kode }), { ok: "Adgangskoden til testsiden er gemt", efter: () => { setKode(""); return router.invalidate(); } }); }}>
+      <form method="post" onSubmit={(e) => { e.preventDefault(); h.koer(() => kald("adm_testside_kode", { p_kode: kode }), { ok: "Adgangskoden til testsiden er gemt", efter: () => { setKode(""); return router.invalidate({ sync: true }); } }); }}>
         <KodeFelt label={sat ? "Ny adgangskode til testsiden" : "Adgangskode til testsiden"} hjaelp="Mindst 8 tegn. Den kan ikke vises igen, så skriv den ned." autoComplete="new-password" required minLength={8} maxLength={72} value={kode} onChange={(e) => setKode(e.target.value)} />
         <Besked status={h.status} />
         <GemKnap venter={h.venter}>Gem adgangskoden</GemKnap>
@@ -66,7 +66,7 @@ function Adresser({ liste }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const h = useHandling();
-  const efter = () => router.invalidate();
+  const efter = () => router.invalidate({ sync: true });
   return (
     <section className="a-kort">
       <h2>Godkendte testadresser</h2>

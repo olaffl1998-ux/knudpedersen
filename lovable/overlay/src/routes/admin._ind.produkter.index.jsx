@@ -111,7 +111,7 @@ function Flere({ valgt, d, vaelg, onAlle, onIngen }) {
   const [priser, setPriser] = useState(false);
   const h = useHandling();
   const n = valgt.size, numre = [...valgt];
-  const faerdig = (t) => { setV(null); setPriser(false); onIngen(); router.invalidate(); h.setStatus({ ok: t }); };
+  const faerdig = (t) => { setV(null); setPriser(false); onIngen(); router.invalidate({ sync: true }); h.setStatus({ ok: t }); };
   return (
     <section className="a-flere" aria-label="Valgte produkter">
       <b role="status">{antal(n, "produkt", "produkter")} valgt</b>

@@ -49,6 +49,17 @@ function Ramme() {
   const [aaben, setAaben] = useState(false);
   useEffect(() => setAaben(false), [sti]);
   useEffect(() => huskMig(mig), [mig]);
+  // Koden til de sider, brugeren må se, hentes på forhånd, når den første side er klar. Så venter det første klik kun på tallene
+  const router = useRouter();
+  useEffect(() => {
+    const hent = async () => {
+      const stier = [...MENU.flatMap(([, p]) => p.filter((m) => m[2](mig)).map((m) => m[0])), ...(kan(mig, "produkter") ? ["/admin/produkter/$nr"] : []), "/admin/konto", "/admin/hjaelp"];
+      for (const s of stier) { const r = router.routesByPath[s]; if (r) await Promise.resolve(router.loadRouteChunk(r)).catch(() => null); }
+    };
+    const ur = setTimeout(hent, 400);
+    return () => clearTimeout(ur);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router]);
   const ud = useCallback(async (grund) => {
     await logUd().catch(() => null);
     glemMig();
