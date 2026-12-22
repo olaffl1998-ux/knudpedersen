@@ -10,7 +10,6 @@ cp(path.join(S, "src/data/rolex/content.json"), `${A}/src/data/rolex/content.jso
 cp(path.join(O, "lib"), `${A}/src/lib`);
 cp(path.join(S, "src/app/globals.css"), `${A}/src/styles/globals.css`);
 cp(path.join(S, "src/app/rolex/rolex.css"), `${A}/src/styles/rolex.css`);
-cp(path.join(S, "src/app/icon.svg"), `${A}/public/icon.svg`);
 
 // views
 const clean = (p) => p.replace(/\[([^\]]+)\]/g, "$1");
