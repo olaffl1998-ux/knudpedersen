@@ -152,10 +152,11 @@ function System({ d, mig }) {
   return (
     <section className="a-kort" aria-labelledby="sys"><h2 id="sys">System</h2>
       <ul className="a-liste">
-        <R navn="Seneste backup" tekst="Tidspunktet kan ikke aflæses fra admin endnu." status="x" vis="Ikke opsat" />
+        <R navn="Backup" tekst="Lovable tager en backup af databasen hver dag, men hjemmesiden kan ikke aflæse tidspunktet, eller om den lykkedes. Se det i Lovable under More, Database, Manage og Backups." status="x" vis="Ses i Lovable" />
         <R navn="Fejl de sidste 24 timer" tekst="Når data hentes eller gemmes på serveren." status={d.fejl > 0 ? "fejl" : "ok"} vis={d.fejl > 0 ? antal(d.fejl, "fejl", "fejl") : "Ingen fejl"} />
         <R navn="E-mail" tekst="Hjemmesiden sender ikke mails til kunder eller personale endnu." status="x" vis="Ikke opsat" />
       </ul>
+      <Link to="/admin/hjaelp" hash="backup" className="a-link">Sådan gendanner du en backup</Link>
       <Link to="/admin/testtilstand" className="a-link">Se testtilstand og mails</Link>
       {kan(mig, "teknik") && <Link to="/admin/system" className="a-link">Se systemstatus</Link>}
     </section>

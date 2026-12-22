@@ -14,8 +14,10 @@ import ScrollFX from "@/components/ScrollFX";
 import { ConsentProvider, ConsentScripts } from "@/components/Consent";
 import { JsonLd, storeJsonLd } from "@/components/Seo";
 import NotFoundPage from "@/views/not-found";
-import { hentKatalog, hentTest } from "@/lib/server-fns";
+import { hentIndhold, hentKatalog, hentTest } from "@/lib/server-fns";
 import { saetKatalog } from "@/data/katalog";
+import { saetIndhold } from "@/data/indhold";
+import TopBesked from "@/components/TopBesked";
 import { SHOW_PREVIEW_BANNER, business } from "@/lib/site";
 import globalsCss from "@/styles/globals.css?url";
 import rolexCss from "@/styles/rolex.css?url";
@@ -30,12 +32,16 @@ const startetIAdmin = typeof window !== "undefined" && ADMIN.test(window.locatio
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
     // På serveren skal varerne være opdateret, før siden regner sin titel ud. Browseren får dem med i siden
-    if (typeof window === "undefined" && !EGEN_RAMME.test(location.pathname)) saetKatalog(await hentKatalog().catch(() => null));
+    if (typeof window === "undefined" && !EGEN_RAMME.test(location.pathname)) {
+      const [k, i] = await Promise.all([hentKatalog().catch(() => null), hentIndhold().catch(() => null)]);
+      saetKatalog(k); saetIndhold(i);
+    }
     if (startetIAdmin && !ADMIN.test(location.pathname)) throw redirect({ href: location.href, reloadDocument: true });
   },
   loader: async ({ location }) => {
-    const [test, katalog] = await Promise.all([hentTest().catch(() => ({ til: true })), EGEN_RAMME.test(location.pathname) ? null : hentKatalog().catch(() => null)]);
-    return { ...test, katalog };
+    const egen = EGEN_RAMME.test(location.pathname);
+    const [test, katalog, indhold] = await Promise.all([hentTest().catch(() => ({ til: true })), egen ? null : hentKatalog().catch(() => null), egen ? null : hentIndhold().catch(() => null)]);
+    return { ...test, katalog, indhold };
   },
   staleTime: Infinity,
   head: () => ({
@@ -78,6 +84,7 @@ function RootComponent() {
   useEffect(() => { if (!admin && window.location.hash.includes("type=recovery")) window.location.replace(`/admin/ny-adgangskode${window.location.hash}`); }, [admin]);
   const data = Route.useLoaderData();
   saetKatalog(data?.katalog); // før siderne vises, så server og browser viser det samme
+  saetIndhold(data?.indhold);
   const test = data?.til !== false;
   if (admin) return <QueryClientProvider client={queryClient}><main id="indhold"><Outlet /></main>{test && <TestBesked />}</QueryClientProvider>;
   return (
@@ -85,6 +92,7 @@ function RootComponent() {
       <SkipLink />
       <ConsentProvider>
         {SHOW_PREVIEW_BANNER && <PreviewFlag />}
+        <TopBesked />
         <Chrome da={<Header />} en={<HeaderEn />} />
         <main id="indhold">
           <Outlet />
@@ -96,7 +104,7 @@ function RootComponent() {
         <Reveal />
         <ScrollFX />
       </ConsentProvider>
-      <JsonLd data={storeJsonLd} />
+      <JsonLd data={storeJsonLd()} />
     </QueryClientProvider>
   );
 }

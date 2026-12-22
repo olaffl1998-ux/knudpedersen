@@ -1,6 +1,7 @@
 /** Knud Pedersens historie. Teksterne er butikkens egne fra "Om os" (den nuværende hjemmeside);
     de engelske er oversættelser af de samme tekster. Fotos er butikkens egne arkivfotos. */
 export type Chapter = {
+  id?: string;
   year: string;
   da: { title: string; short: string; text: string };
   en: { title: string; short: string; text: string };

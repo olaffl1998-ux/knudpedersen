@@ -10,7 +10,7 @@ const POF = "Pris på forespørgsel";
 
 // Tekst, der begynder med = + - eller @, kan køre som en formel i Excel og får derfor en apostrof foran
 const celle = (v) => `"${String(v ?? "").replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""')}"`;
-const linje = (l) => l.map(celle).join(";");
+export const linje = (l) => l.map(celle).join(";");
 export function tilCsv(produkter) {
   const alle = [...KOLONNER, ...OPLYSNING];
   const v = (p, k) => (k === "id" ? p.noegle : k === "kategori" ? KATEGORIER.find((x) => x[0] === p.kategori)?.[1] : k === "maerke" ? p.maerkenavn : k === "pris" ? ("pris" in p ? p.pris ?? POF : "") : k === "antal_billeder" ? p.billeder.length : k === "gennemgaaet" ? (p.gennemgaaet || "").slice(0, 10) : p[k]);

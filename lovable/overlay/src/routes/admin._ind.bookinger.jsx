@@ -120,7 +120,7 @@ function Dag({ d, dato, aabn }) {
   const poster = [...d.raekker.map((x) => ({ t: x.tid, x })), ...d.spaerringer.map((sp) => ({ t: sp.fra, sp }))].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
   return (
     <section className="a-kort"><h2>{fmtDate(dato)}</h2><p className="a-graa">{tider(dato)}. {antal(d.antal, "booking", "bookinger")}.</p>
-      {poster.length === 0 ? <p>Der er ingen bookinger den dag.</p> : <ol className="a-dag">{poster.map(({ x, sp }) => (sp ? <Spaerret key={`s${sp.id}`} sp={sp} /> : (
+      {poster.length === 0 ? <p className="a-tom-dag">Der er ingen bookinger den dag.</p> : <ol className="a-dag">{poster.map(({ x, sp }) => (sp ? <Spaerret key={`s${sp.id}`} sp={sp} /> : (
         <li key={x.id}><button type="button" onClick={() => aabn(x.id)}>
           <time dateTime={x.tid}>{interval(x)}</time>
           <span><b>{x.navn}</b><small>{om(x)}</small><small>{kildenavn(x)}{x.ansvarlig ? ` · ${x.ansvarlig}` : ""}</small>{advarsel(x) && <em>{advarsel(x)}.</em>}</span>

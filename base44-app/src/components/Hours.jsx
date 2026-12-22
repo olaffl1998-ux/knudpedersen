@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { WEEKLY, WEEKLY_GROUPS, dkNow, dayInfo, fmtDate, fmtTime, upcomingSpecial } from "@/data/hours";
+import { weekGroups, dkNow, dayInfo, fmtDate, fmtTime, upcomingSpecial } from "@/data/hours";
 /** Åbningstider med dagens række fremhævet. Styres af src/data/hours.ts */
 export default function Hours({ en = false }) {
     const [dow, setDow] = useState(null);
@@ -8,13 +8,9 @@ export default function Hours({ en = false }) {
     return (<table className="hours">
       <caption className="sr-only">{en ? "Opening hours" : "Åbningstider"}</caption>
       <tbody>
-        {WEEKLY_GROUPS.map((g) => {
-            const h = WEEKLY[g.days[0]];
-            return (<tr key={g.da} className={dow != null && g.days.includes(dow) ? "is-today" : ""}>
-              <th scope="row">{en ? g.en : g.da}</th><td>{fmtTime(h.opens, en)}–{fmtTime(h.closes, en)}</td>
-            </tr>);
-        })}
-        <tr className={dow === 0 ? "is-today" : ""}><th scope="row">{en ? "Sunday" : "Søndag"}</th><td>{en ? "Closed" : "Lukket"}</td></tr>
+        {weekGroups().map((g) => (<tr key={g.da} className={dow != null && g.days.includes(dow) ? "is-today" : ""}>
+            <th scope="row">{en ? g.en : g.da}</th><td>{g.hours ? <>{fmtTime(g.hours.opens, en)}–{fmtTime(g.hours.closes, en)}</> : en ? "Closed" : "Lukket"}</td>
+          </tr>))}
       </tbody>
     </table>);
 }

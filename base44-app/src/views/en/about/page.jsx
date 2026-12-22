@@ -1,7 +1,7 @@
 import TimelineLine from "@/components/TimelineLine";
 import { enAlternates } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
-import { HISTORY } from "@/data/history";
+import { historie } from "@/data/indhold";
 import { Breadcrumbs } from "@/components/Seo";
 import { StaffCards } from "@/components/StoreContent";
 export const metadata = {
@@ -10,6 +10,7 @@ export const metadata = {
     alternates: enAlternates("/en/about"),
 };
 export default function AboutEn() {
+    const kapitler = historie();
     return (<>
       <div className="container"><Breadcrumbs en items={[{ name: "About us", href: "/en/about" }]}/></div>
       <section className="container page-head jw-head">
@@ -29,9 +30,9 @@ export default function AboutEn() {
       </section>
       <section className="section" aria-labelledby="history">
         <div className="container">
-          <div className="section-head"><div><span className="label">History</span><h2 id="history">Our history</h2><p className="lead">{HISTORY[0].en.text}</p></div></div>
+          <div className="section-head"><div><span className="label">History</span><h2 id="history">Our history</h2><p className="lead">{kapitler[0].en.text}</p></div></div>
           <ol className="timeline timeline--text">
-            {HISTORY.slice(1).map((c) => (<li key={c.year}>
+            {kapitler.slice(1).map((c) => (<li key={c.id ?? c.year}>
                 <span className="year">{c.year}</span>
                 <div><h3>{c.en.title}</h3><p>{c.en.text}</p></div>
                                 {c.img ? <img className="timeline__photo" src={c.img} alt={c.alt?.en ?? ""} loading="lazy" decoding="async"/> : <span />}

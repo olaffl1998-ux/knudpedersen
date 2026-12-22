@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { kan } from "@/admin/session";
 import { Ingen, data, side } from "@/admin/ui";
 import { systemstatus } from "@/lib/admin-fns";
@@ -23,7 +23,7 @@ function System() {
         <R navn="Login" ok={s.login} tekst="E-mail, adgangskode og tofaktorkode." />
         <R navn="Offentlig oprettelse er lukket" ok={s.oprettelseLukket} tekst="Kun inviterede kan få en bruger." />
       </ul></section>
-      <section className="a-kort"><h2>Backup og integrationer</h2><p>Backup styres i Lovable Cloud og kan ikke aflæses herfra endnu. Der er ikke koblet andre integrationer på.</p></section>
+      <section className="a-kort"><h2>Backup og integrationer</h2><p>Lovable tager en backup af databasen hver dag og gemmer den i cirka 14 dage. Hjemmesiden kan ikke aflæse, hvornår den seneste er taget, eller om den lykkedes. Se det i Lovable under More, Database, Manage og Backups.</p><p><Link to="/admin/hjaelp" hash="backup">Sådan gendanner du en backup</Link></p><p>Der er ikke koblet andre integrationer på.</p></section>
     </>
   );
 }

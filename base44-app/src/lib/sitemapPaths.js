@@ -1,4 +1,5 @@
-import { MARC_HARIT_LIVE, NEWS_LIVE, SITE_URL } from "@/lib/site";
+import { harNyheder } from "@/data/indhold";
+import { MARC_HARIT_LIVE, SITE_URL } from "@/lib/site";
 import { collectionSlug, getModelsForBrand, modelHref, models, nonRolexBrands } from "@/data/catalog";
 import { jewelleryCategories, watchCategories } from "@/data/categories";
 import { jewelleryBrandList, pieces } from "@/data/jewellery";
@@ -9,7 +10,7 @@ import { enPathOf } from "@/lib/i18n";
 export function sitemapEntries() {
     const da = [
         "/", "/ure", "/maerker", "/smykker", "/vielsesringe", "/brugte-ure", "/service", "/om-os", "/kontakt", "/book-tid",
-        "/handelsbetingelser", "/privatlivspolitik", "/cookiepolitik", "/tilgaengelighed", "/ringstoerrelse", ...(NEWS_LIVE ? ["/nyheder"] : []),
+        "/handelsbetingelser", "/privatlivspolitik", "/cookiepolitik", "/tilgaengelighed", "/ringstoerrelse", ...(harNyheder() ? ["/nyheder"] : []),
         ...nonRolexBrands.map((b) => `/maerker/${b.slug}`),
         ...nonRolexBrands.flatMap((b) => Array.from(new Set(getModelsForBrand(b.slug).map((m) => m.collection).filter(Boolean))).map((c) => `/maerker/${b.slug}/${collectionSlug(c)}`)),
         ...watchCategories.map((c) => `/ure/${c.slug}`),

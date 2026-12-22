@@ -3,10 +3,15 @@ import { Link, Outlet, createFileRoute, useLoaderData, useRouter, useRouterState
 import { glemMig, huskMig, kan, kraevLogin } from "@/admin/session";
 import { BekraeftLogin, Skjold, Vindue, side } from "@/admin/ui";
 import { holdLogin, logUd } from "@/lib/admin-fns";
+import { hentIndhold } from "@/lib/server-fns";
+import { saetIndhold } from "@/data/indhold";
 
 /** Kræver login. Menuen viser kun det, brugeren har adgang til, og databasen kontrollerer rettigheden igen ved hvert opslag */
 export const Route = createFileRoute("/admin/_ind")({
   beforeLoad: kraevLogin,
+  // Åbningstiderne bruges flere steder i admin. De hentes igen, når noget er gemt
+  loader: async () => ({ indhold: await hentIndhold().catch(() => null) }),
+  staleTime: 60_000,
   ...side,
   component: Ramme,
 });
@@ -16,16 +21,22 @@ const MENU = [
   ["/admin/bookinger", "Bookinger", (m) => m.maaSeBookinger, "nyeBookinger"],
   ["/admin/henvendelser", "Henvendelser", (m) => m.maaSeHenvendelser, "nyeHenvendelser"],
   ["/admin/produkter", "Produkter", (m) => kan(m, "produkter")],
+  ["/admin/aabningstider", "Åbningstider", (m) => kan(m, "aabningstider")],
+  ["/admin/indhold", "Indhold", (m) => ["topbesked", "medarbejdere", "servicepriser", "nyheder", "kampagner"].some((o) => kan(m, o))],
   ["/admin/statistik", "Statistik", (m) => kan(m, "statistik")],
   ["/admin/brugere", "Brugere og adgang", (m) => kan(m, "brugere")],
   ["/admin/testtilstand", "Testtilstand", (m) => m.fuld],
+  ["/admin/persondata", "Persondata", (m) => m.fuld],
+  ["/admin/historik", "Historik", (m) => m.fuld || m.rolle === "butikschef"],
   ["/admin/log", "Log", (m) => kan(m, "log")],
   ["/admin/system", "Systemstatus", (m) => kan(m, "teknik")],
+  ["/admin/hjaelp", "Hjælp", () => true],
   ["/admin/konto", "Min konto", () => true],
 ];
 
 function Ramme() {
   const { mig } = Route.useRouteContext();
+  saetIndhold(Route.useLoaderData().indhold);
   const test = useLoaderData({ from: "__root__", select: (d) => d?.til !== false });
   const sti = useRouterState({ select: (s) => s.location.pathname });
   const [aaben, setAaben] = useState(false);

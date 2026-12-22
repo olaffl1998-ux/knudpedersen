@@ -1,0 +1,39 @@
+import { fastIndhold, saetIndhold } from "@/data/indhold";
+import { hash, kald, srv } from "./admin-core.server";
+
+let gemt = null, hentet = 0, igang = null;
+const FRISK = 15_000;
+/** Det offentliggjorte indhold. Kan databasen ikke svare, vises det sidst kendte eller den faste kopi */
+export async function indhold() {
+  if (!gemt || Date.now() - hentet >= FRISK) {
+    igang ??= hentNyt().finally(() => { igang = null; });
+    await igang;
+  }
+  saetIndhold(gemt);
+  return gemt;
+}
+const spoerg = () => Promise.race([
+  kald("/rest/v1/rpc/pub_indhold", { method: "POST", body: {} }).catch(() => ({ ok: false })),
+  new Promise((ok) => setTimeout(() => ok({ ok: false }), 4000)),
+]);
+let proevet = false;
+/** Første gang: læg kampagner og historien fra sidens filer i databasen. Databasen sørger for, at det kun sker én gang */
+async function start() {
+  if (proevet) return false;
+  proevet = true;
+  const r = await srv("srv_indhold_start", { p: fastIndhold() }).catch(() => ({ ok: false }));
+  if (!r.ok) proevet = false;
+  return r.ok;
+}
+async function hentNyt() {
+  let r = await spoerg();
+  if (r.ok && r.data && !r.data.startet && (await start())) r = await spoerg();
+  hentet = Date.now();
+  if (!r.ok || !r.data) return;
+  gemt = { v: (await hash(JSON.stringify(r.data))).slice(0, 12), b: process.env.SUPABASE_URL || "", ...r.data };
+}
+export const glemIndhold = () => { hentet = 0; };
+/** Før en booking kontrolleres, bruges de åbningstider, der står i databasen lige nu */
+export async function friskeTider() { glemIndhold(); await indhold(); }
+/** Kampagner og historie skal være i databasen, før de vises i admin, også når ingen har åbnet den offentlige side endnu */
+export const sikrIndhold = () => (gemt?.startet ? null : indhold().catch(() => null));

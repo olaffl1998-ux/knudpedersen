@@ -4,6 +4,8 @@ import { dayInfo, openDays, toMin } from "@/data/hours";
 
 /** Serverfunktioner til bookinger i admin. Databasen kontrollerer altid rettigheden igen. Søgeord sendes i selve kaldet og står aldrig i adressen */
 const core = () => import("./admin-core.server");
+/** Åbningstiderne fra databasen, som de er lige nu */
+const tider = async () => (await import("./indhold.server")).friskeTider();
 const dato = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const tid = z.string().regex(/^\d{2}[:.]\d{2}$/);
 const id = z.string().uuid();
@@ -15,23 +17,25 @@ const lukket = (x) => {
   const h = dayInfo(...x.dato.split("-").map(Number)).hours, t = toMin(x.tid);
   return !h || t < toMin(h.opens) || t + x.varighed > toMin(h.closes);
 };
-const aabent = (d) => openDays(12).find((x) => x.d === d);
+const aabent = async (d) => { await tider(); return openDays(12).find((x) => x.d === d); };
 const medMail = async (r) => (r.ok ? { ...r, data: { ...r.data, mailOpsat: (await import("./mail.server")).mailOpsat() } } : r);
 
 export const hentBookinger = createServerFn({ method: "POST" })
   .validator(z.object({ fra: dato.optional(), til: dato.optional(), status: kort, formaal: kort, maerke: kort, ansvarlig: kort, kilde: kort, q: z.string().max(100).optional(), side: z.number().int().min(1).max(1000).optional(), alt: z.boolean().optional(), nyeste: z.boolean().optional() }))
   .handler(async ({ data }) => {
     const r = await medMail(await (await core()).rpc("adm_bookinger", { p: data }));
+    if (r.ok) await tider();
     if (r.ok) r.data.raekker = r.data.raekker.map((x) => ({ ...x, lukket: lukket(x) }));
     return r;
   });
 export const hentBooking = createServerFn({ method: "POST" }).validator(z.object({ id })).handler(async ({ data }) => {
   const r = await medMail(await (await core()).rpc("adm_booking", { p_id: data.id }));
+  if (r.ok) await tider();
   if (r.ok) r.data.lukket = lukket(r.data);
   return r;
 });
 /** Samme ledige tider som på den offentlige side. Er det en booking, der skal flyttes, tæller dens egen tid ikke med som optaget */
-export const hentLedige = createServerFn({ method: "POST" }).validator(z.object({ id: id.optional() })).handler(async ({ data }) => (await core()).rpc("adm_ledige", { p_dage: openDays(6), p_id: data.id ?? null }));
+export const hentLedige = createServerFn({ method: "POST" }).validator(z.object({ id: id.optional() })).handler(async ({ data }) => { await tider(); return (await core()).rpc("adm_ledige", { p_dage: openDays(6), p_id: data.id ?? null }); });
 
 /** Ændrer en booking, og sender derefter kunden en mail. mail: "sendt", "ikke sendt" eller "ingen" (kunden har ingen e-mail, eller mødet er overstået) */
 async function medKundemail(r, bid, type) {
@@ -47,7 +51,7 @@ export const saetStatus = createServerFn({ method: "POST" })
 export const flytBooking = createServerFn({ method: "POST" })
   .validator(z.object({ id, version: z.number().int(), dato, tid }))
   .handler(async ({ data: d }) => {
-    const a = aabent(d.dato);
+    const a = await aabent(d.dato);
     if (!a) return { ok: false, fejl: "Butikken har lukket den dag. Vælg en anden." };
     return medKundemail(await (await core()).rpc("adm_booking_flyt", { p_id: d.id, p_dato: d.dato, p_tid: d.tid, p_aaben: a.a, p_luk: a.l, p_version: d.version }), d.id, "flyttet");
   });
@@ -57,7 +61,7 @@ export const gemBooking = createServerFn({ method: "POST" })
 export const opretBooking = createServerFn({ method: "POST" })
   .validator(z.object({ purpose: z.string().max(100), brand: z.string().max(100), subject: z.string().max(200), date: dato, time: tid, name: z.string().max(200), phone: z.string().max(40), email: z.string().max(200), message: z.string().max(4000), note: z.string().max(4000), ansvarlig: z.string().max(40), rolex: z.boolean(), fra: id.optional(), lang: z.enum(["da", "en"]) }))
   .handler(async ({ data: d }) => {
-    const a = aabent(d.date);
+    const a = await aabent(d.date);
     if (!a) return { ok: false, fejl: "Butikken har lukket den dag. Vælg en anden." };
     const { rolex, lang, ...p } = d;
     const r = await (await core()).rpc("adm_booking_opret", { p: { ...p, email: p.email.trim(), variant: rolex ? "rolex" : "", details: { lang } }, p_aaben: a.a, p_luk: a.l });

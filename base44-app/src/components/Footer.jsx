@@ -1,6 +1,7 @@
 import { OpenNow } from "@/components/OpeningToday";
 import Link from "@/lib/next/link";
-import { business, NEWS_LIVE } from "@/lib/site";
+import { harNyheder } from "@/data/indhold";
+import { business } from "@/lib/site";
 import { rolexAssets } from "@/data/rolexAssets";
 import { CookieSettingsButton } from "./Consent";
 import Newsletter from "./Newsletter";
@@ -47,7 +48,7 @@ export default function Footer() {
           <h2>Om os</h2>
           <ul>
             <li><Link href="/om-os">Vores historie</Link></li>
-            {NEWS_LIVE && <li><Link href="/nyheder">Nyheder og arrangementer</Link></li>}
+            {harNyheder() && <li><Link href="/nyheder">Nyheder</Link></li>}
             <li><Link href="/om-os#vaerksted">Værkstedet</Link></li>
             <li><Link href="/om-os#job">Job hos Knud Pedersen</Link></li>
             <li><Link href="/rolex/knud-pedersen">Rolex hos Knud Pedersen</Link></li>

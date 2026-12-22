@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, createFileRoute, useBlocker, useNavigate, useRouter } from "@tanstack/react-router";
+import Forhaandsvisning, { visUgemt } from "@/admin/Forhaandsvisning";
 import Billeder from "@/admin/Billeder";
 import { FELTNAVNE, KATEGORIER, STATUSSER, TYPER, antal, feltvaerdi, tid } from "@/admin/navne";
 import { kan } from "@/admin/session";
@@ -92,7 +93,7 @@ function Produkt({ d }) {
   const visRaekke = () => {
     const raekke = { ...(p ?? {}), noegle: p?.noegle, slug: p?.slug ?? "ny", kategori: f.kategori, maerke: f.maerke, ...Object.fromEntries(FELTER.map((k) => [k, k === "pris" ? prisTal(f.pris) : k === "billeder" ? f.billeder : f[k] || null])), ref: f.ref, navn: f.navn || "Uden navn" };
     delete raekke.gennemgaaet_af; delete raekke.gennemgaaet;
-    sessionStorage.setItem("kp-vis", JSON.stringify({ raekke, lager: d.lager }));
+    visUgemt({ raekke, lager: d.lager });
     setVis(true);
   };
   const T = (k, x = {}) => <Felt label={FELTNAVNE[k]} value={f[k]} readOnly={!maa.felt} onChange={(e) => saet(k, e.target.value)} {...x} />;
@@ -190,7 +191,7 @@ function Produkt({ d }) {
       )}
       {bekraeft === "slet" && (
         <Vindue titel="Slet permanent?" onLuk={() => !h.venter && setBekraeft(null)}>
-          <p><b>{d.maerkenavn} {p.navn} {p.ref}</b> slettes og kan ikke gendannes. Historikken bliver stående.</p><Besked status={h.status} />
+          <p><b>{d.maerkenavn} {p.navn} {p.ref}</b> slettes. Det kan hentes tilbage som kladde under Historik, men får måske en ny adresse.</p><Besked status={h.status} />
           <div className="a-knapper"><GemKnap type="button" className="a-knap a-knap--fare" venter={h.venter} tekst="Sletter …" onClick={() => handling("adm_produkt_slet", { p_nr: p.nr }, undefined, () => { forlader.current = true; return gaa({ to: "/admin/produkter" }); })}>Slet permanent</GemKnap><button type="button" className="a-knap a-knap--let" disabled={h.venter} onClick={() => setBekraeft(null)}>Fortryd</button></div>
         </Vindue>
       )}
@@ -202,23 +203,6 @@ function Produkt({ d }) {
         </Vindue>
       )}
     </>
-  );
-}
-
-/** Viser siden, som den bliver, også med rettelser der ikke er gemt */
-function Forhaandsvisning({ onLuk, titel }) {
-  const [en, setEn] = useState(false);
-  const [mobil, setMobil] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal(); }, []);
-  return (
-    <dialog ref={ref} className="a-vis" aria-label={`Forhåndsvisning af ${titel}`} onCancel={(e) => { e.preventDefault(); onLuk(); }}>
-      <div className="a-vis__top"><b>Forhåndsvisning</b>
-        <span className="a-filtre"><button type="button" aria-pressed={!en} onClick={() => setEn(false)}>Dansk</button><button type="button" aria-pressed={en} onClick={() => setEn(true)}>Engelsk</button><button type="button" aria-pressed={!mobil} onClick={() => setMobil(false)}>Computer</button><button type="button" aria-pressed={mobil} onClick={() => setMobil(true)}>Mobil</button></span>
-        <button type="button" className="a-knap a-knap--let" onClick={onLuk}>Luk</button>
-      </div>
-      <div className="a-vis__flade"><iframe key={String(en)} title={`Sådan ser ${titel} ud på hjemmesiden`} src={`/admin/vis${en ? "?en=1" : ""}`} className={mobil ? "er-mobil" : ""} /></div>
-    </dialog>
   );
 }
 

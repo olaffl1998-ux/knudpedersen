@@ -20,6 +20,7 @@ async function tooMany(c) {
 }
 /** Ledige tider til begge bookingforløb. Databasen fjerner optagede tider, spærringer og tider, der ligger for tæt på */
 export async function ledige(maaneder) {
+  await (await import("./indhold.server")).friskeTider();
   const r = await (await core()).srv("srv_ledige", { p_dage: openDays(maaneder) });
   return r.ok ? r.data : null;
 }
@@ -35,6 +36,9 @@ export const hentTest = createServerFn({ method: "GET" }).handler(async () => { 
 /** Det, der er ændret i admin siden flytningen: rettede, nye og skjulte varer */
 export const hentKatalog = createServerFn({ method: "GET" }).handler(async () => { await kraevAdgang(); return (await import("./katalog.server")).katalog(); });
 
+/** Åbningstider, besked øverst, nyheder og andet indhold fra admin. Kun det, der er offentliggjort */
+export const hentIndhold = createServerFn({ method: "GET" }).handler(async () => { await kraevAdgang(); return (await import("./indhold.server")).indhold(); });
+
 /** Booking, kontakt og Rolex-formularer. Alle felter kontrolleres her og igen i databasen, og kun serveren kan gemme */
 export const submitInquiry = createServerFn({ method: "POST" })
   .validator(z.record(z.string().max(60), z.unknown()))
@@ -46,6 +50,8 @@ export const submitInquiry = createServerFn({ method: "POST" })
     rec.mode = rec.mode === "message" ? "Besked" : "Booking";
     if (!rec.name || !EMAIL.test(rec.email || "") || data.consent !== true) throw new Error("Manglende felter");
     const booking = rec.mode === "Booking";
+    // Åbningstiderne hentes lige nu, så en dag, der netop er lukket i admin, ikke kan bookes
+    if (booking) await (await import("./indhold.server")).friskeTider();
     const dag = booking && openDays(rec.variant === "rolex" ? 6 : 3).find((x) => x.d === rec.date);
     if (booking && !dag) throw new Error("Tiden kan ikke bookes");
     const c = await core();
@@ -96,17 +102,6 @@ export const getRolexPrice = createServerFn({ method: "GET" })
     const country = (getRequestHeader("cf-ipcountry") || "").toUpperCase();
     return { price: country === "DK" ? rolexPriceFor(data.rmc) : null };
   });
-
-/** Nyheder og arrangementer fra tabellen nyheder (kun publicerede rækker kan læses) */
-export const getNews = createServerFn({ method: "GET" }).handler(async () => {
-  try {
-    await kraevAdgang();
-    const r = await (await core()).kald("/rest/v1/nyheder?select=id,type,titel,dato,tidspunkt,tekst,billede,link&publiceret=eq.true&order=dato.desc.nullslast&limit=60");
-    return r.ok ? r.data : [];
-  } catch {
-    return [];
-  }
-});
 
 /** Hvad drejer besøget sig om? På kundens sprog. Bruges på besøgskortet og i mails, men aldrig for Rolex-bookinger */
 export function omBesoeg({ formaal, emne, maerke, en }) {

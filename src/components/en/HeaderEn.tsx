@@ -12,9 +12,10 @@ import { WishlistCount } from "@/components/Wishlist";
 import { CompareLink } from "@/components/Compare";
 import Logo from "@/components/Logo";
 import { PENS_EN, pensLive } from "@/data/pens";
+import { harNyheder } from "@/data/indhold";
 
 /** Pens (Montblanc) ligger efter Jewellery og vises kun, når der er varer */
-const navItems = (): { href: string; label: string }[] => enNav.flatMap((n) => (n.href === "/en/jewellery" && pensLive() ? [n, { href: PENS_EN, label: "Pens" }] : [n]));
+const navItems = (): { href: string; label: string }[] => enNav.flatMap((n) => (n.href === "/en/jewellery" && pensLive() ? [n, { href: PENS_EN, label: "Pens" }] : n.href === "/en/about" && harNyheder() ? [n, { href: "/en/news", label: "News" }] : [n]));
 
 /** Menuen på de engelske sider */
 export default function HeaderEn() {

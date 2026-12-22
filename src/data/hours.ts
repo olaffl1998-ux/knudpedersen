@@ -1,22 +1,21 @@
 /**
- * ÅBNINGSTIDER – den eneste fil, der styrer åbningstider på hele siden:
+ * ÅBNINGSTIDER – det ene sted, der styrer åbningstider på hele siden:
  * topbjælken, footeren, kontaktsiden, forsiden, "Åbent nu", Rolex-kontaktsiden og begge bookingforløb.
  *
- * TIL BUTIKKEN – BEKRÆFT VENLIGST:
- *   [ ] De faste ugentlige åbningstider nedenfor (fra den nuværende knudpedersen.dk)
- *   [ ] Lukkedagene: 24., 25. og 26. december, 1. januar, skærtorsdag, langfredag, påskedag,
- *       2. påskedag, Kristi himmelfartsdag, pinsedag, 2. pinsedag og 5. juni (grundlovsdag)
- *   [ ] Åbningstiden 31. december: ret NEW_YEARS_EVE nedenfor (indtil da er dagen spærret for booking og vist som "Kontakt butikken")
- *   [ ] Eventuelle særlige åbningstider (fx udvidede åbningstider i december)
- * Sæt CONFIRMED_BY_STORE til true, når listen er gennemgået.
+ * Tiderne rettes i admin under Åbningstider og gemmes i databasen (indstillingen aabningstider). Rammen om siden og serveren
+ * lægger dem ind med saetTider(). Tiderne i denne fil gælder kun, indtil nogen har gemt i admin, eller hvis databasen ikke kan svare.
+ *   - De faste tider er fra den nuværende knudpedersen.dk.
+ *   - Helligdagene regnes ud og er lukkedage, medmindre admin siger andet.
+ *   - 31. december er ikke bekræftet: dagen kan ikke bookes og vises som "Kontakt butikken", indtil den er sat i admin.
  */
-export const CONFIRMED_BY_STORE = false;
-
 export type Span = { opens: string; closes: string };
 export type DayHours = Span | null; // null = lukket
+/** Som det gemmes i databasen: uge har 7 dage fra søndag til lørdag. En dag er null (lukket) eller fra og til */
+export type Tid = { a: string; l: string };
+export type Tider = { uge?: (Tid | null)[] | null; datoer?: Record<string, { a?: string; l?: string; da?: string; en?: string }> | null };
 
-/** Faste åbningstider. Indeks 0 = søndag … 6 = lørdag */
-export const WEEKLY: readonly DayHours[] = [
+/** Tiderne, der gælder, indtil nogen har gemt i admin */
+export const FAST: readonly DayHours[] = [
   null,
   { opens: "10:00", closes: "17:30" },
   { opens: "10:00", closes: "17:30" },
@@ -25,26 +24,33 @@ export const WEEKLY: readonly DayHours[] = [
   { opens: "10:00", closes: "18:00" },
   { opens: "10:00", closes: "15:00" },
 ];
+/** Faste åbningstider. Indeks 0 = søndag … 6 = lørdag */
+export let WEEKLY: readonly DayHours[] = FAST;
+/** Bestemte datoer (ÅÅÅÅ-MM-DD) fra admin. Vinder over helligdage og faste tider */
+export let SPECIAL: Record<string, { hours: DayHours; da: string; en: string }> = {};
+const span = (t?: { a?: string; l?: string } | null): DayHours => (t?.a && t.l ? { opens: t.a, closes: t.l } : null);
+export function saetTider(t: Tider | null | undefined) {
+  WEEKLY = t?.uge?.length === 7 ? t.uge.map(span) : FAST;
+  SPECIAL = Object.fromEntries(Object.entries(t?.datoer ?? {}).map(([d, x]) => [d, { hours: span(x), da: x.da || "", en: x.en || x.da || "" }]));
+}
 
-/** Grupper til visning i tabeller (dansk/engelsk) */
-export const WEEKLY_GROUPS = [
-  { da: "Mandag–torsdag", en: "Monday–Thursday", days: [1, 2, 3, 4], schema: ["Monday", "Tuesday", "Wednesday", "Thursday"] },
-  { da: "Fredag", en: "Friday", days: [5], schema: ["Friday"] },
-  { da: "Lørdag", en: "Saturday", days: [6], schema: ["Saturday"] },
-] as const;
-
-/**
- * ÅBNINGSTID 31. DECEMBER – ret kun her.
- *   confirmed: false  → dagen er spærret i begge bookingforløb og vises som "Kontakt butikken"
- *   confirmed: true   → hours gælder: { opens: "10:00", closes: "14:00" } eller null (lukket)
- */
-export const NEW_YEARS_EVE: { confirmed: boolean; hours: DayHours } = { confirmed: false, hours: null };
-
-/**
- * Særlige åbningstider for enkelte datoer (ÅÅÅÅ-MM-DD). Vinder over alt andet.
- * Eksempel: "2027-12-20": { opens: "10:00", closes: "20:00" }   eller   "2027-07-15": null (lukket)
- */
-export const SPECIAL: Record<string, { hours: DayHours; da: string; en: string }> = {};
+const DAGE = [["Søndag", "Sunday"], ["Mandag", "Monday"], ["Tirsdag", "Tuesday"], ["Onsdag", "Wednesday"], ["Torsdag", "Thursday"], ["Fredag", "Friday"], ["Lørdag", "Saturday"]] as const;
+export type Gruppe = { da: string; en: string; days: number[]; schema: string[]; hours: DayHours };
+/** Ugen fra mandag til søndag. Dage i træk med samme tid står på én linje, fx "Mandag–torsdag" */
+export function weekGroups(): Gruppe[] {
+  const ud: Gruppe[] = [];
+  for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+    const h = WEEKLY[d], sidst = ud[ud.length - 1];
+    if (sidst && sidst.hours?.opens === h?.opens && sidst.hours?.closes === h?.closes) { sidst.days.push(d); sidst.schema.push(DAGE[d][1]); }
+    else ud.push({ da: "", en: "", days: [d], schema: [DAGE[d][1]], hours: h });
+  }
+  for (const g of ud) {
+    const a = DAGE[g.days[0]], b = DAGE[g.days[g.days.length - 1]];
+    g.da = a === b ? a[0] : `${a[0]}–${b[0].toLowerCase()}`;
+    g.en = a === b ? a[1] : `${a[1]}–${b[1]}`;
+  }
+  return ud;
+}
 
 // ---------------------------------------------------------------------------------------------
 
@@ -83,18 +89,21 @@ export function holidays(y: number): Record<string, { da: string; en: string }> 
 /** ask = åbningstiden er ikke bekræftet endnu: kan ikke bookes og vises som "Kontakt butikken" */
 export type DayInfo = { date: string; dow: number; hours: DayHours; special?: { da: string; en: string }; ask?: boolean };
 
-/** Åbningstid en bestemt dato (år, måned 1–12, dag) */
-export function dayInfo(y: number, m: number, d: number): DayInfo {
+/** Dagen uden de særlige tider fra admin: helligdag, nytårsaften eller den faste tid */
+export function grundDag(y: number, m: number, d: number): DayInfo {
   const date = isoDate(y, m, d);
   const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  if (SPECIAL[date]) return { date, dow, hours: SPECIAL[date].hours, special: { da: SPECIAL[date].da, en: SPECIAL[date].en } };
   const hol = holidays(y)[date];
   if (hol) return { date, dow, hours: null, special: hol };
-  if (m === 12 && d === 31) {
-    const special = { da: "Nytårsaften", en: "New Year's Eve" };
-    return NEW_YEARS_EVE.confirmed ? { date, dow, hours: NEW_YEARS_EVE.hours, special } : { date, dow, hours: null, special, ask: true };
+  if (m === 12 && d === 31 && WEEKLY[dow]) {
+    return { date, dow, hours: null, special: { da: "Nytårsaften", en: "New Year's Eve" }, ask: true };
   }
   return { date, dow, hours: WEEKLY[dow] };
+}
+/** Åbningstid en bestemt dato (år, måned 1–12, dag) */
+export function dayInfo(y: number, m: number, d: number): DayInfo {
+  const g = grundDag(y, m, d), x = SPECIAL[g.date];
+  return x ? { date: g.date, dow: g.dow, hours: x.hours, special: { da: x.da, en: x.en } } : g;
 }
 
 /** Dato og klokkeslæt lige nu i Danmark (Europe/Copenhagen), uanset hvor den besøgende er */
@@ -118,8 +127,8 @@ export function upcomingSpecial(days = 45, now = new Date()): DayInfo[] {
   for (let i = 0; i <= days; i++) {
     const x = addDays(t.y, t.m, t.d, i);
     const info = dayInfo(x.y, x.m, x.d);
-    // Søndage er altid lukket og nævnes ikke særskilt, medmindre der er en særlig åbningstid
-    if (info.special && !(info.dow === 0 && info.hours === null && !SPECIAL[info.date])) out.push(info);
+    // Dage, der altid er lukket, nævnes ikke særskilt, medmindre der er åbent netop den dag
+    if (info.special && !(WEEKLY[info.dow] === null && info.hours === null)) out.push(info);
   }
   return out;
 }

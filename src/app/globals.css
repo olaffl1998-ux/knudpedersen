@@ -1911,12 +1911,13 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 /* Nyheder og arrangementer */
 .news-h {font-family:"Cormorant Garamond",serif;font-weight:300;font-size:34px;margin:24px 0 24px}
 .news-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-bottom:48px}
-.news-card {background:#fff;border:1px solid rgba(69,44,30,.1);display:flex;flex-direction:column}
+.news-card {background:#fff;border:1px solid rgba(69,44,30,.1);display:flex;flex-direction:column;overflow:hidden}
 .news-card img {width:100%;aspect-ratio:4/3;object-fit:cover}
 .news-card__body {padding:24px}
 .news-card time {display:block;font-size:14px;color:#7a6a5c;margin:6px 0 4px}
 .news-card time::first-letter{text-transform:uppercase}
-.news-card h3 {font-family:"Cormorant Garamond",serif;font-weight:400;font-size:26px;line-height:1.15;margin:6px 0 10px}
+.news-card h3, .news-card h2 {font-family:"Cormorant Garamond",serif;font-weight:400;font-size:26px;line-height:1.15;margin:6px 0 10px}
+.news-card__p {overflow-wrap:anywhere;white-space:pre-line}
 .news-card--plain {background:#efe7db;border-color:transparent}
 .news-card--sk {min-height:280px;background:linear-gradient(90deg,#efe7db,#f6f1ea,#efe7db);background-size:200% 100%;animation:news-sk 1.4s infinite linear}
 @keyframes news-sk {to{background-position:-200% 0}}
@@ -2218,6 +2219,9 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .staff img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; margin-bottom: var(--s3); }
 .staff h3 { font-size: 20px; margin: 0 0 4px; }
 .staff p { margin: 0; color: var(--grey); }
+.staff .staff__tekst { margin-top: 8px; color: inherit; font-size: 15px; }
+.staff__tom { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; margin-bottom: var(--s3); background: var(--sand); color: var(--brass-ink); font: 300 48px "Cormorant Garamond", serif; }
+.topbesked { margin: 0; padding: 9px 16px; background: #452C1E; color: #F6F1EA; font-size: 14px; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
 
 /* ===== Trin 5: få, rolige animationer på 200–400 ms og ingen tunge effekter =====
    Gælder ikke Rolex-sektionerne og ikke karrusellens tidsbjælke (den viser tiden til næste billede). */

@@ -2,10 +2,10 @@
 export const ROLLER = [
   ["ceo", "CEO", "Fuld adgang til alle funktioner, data, brugere og indstillinger."],
   ["digital_arkitekt", "Digital Arkitekt", "Samme fulde adgang som CEO samt systemstatus og teknik."],
-  ["butikschef", "Butikschef", "Produkter, priser, bookinger, henvendelser, åbningstider, medarbejdere og statistik."],
-  ["salgsraadgiver", "Salgsrådgiver", "Ser produkter, ændrer produktstatus og behandler bookinger og henvendelser om salg."],
+  ["butikschef", "Butikschef", "Produkter, priser, bookinger, henvendelser, åbningstider, indhold på siden og statistik."],
+  ["salgsraadgiver", "Salgsrådgiver", "Ser produkter, ændrer produktstatus og behandler bookinger og henvendelser om salg og kan sætte særlige åbningstider."],
   ["urmager_guldsmed", "Urmager og guldsmed", "Behandler bookinger og henvendelser om service og reparation."],
-  ["marketing", "Marketing", "Produkttekster, billeder, nyheder, I fokus og kampagner. Ingen kundeoplysninger eller priser."],
+  ["marketing", "Marketing", "Produkttekster, billeder, nyheder, I fokus, kampagner og medarbejdertekster. Ingen kundeoplysninger eller priser."],
   ["gaest", "Gæst", "Kan kun se produkter og anonym statistik."],
 ];
 export const rollenavn = (r) => ROLLER.find((x) => x[0] === r)?.[1] ?? r;
@@ -13,10 +13,10 @@ export const erFuld = (r) => r === "ceo" || r === "digital_arkitekt";
 export const OMRAADER = [
   ["produkter", "Produkter"], ["produktstatus", "Produktstatus"], ["produkttekster", "Produkttekster"], ["priser", "Priser"], ["import_eksport", "Import og eksport af produkter"], ["billeder", "Billeder"],
   ["bookinger_salg", "Bookinger om salg"], ["bookinger_service", "Bookinger om service"], ["henvendelser_salg", "Henvendelser om salg"], ["henvendelser_service", "Henvendelser om service"],
-  ["nyhedsbrev", "Nyhedsbrev"], ["nyheder", "Nyheder"], ["i_fokus", "I fokus"], ["kampagner", "Kampagnebeskeder"], ["aabningstider", "Åbningstider"], ["medarbejdere", "Medarbejderprofiler"], ["statistik", "Statistik"],
+  ["nyhedsbrev", "Nyhedsbrev"], ["nyheder", "Nyheder"], ["i_fokus", "I fokus"], ["kampagner", "Kampagnebannere"], ["aabningstider", "Faste åbningstider"], ["saerlige_tider", "Særlige åbningstider"], ["topbesked", "Besked øverst på siden"], ["medarbejdere", "Medarbejderprofiler"], ["medarbejdertekster", "Medarbejdertekster"], ["servicepriser", "Servicepriser"], ["statistik", "Statistik"],
 ];
 export const HANDLINGER = [["se", "Se"], ["opret", "Opret"], ["rediger", "Rediger"], ["offentliggoer", "Offentliggør"], ["eksporter", "Eksportér"], ["slet", "Slet"]];
-export const omraadenavn = (o) => OMRAADER.find((x) => x[0] === o)?.[1] ?? ({ brugere: "Brugere", login: "Login", eksport: "Eksport", testtilstand: "Testtilstand", moeder: "Mødetider" })[o] ?? o ?? "";
+export const omraadenavn = (o) => OMRAADER.find((x) => x[0] === o)?.[1] ?? ({ brugere: "Brugere", login: "Login", eksport: "Eksport", testtilstand: "Testtilstand", moeder: "Mødetider", persondata: "Persondata", bookinger: "Bookinger", henvendelser: "Henvendelser", historie: "Historien", indhold: "Indhold" })[o] ?? o ?? "";
 export const handlingsnavn = (h) => HANDLINGER.find((x) => x[0] === h)?.[1] ?? h;
 
 const TZ = "Europe/Copenhagen";

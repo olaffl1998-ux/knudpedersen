@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { kraevLogin } from "@/admin/session";
 import { saetKatalog } from "@/data/katalog";
+import { hentIndhold } from "@/lib/server-fns";
 import { vaelgEn } from "@/lib/useEn";
 
-/** Forhåndsvisning af et produkt inde i admin. Viser det, der står i formularen, uden at gemme noget */
+/** Forhåndsvisning af et produkt, indhold eller åbningstider inde i admin. Viser det, der står i formularen, uden at gemme noget */
 export const Route = createFileRoute("/admin_/vis")({
   validateSearch: (s) => (s.en ? { en: 1 } : {}),
   beforeLoad: kraevLogin,
@@ -21,7 +22,13 @@ function Vis() {
     (async () => {
       let d = null;
       try { d = JSON.parse(sessionStorage.getItem("kp-vis")); } catch { /* ingen data */ }
-      if (!d?.raekke) { setSide(() => () => <p className="container" style={{ padding: 40 }}>Åbn forhåndsvisningen fra et produkt i admin.</p>); return; }
+      if (d?.tider || d?.type) {
+        vaelgEn(en);
+        const [{ default: VisIndhold }, nu] = await Promise.all([import("@/admin/VisIndhold"), hentIndhold().catch(() => null)]);
+        if (aktiv) setSide(() => () => <VisIndhold d={d} nu={nu} en={en} />);
+        return;
+      }
+      if (!d?.raekke) { setSide(() => () => <p className="container" style={{ padding: 40 }}>Åbn forhåndsvisningen fra admin.</p>); return; }
       const [w, j, p] = await Promise.all([import("@/components/views/WatchView"), import("@/components/views/JewelleryView"), import("@/components/views/PensView")]);
       const r = { ...d.raekke };
       // Varen vises, som om den var offentliggjort. Den gemte udgave skjules, så den ikke står der to gange
@@ -36,5 +43,5 @@ function Vis() {
     return () => { aktiv = false; };
   }, [en]);
   // Links og knapper fører ikke væk fra forhåndsvisningen
-  return <div onClickCapture={(e) => { if (e.target.closest("a")) { e.preventDefault(); e.stopPropagation(); } }}>{Side && <Side />}</div>;
+  return <div onSubmitCapture={(e) => { e.preventDefault(); e.stopPropagation(); }} onClickCapture={(e) => { if (e.target.closest("a")) { e.preventDefault(); e.stopPropagation(); } }}><style>{".cookie{display:none!important}"}</style>{Side && <Side />}</div>;
 }

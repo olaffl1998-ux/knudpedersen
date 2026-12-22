@@ -44,14 +44,14 @@ export function HenvendelseVindue({ id, mig, medarbejdere, bookere, mailOpsat, o
       <Besked status={h.status} />
       <div className="a-knapper a-bk__handling">
         {x.telefon && <a className="a-knap a-knap--let" href={`tel:${x.telefon.replace(/[^\d+]/g, "")}`}>Ring</a>}
-        <a className="a-knap a-knap--let" href={`mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(mailemne)}&body=${encodeURIComponent(`${x.engelsk ? "Dear" : "Hej"} ${x.navn}\n\n`)}`}>Skriv en mail</a>
+        {x.email && <a className="a-knap a-knap--let" href={`mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(mailemne)}&body=${encodeURIComponent(`${x.engelsk ? "Dear" : "Hej"} ${x.navn}\n\n`)}`}>Skriv en mail</a>}
         {maa && booking && !x.booking && x.status !== "Spam" && <button type="button" className="a-knap a-knap--let" onClick={() => { h.setStatus(null); setBook(true); }}>Lav om til booking</button>}
         {x.booking && <Link className="a-knap a-knap--let" to="/admin/bookinger" search={{ vis: "liste", periode: "alle", id: x.booking }}>Se bookingen</Link>}
       </div>
       <dl className="a-data">
         {x.besked && <><dt>Besked</dt><dd className="a-tekst">{x.besked}</dd></>}
         <dt>Telefon</dt><dd>{x.telefon || "Ikke oplyst"}</dd>
-        <dt>E-mail</dt><dd>{x.email}</dd>
+        <dt>E-mail</dt><dd>{x.email || "Ikke oplyst"}</dd>
         {x.emne && <><dt>Emne</dt><dd>{x.emne}</dd></>}
         {x.produkt && <><dt>{x.type === "Brugt ur" ? "Ønsket model" : "Produkt"}</dt><dd>{x.vare ? <Link to="/admin/produkter/$nr" params={{ nr: String(x.vare.nr) }}>{x.produkt}</Link> : x.produkt}</dd></>}
         {(x.maerke || x.type === "Brugt ur") && <><dt>Mærke</dt><dd>{x.maerke || "Alle mærker"}</dd></>}

@@ -1,4 +1,4 @@
-import { WEEKLY, WEEKLY_GROUPS } from "@/data/hours";
+import { weekGroups } from "@/data/hours";
 import { altFor, daPathOf, enPathOf } from "@/lib/i18n";
 /** Engelsk version af siden (til turister og udenlandske kunder). Tekster, der går igen på de engelske sider */
 const T = "/billeder/pics/_thumbs/";
@@ -13,10 +13,7 @@ export const enNav = [
 ] as const;
 
 /** Engelske åbningstider – afledt af src/data/hours.ts */
-export const enHours = [
-  ...WEEKLY_GROUPS.map((g) => ({ label: g.en, time: `${WEEKLY[g.days[0]]!.opens}–${WEEKLY[g.days[0]]!.closes}` })),
-  { label: "Sunday", time: "Closed" },
-];
+export const enHours = () => weekGroups().map((g) => ({ label: g.en, time: g.hours ? `${g.hours.opens}–${g.hours.closes}` : "Closed" }));
 
 /** Kort engelsk introduktion til hvert urmærke */
 export const enWatchBrands: { slug: string; name: string; text: string }[] = [

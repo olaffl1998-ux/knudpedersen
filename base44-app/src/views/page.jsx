@@ -2,6 +2,7 @@ import { daAlternates } from "@/data/en";
 import Link from "@/lib/next/link";
 import { modelKey, models } from "@/data/catalog";
 import { iFokus } from "@/data/katalog";
+import { kampagner } from "@/data/indhold";
 import { showroomBrands } from "@/data/brands";
 import { rolexAssets } from "@/data/rolexAssets";
 import CampaignHero from "@/components/CampaignHero";
@@ -54,13 +55,6 @@ const jewelLinks = [
     { href: "/smykker/halskaeder", label: "Halskæder" },
     { href: "/smykker/armbaand", label: "Armbånd" },
 ];
-const campaigns = [
-    { brand: "Grand Seiko", title: "Snowflake, inspireret af naturen", href: "/maerker/grand-seiko", desktop: `${T}GS_Snowflake_logo_Desktop_2400x1100.w2400.h880.jpg`, mobile: `${T}GS_Snowflake_logo_Mobile_640x640-1.w640.h640.jpg` },
-    { brand: "Marselis Jewellery", title: "Diamanter i 18 karat guld", href: "/smykker/marselis", desktop: `${T}0641-0554-4-Marselis--banner_desktop.w2400.h880.jpg`, mobile: `${T}0641-0554-4-Marselis--banner_mobile.w640.h640.jpg` },
-    { brand: "TAG Heuer", title: "Designed to win", href: "/maerker/tag-heuer", desktop: `${T}2400x1100px_TAGH-DTW26-HolidaySeason_NESE_KnudPedersen.w2400.h880.jpg`, mobile: `${T}640x640px_TAGH-DTW26-HolidaySeason_NESE_KnudPedersen.w640.h640.jpg` },
-    { brand: "Georg Jensen", title: "Sæsonens smykker", href: "/smykker/georg-jensen", desktop: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_2400x1100px-1.w2400.h880.jpg`, mobile: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg` },
-    { brand: "Gucci", title: "Interlocking G", href: "/maerker/gucci", desktop: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_2400x1100.w2400.h880.jpg`, mobile: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg` },
-];
 /** Håndskrevet tekst til uret i fokus. Andre varer bruger teksten fra admin */
 const FOCUS_TEXT = { "1-66-06-04-22-05": "Saksisk urmageri fra Glashütte. Kom forbi og se det asymmetriske Pano-design og det håndoptrukne urværk på nært hold." };
 export default function Home() {
@@ -103,7 +97,7 @@ export default function Home() {
       {focus && <FeatureWatch item={focus} kicker="I fokus"/>}
 
       {/* 4c. Mærkernes kampagnebilleder (karrusel med pauseknap) */}
-      <CampaignHero slides={campaigns}/>
+      <CampaignHero slides={kampagner(false)}/>
 
       {/* 4d. Tidslinje fra "Om os" */}
       <HistoryTimeline />

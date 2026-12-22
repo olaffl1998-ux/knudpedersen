@@ -309,3 +309,46 @@ fieldset.a-kort > legend + * { clear: both; }
 .a-raekker li:not(.er-ulaest) b { font-weight: 500; }
 .a-raekker .er-ulaest button { background: #fbf6ee; }
 .a-budget h3 { font-size: 20px; margin: 16px 0 4px; }
+/* Åbningstider og indhold */
+.a-ugetider, .a-indholdsliste { list-style: none; margin: 0 0 20px; padding: 0; }
+.a-ugetider li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 60px; padding: 6px 0; border-top: 1px solid var(--line); }
+.a-ugetider .a-flueben { margin: 0; min-width: 120px; }
+.a-fratil { display: inline-flex; align-items: center; gap: 8px; }
+.a-fratil input { width: 128px; min-height: 46px; padding: 8px 10px; font: inherit; font-size: 16px; background: var(--white); border: 1px solid #8f867e; }
+.a-dagliste li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.a-dagliste__tid { text-align: right; }
+.a-dagliste__tid .a-status { display: block; max-width: 150px; margin-left: auto; white-space: normal; }
+.a-dagliste__valg { grid-column: 1 / -1; display: flex; gap: 20px; }
+@media (min-width: 760px) { .a-dagliste li { grid-template-columns: minmax(0, 1fr) auto 210px; } .a-dagliste__valg { grid-column: auto; justify-content: flex-end; } }
+.a-fane { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); text-decoration: none; font-size: 15px; color: inherit; }
+.a-fane[aria-current] { border-color: var(--ink); background: var(--white); font-weight: 500; }
+.a-indholdsliste li { display: flex; align-items: center; border-top: 1px solid var(--line); }
+.a-indholdsliste li > a { flex: 1; min-width: 0; display: grid; gap: 4px 20px; align-items: center; min-height: 64px; padding: 12px 0; text-decoration: none; color: inherit; }
+.a-indholdsliste li > a:hover b { text-decoration: underline; }
+.a-indholdsliste b { font-weight: 500; }
+.a-indholdsliste small { display: block; color: var(--error); }
+.a-indholdsliste .a-status { justify-self: start; white-space: normal; }
+.a-indholdsliste__flyt { display: flex; margin-left: 16px; }
+.a-indholdsliste__flyt button { min-width: 44px; min-height: 44px; text-align: center; }
+@media (min-width: 760px) { .a-indholdsliste li > a { grid-template-columns: minmax(0, 1fr) auto; } }
+.a-raa { border: 0; margin: 0; padding: 0; min-width: 0; }
+.a-hel { grid-column: 1 / -1; min-width: 0; }
+.a-etbillede { display: grid; gap: 8px; justify-items: start; }
+.a-etbillede img { max-width: min(360px, 100%); max-height: 240px; border: 1px solid var(--line); background: var(--white); }
+.a-etbillede p { margin: 0; }
+
+/* Historik, persondata og hjælp */
+.a-historik--alt > li:first-child { border-top: 0; padding-top: 0; }
+.a-historik__top { display: grid; gap: 2px 20px; }
+@media (min-width: 760px) { .a-historik__top { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; } }
+.a-historik--alt .a-link { min-height: 44px; }
+.a-gendan { margin: 0 0 16px; }
+.a-gendan ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
+.a-gendan legend { padding: 0; margin: 0 0 8px; font-weight: 500; }
+.a-tjek { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 0; cursor: pointer; }
+.a-tjek input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
+.a-tjek span { min-width: 0; overflow-wrap: anywhere; }
+.a-hjaelp { scroll-margin-top: 20px; }
+.a-hjaelp h3 { font-size: 21px; margin: 20px 0 8px; }
+.a-hjaelp ol { margin: 0 0 16px; padding-left: 24px; }
+.a-hjaelp li { margin-bottom: 8px; }

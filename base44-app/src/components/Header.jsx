@@ -9,6 +9,7 @@ import { jewelleryBrandList } from "@/data/jewellery";
 import { nonRolexBrands } from "@/data/catalog";
 import { PENS_DA, pensLive } from "@/data/pens";
 import { rolexAssets } from "@/data/rolexAssets";
+import { harNyheder } from "@/data/indhold";
 import { todayText } from "./OpeningToday";
 import { SearchIcon, HeartIcon } from "./Icons";
 import { WishlistCount } from "./Wishlist";
@@ -103,7 +104,7 @@ function Mega({ id, onClose }) {
     </>);
     else if (id === "om-os")
         body = (<>
-      {col("Om Knud Pedersen", [{ href: "/om-os", label: "Vores historie" }, { href: "/om-os#vaerksted", label: "Værkstedet" }, { href: "/om-os#job", label: "Job hos os" }])}
+      {col("Om Knud Pedersen", [{ href: "/om-os", label: "Vores historie" }, { href: "/om-os#vaerksted", label: "Værkstedet" }, { href: "/om-os#job", label: "Job hos os" }, ...(harNyheder() ? [{ href: "/nyheder", label: "Nyheder" }] : [])])}
       {col("Besøg os", [{ href: "/kontakt", label: "Kontakt og åbningstider" }, { href: "/book-tid", label: "Book et møde" }])}
       {col("Rolex", [{ href: "/rolex/knud-pedersen", label: "Rolex hos Knud Pedersen" }])}
       {col("Mere", [{ href: "/oenskeliste", label: "Ønskeliste" }, { href: "/sammenlign", label: "Sammenlign ure" }, { href: "/handelsbetingelser", label: "Handelsbetingelser" }])}
@@ -219,6 +220,7 @@ export default function Header() {
             <details><summary>Mærker</summary><ul><li><Link href="/rolex/discover">Rolex</Link></li><li><Link href="/maerker/tudor">Tudor</Link></li>{otherBrands.map((b) => <li key={b.slug}><Link href={`/maerker/${b.slug}`}>{b.name}</Link>{b.slug === "montblanc" && <PensLink />}</li>)}</ul></details>
             <Link href="/service">Service &amp; reparation</Link>
             <Link href="/om-os">Om os</Link>
+            {harNyheder() && <Link href="/nyheder">Nyheder</Link>}
             <Link href="/kontakt">Kontakt</Link>
             <Link href="/sammenlign">Sammenlign ure</Link>
             <Link href={enHref} hrefLang="en" lang="en">English</Link>

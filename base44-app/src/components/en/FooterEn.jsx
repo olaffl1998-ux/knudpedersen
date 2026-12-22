@@ -3,6 +3,7 @@ import Link from "@/lib/next/link";
 import { business } from "@/lib/site";
 import { rolexAssets } from "@/data/rolexAssets";
 import { enHours, enNav } from "@/data/en";
+import { harNyheder } from "@/data/indhold";
 import BackToTop from "../BackToTop";
 import { DaLink } from "../Shell";
 import { CookieSettingsButton } from "../Consent";
@@ -19,11 +20,11 @@ export default function FooterEn() {
       <div className="container footer-top">
         <div>
           <h2>Explore</h2>
-          <ul>{enNav.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}</ul>
+          <ul>{enNav.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}{harNyheder() && <li><Link href="/en/news">News</Link></li>}</ul>
         </div>
         <div>
           <h2>Opening hours</h2>
-          <ul>{enHours.map((h) => <li key={h.label}>{h.label}: {h.time}</li>)}</ul>
+          <ul>{enHours().map((h) => <li key={h.label}>{h.label}: {h.time}</li>)}</ul>
         </div>
         <div>
           <h2>Contact</h2>

@@ -70,7 +70,7 @@ function RootComponent() {
         <Reveal />
         <ScrollFX />
       </ConsentProvider>
-      <JsonLd data={storeJsonLd} />
+      <JsonLd data={storeJsonLd()} />
     </AuthProvider>
   );
 }

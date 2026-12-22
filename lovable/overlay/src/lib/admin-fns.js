@@ -218,8 +218,10 @@ export const tagImodInvitation = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const c = await core();
     const ip = await c.hash(c.ip());
-    if (!(await c.maaProeve(`i:${ip}`, 10, 60, true))) return { ok: false, fejl: LAAST };
+    if (!(await c.maaProeve(`i:${ip}`, 10, 60, false))) return { ok: false, fejl: LAAST };
     const inv = (await c.srv("srv_invitation", { p_token: data.token })).data;
+    // Kun ugyldige links tæller, så mange kolleger på samme forbindelse kan oprette sig samme dag
+    if (!inv) await c.maaProeve(`i:${ip}`, 10, 60, true);
     if (!inv) return { ok: false, fejl: "Invitationen er udløbet eller allerede brugt. Bed om en ny." };
     const email = (inv.email || data.email).trim().toLowerCase();
     if (!EMAIL.test(email)) return { ok: false, fejl: "Skriv en gyldig e-mailadresse, fx navn@mail.dk." };

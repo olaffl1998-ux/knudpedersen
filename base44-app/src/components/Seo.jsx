@@ -20,7 +20,8 @@ export function Breadcrumbs({ items, en }) {
         }}/>
     </nav>);
 }
-export const storeJsonLd = {
+/** Regnes ud ved hver visning, fordi åbningstiderne kan rettes i admin */
+export const storeJsonLd = () => ({
     "@context": "https://schema.org",
     "@type": "JewelryStore",
     "@id": `${SITE_URL}/#butik`,
@@ -44,11 +45,11 @@ export const storeJsonLd = {
         opens: o.opens,
         closes: o.closes,
     })),
-    // Lukkedage og særlige åbningstider de næste 120 dage (fra den fælles fil src/data/hours.ts)
+    // Lukkedage og særlige åbningstider de næste 120 dage (fra src/data/hours.ts)
     specialOpeningHoursSpecification: upcomingSpecial(120).filter((d) => !d.ask).map((d) => d.hours
         ? { "@type": "OpeningHoursSpecification", validFrom: d.date, validThrough: d.date, opens: d.hours.opens, closes: d.hours.closes }
         : { "@type": "OpeningHoursSpecification", validFrom: d.date, validThrough: d.date, opens: "00:00", closes: "00:00" }),
     foundingDate: "1887",
     image: `${SITE_URL}${STORE_PHOTO.src}`,
     sameAs: [business.instagram, business.facebook],
-};
+});

@@ -3,7 +3,7 @@ import TimelineLine from "@/components/TimelineLine";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Seo";
-import { rolexPageBlocks, type Block } from "@/data/rolex";
+import { historie } from "@/data/indhold";
 import { business } from "@/lib/site";
 import { StaffCards } from "@/components/StoreContent";
 
@@ -13,38 +13,8 @@ export const metadata: Metadata = {
   alternates: daAlternates("/om-os"),
 };
 
-/** Historiske fotos fra Knud Pedersens nuværende hjemmeside */
-const HISTORY_PHOTOS: Record<string, string> = {
-  "1949": "/billeder/historie/1949.jpg",
-  "1958": "/billeder/historie/1958.jpg",
-  "1967": "/billeder/historie/1967.jpg",
-  "2017": "/billeder/historie/2017.jpg",
-  "2019": "/billeder/historie/2019.jpg",
-};
-
-/** Historien er Knud Pedersens egen tekst fra den nuværende hjemmeside */
-function chapters() {
-  const b = rolexPageBlocks.history.filter((x) => x.type !== "h1") as Block[];
-  const out: { year: string; title: string; text: string; img?: string }[] = [];
-  let img: string | undefined;
-  for (let i = 0; i < b.length; i++) {
-    const x = b[i];
-    if (x.type === "img") img = x.src;
-    if (x.type === "h4") {
-      const p = b[i + 1] as { text?: string };
-      const m = x.text.match(/^(.*?)\s*(\d{4})$/);
-      const name = (m ? m[1] : x.text).toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
-      out.push({ year: m ? m[2] : "", title: name, text: (p?.text || "").replace(/ekslusiv/g, "eksklusiv"), img });
-      img = undefined;
-    }
-  }
-  return out;
-}
-
 export default function OmOs() {
-  const all = chapters();
-  const intro = all.find((c) => !c.year);
-  const ch = all.filter((c) => c.year);
+  const [intro, ...ch] = historie();
   return (
     <>
       <div className="container"><Breadcrumbs items={[{ name: "Om os", href: "/om-os" }]} /></div>
@@ -56,14 +26,14 @@ export default function OmOs() {
 
       <section className="section" aria-labelledby="historie">
         <div className="container">
-          <div className="section-head"><div><span className="label">Historie</span><h2 id="historie">Vores historie</h2>{intro && <p className="lead">{intro.text}</p>}</div></div>
+          <div className="section-head"><div><span className="label">Historie</span><h2 id="historie">Vores historie</h2><p className="lead">{intro.da.text}</p></div></div>
           <ol className="timeline timeline--text">
             {ch.map((c) => (
-              <li key={c.title + c.year}>
+              <li key={c.id ?? c.year}>
                 <span className="year">{c.year}</span>
-                <div><h3>{c.title}</h3><p>{c.text}</p></div>
+                <div><h3>{c.da.title}</h3><p>{c.da.text}</p></div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {HISTORY_PHOTOS[c.year] ? <img className="timeline__photo" src={HISTORY_PHOTOS[c.year]} alt={`Knud Pedersen, ${c.title} ${c.year}`} loading="eager" /> : <span />}
+                {c.img ? <img className="timeline__photo" src={c.img} alt={`Knud Pedersen, ${c.da.title} ${c.year}`} loading="eager" /> : <span />}
               </li>
             ))}
           </ol>

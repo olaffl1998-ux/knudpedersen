@@ -1,45 +1,26 @@
-"use client";
-
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { fetchNews, type NewsItem } from "@/lib/news-client";
+import { nyheder } from "@/data/indhold";
+import { fmtDate } from "@/data/hours";
 import Newsletter from "./Newsletter";
 
-const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("da-DK", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
-
-export default function NewsList() {
-  const [items, setItems] = useState<NewsItem[] | null>(null);
-  useEffect(() => { fetchNews().then((r) => setItems(Array.isArray(r) ? r : [])); }, []);
-
-  if (!items) return <div className="news-grid" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="news-card news-card--sk" />)}</div>;
-
-  const t = today();
-  const events = items.filter((i) => i.type === "Arrangement" && i.dato && i.dato >= t).sort((a, b) => a.dato!.localeCompare(b.dato!));
-  const news = items.filter((i) => i.type !== "Arrangement");
-
-  const Card = ({ it }: { it: NewsItem }) => (
-    <article className={`news-card${it.billede ? "" : " news-card--plain"}`}>
-      {it.billede && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={it.billede} alt="" loading="eager" decoding="async" />
-      )}
-      <div className="news-card__body">
-        <span className="label">{it.type}</span>
-        {it.dato && <time dateTime={it.dato}>{fmtDate(it.dato)}{it.tidspunkt ? `, ${it.tidspunkt}` : ""}</time>}
-        <h3>{it.titel}</h3>
-        {it.tekst && <p>{it.tekst}</p>}
-        {it.link ? <a className="linklike" href={it.link}>Læs mere</a> : it.type === "Arrangement" && <Link className="linklike" href={`/book-tid?emne=${encodeURIComponent(it.titel)}`}>Tilmeld dig</Link>}
-      </div>
-    </article>
+/** Nyhederne fra admin, de nyeste først. Billeder vises i fuld størrelse uden ændringer */
+export default function NewsList({ en = false }: { en?: boolean }) {
+  const liste = nyheder(en);
+  if (!liste.length) return (
+    <div className="news-empty"><p>{en ? "There is no news right now. Sign up for the newsletter to hear from us first." : "Der er ingen nyheder lige nu. Tilmeld dig nyhedsbrevet, så hører du først fra os."}</p><div className="news-empty__form"><Newsletter id="nyheder-nyhedsbrev" /></div></div>
   );
-
   return (
-    <>
-      <h2 className="news-h">Kommende arrangementer</h2>
-      {events.length ? <div className="news-grid">{events.map((e) => <Card key={e.id} it={e} />)}</div>
-        : <div className="news-empty"><p>Der er ingen arrangementer i kalenderen lige nu. Tilmeld dig nyhedsbrevet, så hører du først om smykkeaftener, nye kollektioner og urmagerdage.</p><div className="news-empty__form"><Newsletter id="nyheder-nyhedsbrev" /></div></div>}
-      {news.length > 0 && <><h2 className="news-h">Nyheder</h2><div className="news-grid">{news.map((e) => <Card key={e.id} it={e} />)}</div></>}
-    </>
+    <div className="news-grid">
+      {liste.map((n) => (
+        <article key={n.id} className={`news-card${n.billede ? "" : " news-card--plain"}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {n.billede && <img src={n.billede} alt={n.alt} loading="eager" decoding="async" />}
+          <div className="news-card__body">
+            <time dateTime={n.dato}>{fmtDate(n.dato, en, { year: true })}</time>
+            <h2 className="news-card__h">{n.titel}</h2>
+            {n.tekst.split(/\n{2,}/).map((a, i) => <p key={i} className="news-card__p">{a}</p>)}
+          </div>
+        </article>
+      ))}
+    </div>
   );
 }

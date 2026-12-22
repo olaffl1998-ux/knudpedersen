@@ -1,6 +1,7 @@
 import { RolexAppointment, RolexMessage } from "@/components/rolex/RolexForms";
 import { OpeningToday } from "@/components/OpeningToday";
 import { SpecialHours } from "@/components/Hours";
+import { fmtTime, weekGroups } from "@/data/hours";
 import { RImg, RolexPage } from "@/components/rolex/parts";
 import { RETAILER, rolexPageBlocks } from "@/data/rolex";
 import { business } from "@/lib/site";
@@ -32,8 +33,7 @@ export default function RolexContactPage() {
         <table className="rx-hours">
           <caption>Åbningstider</caption>
           <tbody>
-            {business.openingHours.map((o) => <tr key={o.label}><th scope="row">{o.label}</th><td>{o.opens.replace(":", ".")}–{o.closes.replace(":", ".")}</td></tr>)}
-            <tr><th scope="row">Søndag</th><td>Lukket</td></tr>
+            {weekGroups().map((g) => <tr key={g.da}><th scope="row">{g.da}</th><td>{g.hours ? <>{fmtTime(g.hours.opens)}–{fmtTime(g.hours.closes)}</> : "Lukket"}</td></tr>)}
           </tbody>
         </table>
         <SpecialHours className="rx-special"/>

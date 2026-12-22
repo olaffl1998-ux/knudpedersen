@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Reveal />
           <ScrollFX />
         </ConsentProvider>
-        <JsonLd data={storeJsonLd} />
+        <JsonLd data={storeJsonLd()} />
       </body>
     </html>
   );

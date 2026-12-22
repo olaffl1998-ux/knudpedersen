@@ -11,6 +11,7 @@ const EXACT = [
     ["/smykker", "/en/jewellery"],
     ["/service", "/en/service"],
     ["/om-os", "/en/about"],
+    ["/nyheder", "/en/news"],
     ["/kontakt", "/en/visit"],
     ["/oenskeliste", "/en/wishlist"],
     ["/sammenlign", "/en/compare"],

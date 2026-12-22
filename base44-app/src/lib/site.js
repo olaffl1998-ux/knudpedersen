@@ -1,4 +1,4 @@
-import { WEEKLY, WEEKLY_GROUPS } from "@/data/hours";
+import { weekGroups } from "@/data/hours";
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://knudpedersen.dk").replace(/\/$/, "");
 /**
  * LANCERING – én fælles indstilling.
@@ -7,8 +7,6 @@ export const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://knudpedersen.
  */
 export const LAUNCHED = false;
 export const SHOW_PREVIEW_BANNER = !LAUNCHED;
-/** Nyheder og arrangementer: links vises først, når der er rigtigt indhold på /nyheder */
-export const NEWS_LIVE = false;
 /** Marc'Harit-perler: siden /smykker/marc-harit er bygget, men skjult (404, ikke i menu eller sitemap), indtil butikken bekræfter, at mærket stadig føres */
 export const MARC_HARIT_LIVE = false;
 export const business = {
@@ -26,7 +24,7 @@ export const business = {
     instagram: "https://www.instagram.com/knud_pedersen_ure_og_smykker/",
     facebook: "https://www.facebook.com/urmagerknudpedersen/",
     // Åbningstider styres af src/data/hours.ts
-    openingHours: WEEKLY_GROUPS.map((g) => ({ label: g.da, labelEn: g.en, days: g.schema, opens: WEEKLY[g.days[0]].opens, closes: WEEKLY[g.days[0]].closes })),
+    get openingHours() { return weekGroups().filter((g) => g.hours).map((g) => ({ label: g.da, labelEn: g.en, days: g.schema, opens: g.hours.opens, closes: g.hours.closes })); },
 };
 export const mainNav = [
     { href: "/rolex/discover", label: "Rolex", key: "rolex" },
