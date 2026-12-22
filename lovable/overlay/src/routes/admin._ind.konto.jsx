@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import Telefon from "@/admin/Telefon";
 import { tid } from "@/admin/navne";
-import { glemMig } from "@/admin/session";
+import { glemMig, opdaterMig } from "@/admin/session";
 import { Besked, GemKnap, KodeFelt, side, useHandling } from "@/admin/ui";
 import { adminKald, fjernTelefon, gemAdgangskode, mineTelefoner } from "@/lib/admin-fns";
 
@@ -16,7 +16,7 @@ function Konto() {
   const t = useHandling();
   const a = useHandling();
   const u = useHandling();
-  const igen = () => { glemMig(); return router.invalidate({ sync: true }); };
+  const igen = async () => { await opdaterMig(); return router.invalidate({ sync: true }); };
   return (
     <>
       <h1>Min konto</h1>

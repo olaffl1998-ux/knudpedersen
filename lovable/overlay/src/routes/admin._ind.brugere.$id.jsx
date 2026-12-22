@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { HANDLINGER, OMRAADER, ROLLER, antal, dag, erFuld, idag, omraadenavn, rollenavn, tid } from "@/admin/navne";
-import { glemMig, kan } from "@/admin/session";
+import { kan, opdaterMig } from "@/admin/session";
 import { Besked, Felt, GemKnap, Ingen, data, side, useHandling } from "@/admin/ui";
 import { adminKald } from "@/lib/admin-fns";
 
@@ -43,7 +43,7 @@ function Rolle({ b }) {
   const [slut, setSlut] = useState(b.slutdato || "");
   const r = useHandling();
   const s = useHandling();
-  const igen = () => { glemMig(); return router.invalidate({ sync: true }); };
+  const igen = async () => { await opdaterMig(); return router.invalidate({ sync: true }); };
   return (
     <section className="a-kort"><h2>Rolle og slutdato</h2>
       <div className="a-to a-to--luft">
@@ -80,7 +80,7 @@ function Rettigheder({ b, standard, laast }) {
       if (!r.ok) return r;
     }
     return { ok: true };
-  }, { ok: "Rettighederne er gemt.", efter: () => { glemMig(); return router.invalidate({ sync: true }); } });
+  }, { ok: "Rettighederne er gemt.", efter: async () => { await opdaterMig(); return router.invalidate({ sync: true }); } });
   return (
     <section className="a-kort"><h2>Rettigheder</h2>
       <p>Felter med guldkant afviger fra rollen {rollenavn(b.rolle)}. Rolex-indhold er låst for alle og kan ikke vælges.</p>
@@ -106,7 +106,7 @@ function Adgang({ b }) {
   const router = useRouter();
   const [spoerg, setSpoerg] = useState(null);
   const h = useHandling();
-  const igen = () => { setSpoerg(null); glemMig(); return router.invalidate({ sync: true }); };
+  const igen = async () => { setSpoerg(null); await opdaterMig(); return router.invalidate({ sync: true }); };
   const navn = b.fornavn || b.email;
   const valg = [
     ["ud", "Log ud af alle enheder", `${navn} bliver logget ud på alle enheder (${b.enheder}) og skal logge ind igen.`, "adm_log_ud_alle", {}, `${navn} er logget ud af alle enheder.`],

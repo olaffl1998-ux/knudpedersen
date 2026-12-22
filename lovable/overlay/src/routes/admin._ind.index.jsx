@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import LogoLoader, { LogoMark } from "@/components/LogoLoader";
-import { glemMig, kan, opdaterMig } from "@/admin/session";
+import { kan, opdaterMig } from "@/admin/session";
 import { antal, dag, fmtDate, idag, visDato, visTid } from "@/admin/navne";
 import { data, side } from "@/admin/ui";
 import { adminKald, hentOverblik } from "@/lib/admin-fns";
@@ -43,7 +43,7 @@ function Forside() {
   const o = useOverblik();
   // Skjoldet tegnes kun ved dagens første besøg. Siden kan bruges imens
   const [foerste] = useState(mig.foersteBesoegIdag);
-  useEffect(() => { if (foerste) adminKald({ data: { fn: "adm_set_velkommen" } }).then(glemMig).catch(() => null); }, [foerste]);
+  useEffect(() => { if (foerste) adminKald({ data: { fn: "adm_set_velkommen" } }).then(opdaterMig).catch(() => null); }, [foerste]);
   return (
     <>
       <div className="a-velkommen">
@@ -62,7 +62,7 @@ function Forside() {
       {o.d && <Tal d={o.d} />}
       {mig.beskeder.length > 0 && (
         <section className="a-kort" aria-labelledby="bsk"><h2 id="bsk">Beskeder om fuld adgang</h2>
-          <ul className="a-liste">{mig.beskeder.map((b) => <li key={b.id}><span>{b.tekst}.</span><button type="button" className="a-link" onClick={async () => { await adminKald({ data: { fn: "adm_besked_laest", args: { p_id: b.id } } }); glemMig(); router.invalidate(); }}>Marker som læst</button></li>)}</ul>
+          <ul className="a-liste">{mig.beskeder.map((b) => <li key={b.id}><span>{b.tekst}.</span><button type="button" className="a-link" onClick={async () => { await adminKald({ data: { fn: "adm_besked_laest", args: { p_id: b.id } } }); await opdaterMig(); router.invalidate(); }}>Marker som læst</button></li>)}</ul>
         </section>
       )}
       <Genveje mig={mig} />

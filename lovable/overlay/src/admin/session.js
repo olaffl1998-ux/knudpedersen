@@ -7,6 +7,7 @@ import { hentMig } from "@/lib/admin-fns";
  */
 let gemt = null;
 let hentet = 0;
+// Kun ved login og log ud. Efter en ændring bruges opdaterMig, ellers venter næste klik på serveren, og hele siden bygges op igen
 export const glemMig = () => { gemt = null; };
 export const huskMig = (m) => { if (!gemt) { gemt = m; hentet = Date.now(); } };
 export async function hvemErJeg() {

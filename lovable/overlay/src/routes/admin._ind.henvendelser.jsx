@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import LogoLoader from "@/components/LogoLoader";
 import { MailAdvarsel } from "@/admin/Booking";
 import { HenvendelseVindue, STATUS, TYPER, farve } from "@/admin/Henvendelse";
 import { hentNed } from "@/admin/csv";
 import { antal, idag, tid } from "@/admin/navne";
-import { glemMig, kan } from "@/admin/session";
+import { kan, opdaterMig } from "@/admin/session";
 import { Besked, Felt, GemKnap, Ingen, data, side, useHandling } from "@/admin/ui";
 import { eksporter } from "@/lib/admin-fns";
 import { hentHenvendelser } from "@/lib/booking-fns";
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/admin/_ind/henvendelser")({
 
 function Liste({ mig }) {
   const s = Route.useSearch();
-  const gaa = useNavigate({ from: "/admin/henvendelser" });
+  const gaa = useNavigate({ from: "/admin/henvendelser" }), router = useRouter();
   const [q, setQ] = useState("");
   const [soeg, setSoeg] = useState("");
   const [o, setO] = useState({ d: null, fejl: "", henter: true });
@@ -83,7 +83,7 @@ function Liste({ mig }) {
           {sider > 1 && <nav className="a-sider" aria-label="Sider"><button type="button" className="a-knap a-knap--let" disabled={side_ <= 1} onClick={() => ret({ side: side_ - 1 > 1 ? side_ - 1 : undefined })}>Forrige</button><span>Side {side_} af {sider}</span><button type="button" className="a-knap a-knap--let" disabled={side_ >= sider} onClick={() => ret({ side: side_ + 1 })}>Næste</button></nav>}
         </div>
       )}
-      {id && <HenvendelseVindue key={id} id={id} mig={mig} medarbejdere={d?.medarbejdere ?? []} bookere={d?.bookere ?? []} mailOpsat={d?.mailOpsat} onLuk={() => ret({ id: undefined, side: s.side })} onAendret={() => { glemMig(); hent(); }} />}
+      {id && <HenvendelseVindue key={id} id={id} mig={mig} medarbejdere={d?.medarbejdere ?? []} bookere={d?.bookere ?? []} mailOpsat={d?.mailOpsat} onLuk={() => ret({ id: undefined, side: s.side })} onAendret={() => { hent(); opdaterMig().then((ok) => ok && router.invalidate()); }} />}
     </>
   );
 }

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import LogoLoader from "@/components/LogoLoader";
 import { DatoInput } from "@/admin/felter";
 import { BookingVindue, MailAdvarsel, NyBooking, advarsel, farve, interval } from "@/admin/Booking";
 import { hentNed } from "@/admin/csv";
 import { antal, fmtDate, idag } from "@/admin/navne";
-import { glemMig, kan } from "@/admin/session";
+import { kan, opdaterMig } from "@/admin/session";
 import { Besked, Felt, GemKnap, Ingen, data, side, useHandling } from "@/admin/ui";
 import { addDays, dayInfo, fmtTime, isoDate } from "@/data/hours";
 import { eksporter } from "@/lib/admin-fns";
@@ -34,7 +34,7 @@ function Bookinger() {
 }
 function Liste({ mig }) {
   const s = Route.useSearch();
-  const gaa = useNavigate({ from: "/admin/bookinger" });
+  const gaa = useNavigate({ from: "/admin/bookinger" }), router = useRouter();
   const [q, setQ] = useState("");
   const [soeg, setSoeg] = useState("");
   const [o, setO] = useState({ d: null, fejl: "", henter: true });
@@ -58,7 +58,7 @@ function Liste({ mig }) {
   useEffect(() => { if (s.vis) hent(); }, [hent, s.vis]);
   // Nye bookinger vises, når man vender tilbage til fanen
   useEffect(() => { const f = () => { if (document.visibilityState === "visible") hent(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [hent]);
-  const aendret = () => { glemMig(); hent(); };
+  const aendret = () => { hent(); opdaterMig().then((ok) => ok && router.invalidate()); };
   const eks = useHandling();
   const d = o.d;
   const maaEks = kan(mig, "bookinger_salg", "eksporter") || kan(mig, "bookinger_service", "eksporter"), maaOprette = kan(mig, "bookinger_salg", "opret") || kan(mig, "bookinger_service", "opret");
