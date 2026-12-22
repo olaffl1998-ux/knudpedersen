@@ -62,7 +62,7 @@ alter table public.henvendelser add column if not exists kort_hash text;
 create unique index if not exists henvendelser_kort on public.henvendelser (kort_hash) where kort_hash is not null;
 
 -- ------------------------------------------------------------------ standardrettigheder
-delete from public.kp_rolle_rettigheder;
+delete from public.kp_rolle_rettigheder where true;
 insert into public.kp_rolle_rettigheder
 select r, o, h from (values
   ('butikschef','produkter','se,opret,rediger,offentliggoer,eksporter,slet'),
