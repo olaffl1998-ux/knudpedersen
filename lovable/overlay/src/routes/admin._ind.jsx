@@ -74,6 +74,8 @@ function Ramme() {
           <button type="button" className="a-menu" aria-expanded={aaben} aria-controls="a-nav" onClick={() => setAaben(!aaben)}>{aaben ? "Luk" : "Menu"}</button>
         </div>
         <nav id="a-nav" aria-label="Admin" className={aaben ? "er-aaben" : ""}>
+          {/* Et almindeligt link i en ny fane: siden hentes fra serveren, og admin bliver stående, hvor man var */}
+          <a href="/" target="_blank" rel="noopener" className="a-tilside">Se hjemmesiden<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2.5h4.5V7M13.5 2.5 7.5 8.5" /></svg><span className="sr-only"> (åbner i en ny fane)</span></a>
           {MENU.map(([gruppe, punkter]) => [gruppe, punkter.filter((m) => m[2](mig))]).filter(([, p]) => p.length).map(([gruppe, punkter], i) => (
             <div key={gruppe} role="group" aria-labelledby={`a-g${i}`} className="a-gruppe"><p id={`a-g${i}`}>{gruppe}</p>
               {punkter.map(([to, navn, , tal]) => (
