@@ -1,6 +1,6 @@
 "use client";
 import Link from "@/lib/next/link";
-import { formatPrice, thumb } from "@/lib/site";
+import { priceText, thumb } from "@/lib/site";
 import { useCompare } from "./Compare";
 import { useEn } from "@/lib/useEn";
 import { L, tr } from "@/lib/i18n";
@@ -32,7 +32,7 @@ export function CompareClient({ items }) {
             </tr>
           </thead>
           <tbody>
-            <tr className="cmp__price"><th scope="row">{T("Vejl. pris", "Rec. price")}</th>{list.map((i) => <td key={i.key}>{formatPrice(i.price)}</td>)}</tr>
+            <tr className="cmp__price"><th scope="row">{T("Vejl. pris", "Rec. price")}</th>{list.map((i) => <td key={i.key}>{priceText(i.price, en)}</td>)}</tr>
             {rows.map((r) => (<tr key={r} className={differs(r) ? "is-diff" : ""}><th scope="row">{tr(r, en)}</th>{list.map((i) => <td key={i.key}>{tr(i.rows[r], en) || "–"}</td>)}</tr>))}
           </tbody>
         </table>

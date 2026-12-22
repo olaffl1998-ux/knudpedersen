@@ -11,14 +11,15 @@ import { SearchIcon, HeartIcon } from "@/components/Icons";
 import { WishlistCount } from "@/components/Wishlist";
 import { CompareLink } from "@/components/Compare";
 import Logo from "@/components/Logo";
-import { PENS_EN, PENS_LIVE } from "@/data/pens";
+import { PENS_EN, pensLive } from "@/data/pens";
 
 /** Pens (Montblanc) ligger efter Jewellery og vises kun, når der er varer */
-const nav: { href: string; label: string }[] = enNav.flatMap((n) => (n.href === "/en/jewellery" && PENS_LIVE ? [n, { href: PENS_EN, label: "Pens" }] : [n]));
+const navItems = (): { href: string; label: string }[] => enNav.flatMap((n) => (n.href === "/en/jewellery" && pensLive() ? [n, { href: PENS_EN, label: "Pens" }] : [n]));
 
 /** Menuen på de engelske sider */
 export default function HeaderEn() {
   const path = usePathname() || "/en";
+  const nav = navItems();
   const [menu, setMenu] = useState(false);
   const [today, setToday] = useState<{ open: boolean; text: string } | null>(null);
   const [here, setHere] = useState({ p: "", q: "" });

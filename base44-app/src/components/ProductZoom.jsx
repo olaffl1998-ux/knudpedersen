@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BIG_IMAGES } from "@/data/bigImages";
+/** Skarpt billede til forstørrelsesglasset. Billeder fra admin har bredden i navnet */
+const bigOf = (src) => { const w = src.match(/\/lager\/[^/]+_m_(\d+)\./); return BIG_IMAGES[src] ?? (w && +w[1] >= 1600 ? src.replace("_m_", "_z_") : undefined); };
 const LENS = 220;
 const POWER = 2.5;
 /**
@@ -13,7 +15,7 @@ const POWER = 2.5;
  */
 export default function ProductZoom({ src, alt, en }) {
     const [open, setOpen] = useState(false);
-    const big = BIG_IMAGES[src];
+    const big = bigOf(src);
     return (<>
       {big && <Loupe key={src} src={src} big={big} onOpen={() => setOpen(true)}/>}
       <button type="button" className="pdp__zoom" onClick={() => setOpen(true)} aria-label={en ? "Enlarge the image" : "Forstør billedet"}>

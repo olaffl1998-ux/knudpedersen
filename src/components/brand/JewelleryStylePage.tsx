@@ -2,12 +2,12 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Seo";
 import PieceCard from "@/components/PieceCard";
 import JewelleryFilter from "@/components/JewelleryFilter";
-import { pieceHref, pieceTypes, piecesFor, type JewelleryBrand } from "@/data/jewellery";
+import { pieceHref, pieceName, pieceTypes, piecesFor, type JewelleryBrand } from "@/data/jewellery";
 import type { JewelleryStyle } from "@/data/brandStyles";
-import { business, formatPrice, thumb } from "@/lib/site";
+import { business, priceText, thumb } from "@/lib/site";
 import { TudorRail } from "@/components/tudor/TudorClient";
 import { Cta, Media } from "./BrandStylePage";
-import { L, tr, trName } from "@/lib/i18n";
+import { L, tr } from "@/lib/i18n";
 
 const anchor = (t: string) => `t-${t.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa")}`;
 
@@ -16,7 +16,7 @@ export default function JewelleryStylePage({ b, s, en = false }: { b: JewelleryB
   const T = (da: string, e: string) => (en ? e : da);
   const base = en ? "/en/jewellery" : "/smykker";
   const book = en ? "/en/book?formaal=smykker" : "/book-tid?formaal=smykker";
-  const priceOr = (n: number) => (n ? formatPrice(n) : T("Pris på forespørgsel", "Price on request"));
+  const priceOr = (n: number) => priceText(n, en);
   const n2 = (n: number) => T(`${n} ${n === 1 ? "smykke" : "smykker"}`, `${n} ${n === 1 ? "piece" : "pieces"}`);
   const list = piecesFor(b.slug);
   const withImg = list.filter((p) => p.image);
@@ -56,10 +56,10 @@ export default function JewelleryStylePage({ b, s, en = false }: { b: JewelleryB
               <li key={p.slug}>
                 <Link className="bs-card" href={L(pieceHref(p), en)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <span className="bs-card__img"><img src={thumb(p.image!)} alt={`${b.name} ${trName(p.name, en)}`} loading="lazy" /></span>
+                  <span className="bs-card__img"><img src={thumb(p.image!)} alt={`${b.name} ${pieceName(p, en)}`} loading="lazy" /></span>
                   <span className="bs-card__text">
                     <small>{tr(p.type, en)}</small>
-                    <strong>{trName(p.name, en)}</strong>
+                    <strong>{pieceName(p, en)}</strong>
                     <span>{priceOr(p.price)}</span>
                   </span>
                 </Link>

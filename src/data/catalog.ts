@@ -1,4 +1,5 @@
 import { RAW } from "./products.raw";
+import { ekstra, foelgKatalog, type Ekstra, type Raekke } from "./katalog";
 
 /**
  * Katalog over mærker, modeller og remme/lænker.
@@ -28,14 +29,14 @@ export type Strap = {
   material: string;
 };
 
-export type Model = {
+export type Model = Ekstra & {
   slug: string;
   brand: string;
   name: string;
   /** Mærkets referencenummer */
   ref: string;
   size: string;
-  /** Vejledende udsalgspris i DKK, som den står i den nuværende webshop */
+  /** Vejledende udsalgspris i DKK. 0 = pris på forespørgsel */
   price: number;
   /** true for tegnede eksempler; false for ure hentet fra den nuværende webshop */
   example: boolean;
@@ -162,6 +163,11 @@ function fittedStrap(kind: string, material: string): string {
   return "original-strap";
 }
 
+function strapsFor(brand: string, strapKind: string, material: string): string[] {
+  const fitted = fittedStrap(strapKind, material);
+  return [fitted, ...(brandStrapOptions[brand] ?? ["steel"]).filter((k) => k !== fitted && !(fitted !== "original-strap" && k === "steel"))];
+}
+
 function lookFor(dial: string) {
   const d = dial.toLowerCase();
   const col = d.startsWith("blå") ? "#1F3A66" : d.startsWith("champagne") ? "#C9B07A" : /hvid|sølv|opalin|perlemor/.test(d) ? "#E6E3DD" : "#141414";
@@ -176,8 +182,6 @@ function parseProducts(): Model[] {
     let slug = slugify(`${name}-${ref}`);
     while (seen.has(`${brand}/${slug}`)) slug += "-2";
     seen.add(`${brand}/${slug}`);
-    const fitted = fittedStrap(strapKind, material);
-    const options = (brandStrapOptions[brand] ?? ["steel"]).filter((k) => k !== fitted && !(fitted !== "original-strap" && k === "steel"));
     const specs: Record<string, string> = { Reference: ref };
     if (collection) specs.Kollektion = collection;
     if (material) specs.Kasse = material;
@@ -194,7 +198,7 @@ function parseProducts(): Model[] {
       collection: collection || undefined,
       oldId: Number(oldId),
       look: lookFor(dial),
-      straps: [fitted, ...options],
+      straps: strapsFor(brand, strapKind, material),
       specs,
     });
   }
@@ -202,3 +206,19 @@ function parseProducts(): Model[] {
 }
 
 export const models: Model[] = parseProducts();
+
+/** Uret som række i databasen og tilbage igen (se katalog.ts) */
+const tilRaekke = (m: Model): Raekke => ({
+  noegle: `ur:${modelKey(m)}`, slug: m.slug, kategori: "ur", maerke: m.brand, navn: m.name, ref: m.ref, pris: m.price || null, stoerrelse: m.size || null,
+  materiale: m.specs.Kasse ?? null, urvaerk: m.specs["Urværk"] ?? null, vandtaethed: m.specs["Vandtæthed"] ?? null, skive: m.specs.Skive ?? null, leveres_paa: m.specs["Leveres på"] ?? null,
+  kollektion: m.collection ?? null, billeder: m.image ? [{ src: m.image }] : [], gl_id: m.oldId === undefined ? null : String(m.oldId),
+});
+export function modelFra(r: Raekke, base = ""): Model {
+  const specs: Record<string, string> = { Reference: r.ref };
+  for (const [k, v] of [["Kollektion", r.kollektion], ["Kasse", r.materiale], ["Urværk", r.urvaerk], ["Vandtæthed", r.vandtaethed], ["Skive", r.skive], ["Leveres på", r.leveres_paa]] as const) if (v) specs[k] = v;
+  return {
+    slug: r.slug, brand: r.maerke, name: r.navn, ref: r.ref, size: r.stoerrelse ?? "", price: r.pris ?? 0, example: false, collection: r.kollektion || undefined, oldId: r.gl_id ? Number(r.gl_id) : undefined,
+    look: lookFor(r.skive ?? ""), straps: strapsFor(r.maerke, r.leveres_paa ?? "", r.materiale ?? ""), specs, ...ekstra(r, base),
+  };
+}
+export const modelRaekker = foelgKatalog(models, (k) => k === "ur", tilRaekke, modelFra);

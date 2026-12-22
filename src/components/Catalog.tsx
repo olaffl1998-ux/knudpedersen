@@ -5,6 +5,7 @@ import ModelCard from "./ModelCard";
 import { CompareBar } from "./Compare";
 import type { Model } from "@/data/catalog";
 import { useEn } from "@/lib/useEn";
+import { byPrice } from "@/lib/site";
 import { tr } from "@/lib/i18n";
 
 export type Item = { m: Model; brandName: string; gender: string; size: string | null; material: string; movement: string; dial: string; band: string; order: number };
@@ -72,9 +73,9 @@ export default function Catalog({ items, bandOrder }: { items: Item[]; bandOrder
   const match = (i: Item, skip?: Facet) => FACETS.every((f) => f.key === skip || !sel[f.key].length || sel[f.key].includes(f.get(i) ?? ""));
   const list = useMemo(() => {
     const l = items.filter((i) => match(i));
-    if (sort === "pris-stigende") l.sort((a, b) => a.m.price - b.m.price);
-    if (sort === "pris-faldende") l.sort((a, b) => b.m.price - a.m.price);
-    if (sort === "nyeste") l.sort((a, b) => (b.m.oldId ?? 0) - (a.m.oldId ?? 0));
+    if (sort === "pris-stigende") l.sort((a, b) => byPrice(1)(a.m, b.m));
+    if (sort === "pris-faldende") l.sort((a, b) => byPrice(-1)(a.m, b.m));
+    if (sort === "nyeste") l.sort((a, b) => (b.m.oldId ?? 1e9 + b.order) - (a.m.oldId ?? 1e9 + a.order));
     if (sort === "anbefalet") return mixBrands(l);
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps

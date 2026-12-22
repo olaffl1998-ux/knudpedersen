@@ -103,8 +103,8 @@ function Tal({ d }) {
     d.bookinger && [d.bookinger.uge, "Bookinger de næste 7 dage", "/admin/bookinger", { vis: "uge" }],
     d.bookinger && [d.bookinger.nye, "Nye bookinger, der venter på bekræftelse", "/admin/bookinger", {}, true],
     d.henvendelser && [d.henvendelser.nye, "Nye henvendelser", "/admin/henvendelser", {}, true],
-    d.produkter && [d.produkter.mangler, `Produkter uden billede${d.produkter.medPris ? " eller pris" : ""}`, "/admin/produkter", { vis: "mangler" }, true],
-    d.produkter && [d.produkter.gennemgang, "Produkter, der ikke er gennemgået i 90 dage", "/admin/produkter", { vis: "gennemgang" }],
+    d.produkter && [d.produkter.mangler, `Produkter uden billede${d.produkter.medPris ? " eller pris" : ""}`, "/admin/produkter", { mangler: "noget" }, true],
+    d.produkter && [d.produkter.gennemgang, "Produkter, der ikke er gennemgået i 90 dage", "/admin/produkter", { mangler: "gennemgang" }],
   ].filter(Boolean);
   return (
     <div className={`a-overblik${d.idag ? "" : " a-overblik--en"}`}>

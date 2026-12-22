@@ -1,9 +1,11 @@
 import { JEWELLERY_RAW } from "./jewellery.raw";
+import { ekstra, foelgKatalog, type Ekstra, type Raekke } from "./katalog";
+import { trName } from "@/lib/i18n";
 
 export type JewelleryBrand = { slug: string; name: string; intro: string; website?: string };
-export type Piece = {
+export type Piece = Ekstra & {
   slug: string; brand: string; name: string; ref: string; price: number;
-  image?: string; type: string; metal?: string; oldId: string;
+  image?: string; type: string; metal?: string; oldId: string; nameEn?: string;
 };
 
 export const jewelleryBrandList: JewelleryBrand[] = [
@@ -61,6 +63,14 @@ function parse(): Piece[] {
 }
 
 export const pieces: Piece[] = parse();
+const tilRaekke = (p: Piece): Raekke => ({
+  noegle: `smykke:${p.brand}/${p.slug}`, slug: p.slug, kategori: "smykke", maerke: p.brand, navn: p.name, ref: p.ref, pris: p.price || null, materiale: p.metal ?? null, type: p.type, billeder: p.image ? [{ src: p.image }] : [], gl_id: p.oldId,
+});
+export const pieceFra = (r: Raekke, base = ""): Piece => ({
+  slug: r.slug, brand: r.maerke, name: r.navn, ref: r.ref, price: r.pris ?? 0, oldId: r.gl_id ?? "", type: r.type || "Andet", metal: r.materiale || undefined, ...(r.navn_en ? { nameEn: r.navn_en } : {}), ...ekstra(r, base),
+});
+export const pieceRaekker = foelgKatalog(pieces, (k) => k === "smykke", tilRaekke, pieceFra);
+export const pieceName = (p: Piece, en?: boolean) => (en ? p.nameEn || trName(p.name, true) : p.name);
 export const piecesFor = (brand: string) => pieces.filter((p) => p.brand === brand);
 export const getPiece = (brand: string, slug: string) => pieces.find((p) => p.brand === brand && p.slug === slug);
 export const pieceHref = (p: Piece) => `/smykker/${p.brand}/${p.slug}`;

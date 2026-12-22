@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { HeartButton } from "./Wishlist";
 import { CompareBar, CompareButton } from "./Compare";
 import ProductZoom from "./ProductZoom";
+import { Thumbs, altText } from "./ProductMedia";
+import ProductStatus from "./ProductStatus";
 import { useEn } from "@/lib/useEn";
 import { thumb } from "@/lib/site";
 /**
@@ -18,12 +20,13 @@ export default function WatchDetail({ brand, brandSlug, name, variants, initial,
     const v = variants[sel];
     const subject = `${brand} ${name} ${v.ref}`;
     const gallery = v.gallery && v.gallery.length > 1 ? v.gallery : null;
-    const big = gallery ? gallery[Math.min(shot, gallery.length - 1)] : v.image;
-    const alt = `${brand} ${name}, reference ${v.ref}`;
+    const pic = gallery?.[Math.min(shot, gallery.length - 1)] ?? v.gallery?.[0];
+    const big = gallery ? pic.src : v.image;
+    const alt = altText(pic, `${brand} ${name}, reference ${v.ref}`, en);
     useEffect(() => setShot(0), [sel]);
     // Adressen følger den valgte variant, så den kan deles og bogmærkes
     useEffect(() => {
-        if (window.location.pathname !== v.href) {
+        if (window.location.pathname !== v.href && !window.location.pathname.startsWith("/admin")) {
             window.history.replaceState(window.history.state, "", v.href);
             window.dispatchEvent(new Event("kp-url"));
         }
@@ -34,14 +37,10 @@ export default function WatchDetail({ brand, brandSlug, name, variants, initial,
           {gallery
             ? <img src={big} alt={alt} className="is-on" loading="eager"/>
             : variants.map((x, i) => x.image && (
-            <img key={x.key} src={x.image} alt={i === sel ? `${brand} ${name}, reference ${x.ref}` : ""} aria-hidden={i !== sel} className={i === sel ? "is-on" : ""} loading={i === initial ? "eager" : "lazy"}/>))}
+            <img key={x.key} src={x.image} alt={i === sel ? alt : ""} aria-hidden={i !== sel} className={i === sel ? "is-on" : ""} loading={i === initial ? "eager" : "lazy"}/>))}
           {big && <ProductZoom src={big} alt={alt} en={en}/>}
         </div>
-        {gallery && (<ul className="pdp__thumbs" aria-label={T("Billeder", "Images")}>
-            {gallery.map((g, i) => (<li key={g}><button type="button" aria-current={i === shot || undefined} aria-label={`${T("Billede", "Image")} ${i + 1}`} onClick={() => setShot(i)}>
-                                <img src={g} alt="" loading="lazy"/>
-              </button></li>))}
-          </ul>)}
+        {gallery && <Thumbs images={gallery} shot={shot} onPick={setShot} en={en}/>}
         {variants.length > 1 && (<div className="variants" role="radiogroup" aria-label={T("Vælg rem, lænke eller udførelse", "Choose strap, bracelet or version")}>
             <p className="variants__head"><span>{T("Vælg rem, lænke eller udførelse", "Choose strap, bracelet or version")}</span><b>{v.strap}</b></p>
             <ul>
@@ -58,8 +57,9 @@ export default function WatchDetail({ brand, brandSlug, name, variants, initial,
         <span className="label">{brand}</span>
         <h1>{name}</h1>
         <p className="muted" aria-live="polite">Ref. {v.ref}{v.size && ` · ${v.size}`}</p>
-        {v.desc && <p className="pdp__desc">{v.desc}</p>}
-        <p className="pdp__price" aria-live="polite"><small>{T("Vejledende udsalgspris", "Recommended retail price")}</small><span key={v.key} className="pdp__price-val">{v.price}</span></p>
+        {(v.text || v.desc) && <p className="pdp__desc">{v.text || v.desc}</p>}
+        <p className="pdp__price" aria-live="polite">{!v.onRequest && <small>{T("Vejledende udsalgspris", "Recommended retail price")}</small>}<span key={v.key} className="pdp__price-val">{v.price}</span></p>
+        <ProductStatus status={v.status} en={en}/>
         <div className="btn-row">
           <Link className="btn" href={`${en ? "/en/book" : "/book-tid"}?emne=${encodeURIComponent(subject)}&maerke=${brandSlug}`}>{T("Book tid og prøv uret", "Book an appointment to try it on")}</Link>
           <a className="btn btn--outline" href={`tel:${phoneE164}`}>{T(`Ring ${phone}`, `Call +45 ${phone}`)}</a>
@@ -68,7 +68,7 @@ export default function WatchDetail({ brand, brandSlug, name, variants, initial,
         <p className="pdp__ask"><Link className="link-arrow" href={`${en ? "/en/visit" : "/kontakt"}?emne=${encodeURIComponent(`${brand} ${name}, ref. ${v.ref}`)}&formaal=lager#${en ? "message" : "besked"}`}>{T("Spørg, om uret er i butikken", "Ask if the watch is in the store")}</Link></p>
         <p className="pdp__cmp"><CompareButton key={v.key} id={v.key} label={subject} big/></p>
         <CompareBar />
-        <p className="notice">{en ? `The watch cannot be bought online. The price applies to the watch as shown${variants.length > 1 ? " in the selected version" : ""}. Book an appointment and we will have it ready for you in the store on ${street}.` : `Uret kan ikke købes online. Prisen gælder uret som vist${variants.length > 1 ? " i den valgte udførelse" : ""}. Book en tid, så har vi det klar til dig i butikken på ${street}.`}</p>
+        <p className="notice">{en ? `The watch cannot be bought online. ${v.onRequest ? "" : `The price applies to the watch as shown${variants.length > 1 ? " in the selected version" : ""}. `}Book an appointment and we will have it ready for you in the store on ${street}.` : `Uret kan ikke købes online. ${v.onRequest ? "" : `Prisen gælder uret som vist${variants.length > 1 ? " i den valgte udførelse" : ""}. `}Book en tid, så har vi det klar til dig i butikken på ${street}.`}</p>
         <div className="accordion" style={{ marginTop: 24 }}>
           <details open>
             <summary>{T("Specifikationer", "Specifications")}</summary>

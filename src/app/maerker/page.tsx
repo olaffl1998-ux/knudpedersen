@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Seo";
 import BrandShowcase from "@/components/BrandShowcase";
-import { brandIndex, featuredBrands, gridBrands } from "@/data/brandIndex";
+import { brandIndex } from "@/data/brandIndex";
 
 export const metadata: Metadata = {
   title: "Mærker – ure og smykker hos Knud Pedersen i Aarhus",
@@ -10,10 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default function Brands() {
+  const all = brandIndex();
   return (
     <>
       <div className="container"><Breadcrumbs items={[{ name: "Mærker", href: "/maerker" }]} /></div>
-      <BrandShowcase featured={featuredBrands} grid={gridBrands} total={brandIndex.length} />
+      <BrandShowcase featured={all.filter((b) => b.hero)} grid={all.filter((b) => !b.hero)} total={all.length} />
     </>
   );
 }

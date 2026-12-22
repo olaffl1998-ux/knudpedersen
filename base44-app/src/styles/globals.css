@@ -2192,7 +2192,10 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .pdp__thumbs button { width: 72px; height: 72px; padding: 4px; border: 1px solid var(--line); background: var(--stage); cursor: pointer; }
 .pdp__thumbs button[aria-current] { border-color: var(--ink); }
 .pdp__thumbs img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-.pdp__desc { margin: var(--s2) 0 var(--s4); max-width: 52ch; }
+.pdp__desc { margin: var(--s2) 0 var(--s4); max-width: 52ch; white-space: pre-line; }
+.pdp__status { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s4); font-weight: 500; }
+.pdp__status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ink); }
+.pdp__status.is-in::before { background: var(--ink); }
 .zoom { width: min(92vw, 920px); max-width: none; max-height: 92vh; padding: 0; border: 0; background: var(--white); overflow: hidden; }
 .zoom::backdrop { background: rgba(20, 16, 12, .72); }
 .zoom[open] { animation: zoom-in .25s ease; }

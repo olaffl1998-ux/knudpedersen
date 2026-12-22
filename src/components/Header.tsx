@@ -8,7 +8,7 @@ import { mainNav, business, ROLEX_CLOCK_KEY, rolexClockSrc } from "@/lib/site";
 import { watchCategories, jewelleryCategories } from "@/data/categories";
 import { jewelleryBrandList } from "@/data/jewellery";
 import { nonRolexBrands } from "@/data/catalog";
-import { PENS_DA, PENS_LIVE } from "@/data/pens";
+import { PENS_DA, pensLive } from "@/data/pens";
 import { rolexAssets } from "@/data/rolexAssets";
 import { todayText } from "./OpeningToday";
 import { SearchIcon, HeartIcon } from "./Icons";
@@ -65,7 +65,7 @@ function BridalCard() {
 }
 
 /** Penne og tilbehør ligger under Montblanc i menuen (vises kun, når der er varer) */
-const PensLink = () => (PENS_LIVE ? <Link className="nav-sub" href={PENS_DA}>Penne og tilbehør</Link> : null);
+const PensLink = () => (pensLive() ? <Link className="nav-sub" href={PENS_DA}>Penne og tilbehør</Link> : null);
 
 const col = (title: string, links: { href: string; label: string }[], cls?: string) => (
   <div className={cls}><h2>{title}</h2><ul>{links.map((l) => <li key={l.href + l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul></div>

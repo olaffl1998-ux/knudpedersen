@@ -1,10 +1,11 @@
-import ProductZoom from "@/components/ProductZoom";
+import ProductMedia from "@/components/ProductMedia";
+import ProductStatus, { availability } from "@/components/ProductStatus";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PenCard from "@/components/PenCard";
 import { Breadcrumbs, JsonLd } from "@/components/Seo";
-import { PENS_DA, PENS_LIVE, getPen, penHref, penName, pens, type PenKind } from "@/data/pens";
-import { SITE_URL, business, formatPrice } from "@/lib/site";
+import { PENS_DA, pensLive, getPen, penHref, penName, pens, type PenKind } from "@/data/pens";
+import { SITE_URL, absUrl, business, formatPrice } from "@/lib/site";
 import { L, altFor } from "@/lib/i18n";
 
 /* ---------- Montblanc penne og tilbehør (/maerker/montblanc/penne-og-tilbehoer) ---------- */
@@ -26,7 +27,7 @@ export function pensMeta(en: boolean): Metadata {
       ? "See Montblanc pens and accessories at Knud Pedersen on Skt. Clemens Torv in Aarhus, with recommended retail prices."
       : "Se Montblanc penne og tilbehør hos Knud Pedersen på Skt. Clemens Torv i Aarhus, med vejledende priser.",
     alternates: altFor(PENS_DA, en),
-    ...(PENS_LIVE ? {} : { robots: { index: false, follow: true } }),
+    ...(pensLive() ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
@@ -89,15 +90,14 @@ export function PenView({ slug, en = false }: { slug: string; en?: boolean }) {
     <>
       <div className="container"><Breadcrumbs en={en} items={[...crumbs(en), { name: p.name, href }]} /></div>
       <section className="container pdp">
-        <div className="pdp__media">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {p.image ? <><img src={p.image} alt={subject} fetchPriority="high" /><ProductZoom src={p.image} alt={subject} en={en} /></> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
-        </div>
+        <ProductMedia key={p.slug} image={p.image} images={p.billeder} name={subject} en={en} />
         <div>
           <span className="label">Montblanc</span>
           <h1>{p.name}</h1>
           {p.ref && <p className="muted">{T("Varenr.", "Item no.")} {p.ref}</p>}
+          {(en ? p.tekst?.en : p.tekst?.da) && <p className="pdp__desc">{en ? p.tekst?.en : p.tekst?.da}</p>}
           <p className="pdp__price">{p.price ? <><small>{T("Vejledende udsalgspris", "Recommended retail price")}</small>{formatPrice(p.price)}</> : T("Pris på forespørgsel", "Price on request")}</p>
+          <ProductStatus status={p.status} en={en} />
           <div className="btn-row">
             <Link className="btn" href={`${en ? "/en/book" : "/book-tid"}?emne=${encodeURIComponent(subject)}&formaal=andet`}>{T("Book tid og se varen", "Book an appointment to see it")}</Link>
             <a className="btn btn--outline" href={`tel:${business.phoneE164}`}>{T(`Ring ${business.phone}`, `Call +45 ${business.phone}`)}</a>
@@ -119,9 +119,9 @@ export function PenView({ slug, en = false }: { slug: string; en?: boolean }) {
       )}
       <JsonLd data={{
         "@context": "https://schema.org", "@type": "Product", name: subject, sku: p.ref || undefined,
-        image: p.image ? `${SITE_URL}${p.image}` : undefined, brand: { "@type": "Brand", name: "Montblanc" },
+        image: p.image ? absUrl(p.image) : undefined, brand: { "@type": "Brand", name: "Montblanc" },
         url: `${SITE_URL}${href}`,
-        ...(p.price ? { offers: { "@type": "Offer", priceCurrency: "DKK", price: p.price, availability: "https://schema.org/InStoreOnly", seller: { "@id": `${SITE_URL}/#butik` } } } : {}),
+        ...(p.price ? { offers: { "@type": "Offer", priceCurrency: "DKK", price: p.price, availability: availability(p.status), seller: { "@id": `${SITE_URL}/#butik` } } } : {}),
       }} />
     </>
   );

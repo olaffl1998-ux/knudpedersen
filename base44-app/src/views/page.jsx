@@ -1,10 +1,11 @@
 import { daAlternates } from "@/data/en";
 import Link from "@/lib/next/link";
-import { models } from "@/data/catalog";
+import { modelKey, models } from "@/data/catalog";
+import { iFokus } from "@/data/katalog";
 import { showroomBrands } from "@/data/brands";
 import { rolexAssets } from "@/data/rolexAssets";
 import CampaignHero from "@/components/CampaignHero";
-import FeatureWatch from "@/components/FeatureWatch";
+import FeatureWatch, { focusFrom } from "@/components/FeatureWatch";
 import HomeIntro from "@/components/HomeIntro";
 import HistoryTimeline from "@/components/HistoryTimeline";
 import Reviews from "@/components/Reviews";
@@ -60,9 +61,12 @@ const campaigns = [
     { brand: "Georg Jensen", title: "Sæsonens smykker", href: "/smykker/georg-jensen", desktop: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_2400x1100px-1.w2400.h880.jpg`, mobile: `${T}GJ_AW26_JW_Seasonal-_WS-eCom-banner_640x640px.w640.h640.jpg` },
     { brand: "Gucci", title: "Interlocking G", href: "/maerker/gucci", desktop: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_2400x1100.w2400.h880.jpg`, mobile: `${T}Gucci_GUCCI_INTERLOCKING_BANGLE_640x640.w640.h640.jpg` },
 ];
+/** Håndskrevet tekst til uret i fokus. Andre varer bruger teksten fra admin */
+const FOCUS_TEXT = { "1-66-06-04-22-05": "Saksisk urmageri fra Glashütte. Kom forbi og se det asymmetriske Pano-design og det håndoptrukne urværk på nært hold." };
 export default function Home() {
-    const byRef = (ref) => models.find((m) => m.ref === ref && m.image);
-    const focus = byRef("1-66-06-04-22-05") ?? pick("glashutte-original")[0];
+    // Vælges i admin. Ellers vises Glashütte Original Pano, som siden er bygget med
+    const std = models.find((m) => m.ref === "1-66-06-04-22-05" && m.image) ?? pick("glashutte-original")[0];
+    const focus = focusFrom(iFokus(), FOCUS_TEXT) ?? (std ? focusFrom(`ur:${modelKey(std)}`, FOCUS_TEXT) : null);
     const brandCount = showroomBrands.length;
     return (<>
       {/* 1. Rolex-banner øverst på forsiden (Rolex' krav til officielle forhandlere) */}
@@ -96,7 +100,7 @@ export default function Home() {
       </section>
 
       {/* 4b. Ét ur i fokus */}
-      {focus && <FeatureWatch model={focus} kicker="I fokus" text="Saksisk urmageri fra Glashütte. Kom forbi og se det asymmetriske Pano-design og det håndoptrukne urværk på nært hold."/>}
+      {focus && <FeatureWatch item={focus} kicker="I fokus"/>}
 
       {/* 4c. Mærkernes kampagnebilleder (karrusel med pauseknap) */}
       <CampaignHero slides={campaigns}/>

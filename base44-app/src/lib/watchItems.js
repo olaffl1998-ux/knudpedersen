@@ -9,5 +9,5 @@ export const toItems = (list) => list.map((m, order) => ({
     material: m.specs.Kasse ?? "",
     movement: m.specs["Urværk"] ?? "",
     dial: dialColors[modelKey(m)] ?? "",
-    band: priceBands.find((b) => m.price >= b.min && m.price < b.max).label,
+    band: m.price ? priceBands.find((b) => m.price >= b.min && m.price < b.max).label : "",
 }));

@@ -3,7 +3,8 @@ import { genderOf, getBrand, getModelByKey, getModelsForBrand, modelHref, modelK
 import WatchDetail from "@/components/WatchDetail";
 import ModelCard from "@/components/ModelCard";
 import { Breadcrumbs, JsonLd } from "@/components/Seo";
-import { SITE_URL, business, formatPrice } from "@/lib/site";
+import { availability } from "@/components/ProductStatus";
+import { SITE_URL, absUrl, business, formatPrice, priceText } from "@/lib/site";
 import { L, altFor, tr } from "@/lib/i18n";
 /** Rem/lænke ud fra mærkets referencekode og "Leveres på" */
 function strapLabel(m) {
@@ -67,7 +68,7 @@ function similar(m, n = 4) {
     return out;
 }
 const toVariant = (m, en) => ({
-    key: modelKey(m), href: L(modelHref(m), en), ref: m.ref, image: m.image, price: formatPrice(m.price), size: m.size,
+    key: modelKey(m), href: L(modelHref(m), en), ref: m.ref, image: m.image, price: priceText(m.price, en), onRequest: !m.price, status: m.status, text: en ? m.tekst?.en : m.tekst?.da, gallery: m.billeder, size: m.size,
     strap: tr(strapLabel(m), en), desc: describe(m, en),
     specs: [...Object.entries(m.specs), ...(m.size ? [["Størrelse", m.size]] : [])].map(([k, v]) => [tr(k, en), tr(v, en)]),
 });
@@ -80,8 +81,8 @@ export function watchMeta(slug, en) {
     return {
         title: `${b.name} ${m.name} ${m.ref}${en ? " – watch in Aarhus" : ""}`,
         description: en
-            ? `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. Recommended retail price ${formatPrice(m.price)}. See the watch and book an appointment at Knud Pedersen in Aarhus.`
-            : `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. Vejledende pris ${formatPrice(m.price)}. Se uret og book tid hos Knud Pedersen i Aarhus.`,
+            ? `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. ${m.price ? `Recommended retail price ${formatPrice(m.price)}. ` : ""}See the watch and book an appointment at Knud Pedersen in Aarhus.`
+            : `${b.name} ${m.name}${m.size ? ` ${m.size}` : ""}, ref. ${m.ref}. ${m.price ? `Vejledende pris ${formatPrice(m.price)}. ` : ""}Se uret og book tid hos Knud Pedersen i Aarhus.`,
         openGraph: m.image ? { images: [m.image] } : undefined,
         alternates: altFor(modelHref(m), en),
     };
@@ -127,9 +128,9 @@ export default function WatchView({ slug, en = false }) {
           <ul className="cards">{alike.map((x) => <li key={x.slug}><ModelCard model={x}/></li>)}</ul>
         </section>)}
       <JsonLd data={{
-            "@context": "https://schema.org", "@type": "Product", name: `${b.name} ${m.name}`, sku: m.ref, mpn: m.ref, description: describe(m, en) || undefined,
-            image: m.image ? `${SITE_URL}${m.image}` : undefined, brand: { "@type": "Brand", name: b.name }, url: `${SITE_URL}${L(modelHref(m), en)}`,
-            offers: { "@type": "Offer", priceCurrency: "DKK", price: m.price, availability: "https://schema.org/InStoreOnly", seller: { "@id": `${SITE_URL}/#butik` } },
+            "@context": "https://schema.org", "@type": "Product", name: `${b.name} ${m.name}`, sku: m.ref, mpn: m.ref, description: (en ? m.tekst?.en : m.tekst?.da) || describe(m, en) || undefined,
+            image: m.image ? absUrl(m.image) : undefined, brand: { "@type": "Brand", name: b.name }, url: `${SITE_URL}${L(modelHref(m), en)}`,
+            ...(m.price ? { offers: { "@type": "Offer", priceCurrency: "DKK", price: m.price, availability: availability(m.status), seller: { "@id": `${SITE_URL}/#butik` } } } : {}),
         }}/>
     </>);
 }

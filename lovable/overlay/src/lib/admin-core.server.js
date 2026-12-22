@@ -35,6 +35,11 @@ export async function kald(path, { method = "GET", token, service, body, headers
   try { data = t ? JSON.parse(t) : null; } catch { data = null; }
   return { ok: res.ok, status: res.status, data };
 }
+/** Lægger en fil i billedlageret med brugerens eget login. Navnene er tilfældige, så filen kan gemmes i browseren i et år */
+export async function lager(sti, indhold, type, token) {
+  const { url, pub } = env();
+  return fetch(`${url}/storage/v1/object/${sti}`, { method: "POST", headers: { apikey: pub, Authorization: `Bearer ${token}`, "Content-Type": type, "Cache-Control": "max-age=31536000", "x-upsert": "false" }, body: indhold, signal: AbortSignal.timeout(60_000) });
+}
 export const srv = (fn, args) => kald(`/rest/v1/rpc/${fn}`, { method: "POST", service: true, body: args });
 
 export const claims = (t) => {

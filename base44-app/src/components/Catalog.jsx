@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import ModelCard from "./ModelCard";
 import { CompareBar } from "./Compare";
 import { useEn } from "@/lib/useEn";
+import { byPrice } from "@/lib/site";
 import { tr } from "@/lib/i18n";
 const FACETS = [
     { key: "maerke", label: "Mærke", en: "Brand", get: (i) => i.brandName },
@@ -77,11 +78,11 @@ export default function Catalog({ items, bandOrder }) {
     const list = useMemo(() => {
         const l = items.filter((i) => match(i));
         if (sort === "pris-stigende")
-            l.sort((a, b) => a.m.price - b.m.price);
+            l.sort((a, b) => byPrice(1)(a.m, b.m));
         if (sort === "pris-faldende")
-            l.sort((a, b) => b.m.price - a.m.price);
+            l.sort((a, b) => byPrice(-1)(a.m, b.m));
         if (sort === "nyeste")
-            l.sort((a, b) => (b.m.oldId ?? 0) - (a.m.oldId ?? 0));
+            l.sort((a, b) => (b.m.oldId ?? 1e9 + b.order) - (a.m.oldId ?? 1e9 + a.order));
         if (sort === "anbefalet")
             return mixBrands(l);
         return l;

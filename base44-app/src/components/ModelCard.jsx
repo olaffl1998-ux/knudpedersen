@@ -3,7 +3,7 @@ import Link from "@/lib/next/link";
 import { useEn } from "@/lib/useEn";
 import { L } from "@/lib/i18n";
 import { getBrand, modelHref, modelKey } from "@/data/catalog";
-import { formatPrice, thumb } from "@/lib/site";
+import { priceText, thumb } from "@/lib/site";
 import { HeartButton } from "./Wishlist";
 import { CompareButton } from "./Compare";
 export default function ModelCard({ model, eager }) {
@@ -20,7 +20,7 @@ export default function ModelCard({ model, eager }) {
         <span className="card__brand">{brand.name}</span>
         <Link className="card__name" href={L(modelHref(model), en)}>{model.name}</Link>
         <span className="card__meta">{model.ref}{model.size && ` · ${model.size}`}</span>
-        <span className="card__price"><small>{en ? "Rec. price" : "Vejl. pris"}</small>{formatPrice(model.price)}</span>
+        <span className="card__price">{model.price > 0 && <small>{en ? "Rec. price" : "Vejl. pris"}</small>}{priceText(model.price, en)}</span>
         {!brand.rolex && <CompareButton id={modelKey(model)} label={label}/>}
       </div>
     </article>);

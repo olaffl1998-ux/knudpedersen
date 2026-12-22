@@ -37,11 +37,17 @@ export const mainNav = [
     { href: "/om-os", label: "Om os", key: "om-os", mega: "om-os" },
 ];
 export const formatPrice = (n) => `${n.toLocaleString("da-DK")} kr.`;
+/** 0 = pris på forespørgsel */
+export const priceText = (n, en) => (n ? formatPrice(n) : en ? "Price on request" : "Pris på forespørgsel");
+/** Sorterer efter pris. Varer uden pris står altid til sidst */
+export const byPrice = (retning) => (a, b) => (a.price && b.price ? (a.price - b.price) * retning : (a.price ? 0 : 1) - (b.price ? 0 : 1));
 /** Rolex-uret (Rolex' iframe). Nøglen er den, den nuværende knudpedersen.dk bruger. */
 export const ROLEX_CLOCK_KEY = import.meta.env.VITE_ROLEX_CLOCK_API_KEY || "a3fd140c73bc8f81cc1b8d85379ba066";
 export const rolexClockSrc = (colour = "gold") => `https://static.rolex.com/retailers/clock/?colour=${colour}&apiKey=${ROLEX_CLOCK_KEY}&lang=da`;
+/** Fuld adresse til søgemaskiner. Billeder fra admin har allerede en */
+export const absUrl = (src) => (/^https?:/.test(src) ? src : `${SITE_URL}${src}`);
 /** Lille udgave (480 px) af et produktbillede til lister og kort. Store billeder bruges kun på produktsiden */
-export const thumb = (src) => (src.startsWith("/billeder/shop/") && !src.includes("/shop/s/") ? src.replace("/billeder/shop/", "/billeder/shop/s/") : src);
+export const thumb = (src) => src.includes("/lager/") ? src.replace("_m_", "_s_") : (src.startsWith("/billeder/shop/") && !src.includes("/shop/s/") ? src.replace("/billeder/shop/", "/billeder/shop/s/") : src);
 /**
  * LOGO – skjoldet fra butikkens egen logofil (billede på 138 × 183 px, som Lars sendte 21.12.2026). Tallene er filens forhold.
  * Når den originale SVG-fil kommer: læg den i public/logo/ og ret stierne her. Så skifter logoet i top, menu og bund.

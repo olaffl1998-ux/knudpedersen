@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useEn } from "@/lib/useEn";
-import { L, trName } from "@/lib/i18n";
-import { getJewelleryBrand, pieceHref, type Piece } from "@/data/jewellery";
+import { L } from "@/lib/i18n";
+import { getJewelleryBrand, pieceHref, pieceName, type Piece } from "@/data/jewellery";
 import { formatPrice, thumb } from "@/lib/site";
 import { HeartButton } from "./Wishlist";
 
 export default function PieceCard({ piece }: { piece: Piece }) {
   const brand = getJewelleryBrand(piece.brand)!;
   const en = useEn();
-  const name = trName(piece.name, en);
+  const name = pieceName(piece, en);
   const label = `${brand.name} ${name}`;
   return (
     <article className="card">

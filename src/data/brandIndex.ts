@@ -28,7 +28,7 @@ const productImage = (slug: string) =>
   ?? getModelsForBrand(slug).find((m) => m.image)?.image
   ?? piecesFor(slug).find((p) => p.image)?.image;
 
-const watchBrands: BrandEntry[] = brands.map((b) => {
+const watchBrands = (): BrandEntry[] => brands.map((b) => {
   const watches = getModelsForBrand(b.slug).length;
   const jewels = piecesFor(b.slug).length;
   return {
@@ -41,7 +41,7 @@ const watchBrands: BrandEntry[] = brands.map((b) => {
   };
 });
 
-const onlyJewellery: BrandEntry[] = jewelleryBrandList
+const onlyJewellery = (): BrandEntry[] => jewelleryBrandList
   .filter((j) => !brands.some((b) => b.slug === j.slug))
   .map((j) => ({ slug: j.slug, name: j.name, category: "Smykker", count: piecesFor(j.slug).length, href: `/smykker/${j.slug}`, image: productImage(j.slug) }));
 
@@ -50,9 +50,8 @@ const heroes: Record<string, BrandHero & { note: string }> = {
   tudor: { src: "/billeder/pics/_thumbs/tudor-monarch-mobil.w640.h640.jpg", width: 640, height: 640, alt: "Tudor Monarch", note: "Officiel Tudor-forhandler" },
 };
 
-export const brandIndex: BrandEntry[] = [...watchBrands, ...onlyJewellery].map((b) =>
+/** Beregnes, når siden vises, så antal og billeder følger admin */
+export const brandIndex = (): BrandEntry[] => [...watchBrands(), ...onlyJewellery()].map((b) =>
   heroes[b.slug] ? { ...b, hero: heroes[b.slug], note: heroes[b.slug].note } : b,
 );
 
-export const featuredBrands = brandIndex.filter((b) => b.hero);
-export const gridBrands = brandIndex.filter((b) => !b.hero);

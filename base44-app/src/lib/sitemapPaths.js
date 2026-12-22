@@ -3,7 +3,7 @@ import { collectionSlug, getModelsForBrand, modelHref, models, nonRolexBrands } 
 import { jewelleryCategories, watchCategories } from "@/data/categories";
 import { jewelleryBrandList, pieces } from "@/data/jewellery";
 import { rolexAccessories, rolexCollections, rolexModels } from "@/data/rolex";
-import { PENS_DA, PENS_LIVE, penHref, pens } from "@/data/pens";
+import { PENS_DA, pensLive, penHref, pens } from "@/data/pens";
 import { enPathOf } from "@/lib/i18n";
 /** Alle sider til sitemap.xml. Sider, der findes på begge sprog, får hreflang til hinanden */
 export function sitemapEntries() {
@@ -18,7 +18,7 @@ export function sitemapEntries() {
         ...jewelleryBrandList.map((b) => `/smykker/${b.slug}`),
         ...(MARC_HARIT_LIVE ? ["/smykker/marc-harit"] : []),
         ...pieces.map((p) => `/smykker/${p.brand}/${p.slug}`),
-        ...(PENS_LIVE ? [PENS_DA, ...pens.map(penHref)] : []),
+        ...(pensLive() ? [PENS_DA, ...pens.map(penHref)] : []),
     ];
     const rolex = [
         ...["discover", "watches", "new-watches", "watchmaking", "servicing", "servicing-procedure", "servicing-prices", "world-of-rolex", "knud-pedersen", "contact-aarhus", "accessories"].map((p) => `/rolex/${p}`),

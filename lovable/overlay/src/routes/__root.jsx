@@ -14,7 +14,8 @@ import ScrollFX from "@/components/ScrollFX";
 import { ConsentProvider, ConsentScripts } from "@/components/Consent";
 import { JsonLd, storeJsonLd } from "@/components/Seo";
 import NotFoundPage from "@/views/not-found";
-import { hentTest } from "@/lib/server-fns";
+import { hentKatalog, hentTest } from "@/lib/server-fns";
+import { saetKatalog } from "@/data/katalog";
 import { SHOW_PREVIEW_BANNER, business } from "@/lib/site";
 import globalsCss from "@/styles/globals.css?url";
 import rolexCss from "@/styles/rolex.css?url";
@@ -27,8 +28,15 @@ const ADMIN = /^\/admin(\/|$)/;
 const startetIAdmin = typeof window !== "undefined" && ADMIN.test(window.location.pathname);
 
 export const Route = createRootRoute({
-  beforeLoad: ({ location }) => { if (startetIAdmin && !ADMIN.test(location.pathname)) throw redirect({ href: location.href, reloadDocument: true }); },
-  loader: () => hentTest().catch(() => ({ til: true })),
+  beforeLoad: async ({ location }) => {
+    // På serveren skal varerne være opdateret, før siden regner sin titel ud. Browseren får dem med i siden
+    if (typeof window === "undefined" && !EGEN_RAMME.test(location.pathname)) saetKatalog(await hentKatalog().catch(() => null));
+    if (startetIAdmin && !ADMIN.test(location.pathname)) throw redirect({ href: location.href, reloadDocument: true });
+  },
+  loader: async ({ location }) => {
+    const [test, katalog] = await Promise.all([hentTest().catch(() => ({ til: true })), EGEN_RAMME.test(location.pathname) ? null : hentKatalog().catch(() => null)]);
+    return { ...test, katalog };
+  },
   staleTime: Infinity,
   head: () => ({
     meta: [
@@ -68,7 +76,9 @@ function RootComponent() {
   const admin = useRouterState({ select: (s) => EGEN_RAMME.test(s.location.pathname) });
   // Et link til ny adgangskode, der lander på forsiden, sendes til den rigtige side
   useEffect(() => { if (!admin && window.location.hash.includes("type=recovery")) window.location.replace(`/admin/ny-adgangskode${window.location.hash}`); }, [admin]);
-  const test = Route.useLoaderData()?.til !== false;
+  const data = Route.useLoaderData();
+  saetKatalog(data?.katalog); // før siderne vises, så server og browser viser det samme
+  const test = data?.til !== false;
   if (admin) return <QueryClientProvider client={queryClient}><main id="indhold"><Outlet /></main>{test && <TestBesked />}</QueryClientProvider>;
   return (
     <QueryClientProvider client={queryClient}>

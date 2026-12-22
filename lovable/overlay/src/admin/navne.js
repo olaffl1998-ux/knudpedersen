@@ -25,3 +25,16 @@ export const tid = (t) => (t ? new Intl.DateTimeFormat("da-DK", { day: "numeric"
 export const dag = (d, kort) => (/^\d{4}-\d{2}-\d{2}/.test(d || "") ? new Intl.DateTimeFormat("da-DK", kort ? { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" } : { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d.slice(0, 10) + "T12:00:00Z")) : d || "");
 export const idag = () => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date());
 export const antal = (n, en, flere) => `${n} ${n === 1 ? en : flere}`;
+
+/* ---- Produkter ---- */
+export const KATEGORIER = [["ur", "Ure"], ["smykke", "Smykker"], ["pen", "Penne"], ["tilbehoer", "Tilbehør"]];
+export const STATUSSER = ["I butikken", "Kan skaffes", "Spørg butikken", "Udgået"];
+export const SYNLIGHEDER = ["Kladde", "Offentliggjort", "Arkiveret"];
+export const TYPER = ["Ringe", "Øreringe", "Halskæder", "Armbånd", "Manchetknapper", "Andet"];
+export const FELTNAVNE = {
+  kategori: "Kategori", maerke: "Mærke", navn: "Model", navn_en: "Model (engelsk)", ref: "Reference", pris: "Pris", stoerrelse: "Størrelse", materiale: "Materiale", urvaerk: "Urværk", vandtaethed: "Vandtæthed", leveres_paa: "Leveres på",
+  kollektion: "Kollektion", skive: "Skive", type: "Type", tekst_da: "Beskrivelse (dansk)", tekst_en: "Beskrivelse (engelsk)", billeder: "Billeder", status: "Status", synlighed: "Synlighed", gennemgaaet: "Sidst gennemgået", i_fokus: "I fokus",
+};
+export const kr = (n) => (n ? `${Number(n).toLocaleString("da-DK")} kr.` : "Pris på forespørgsel");
+/** Sådan vises en værdi i historikken og i importens forhåndsvisning */
+export const feltvaerdi = (k, v) => (k === "pris" ? kr(v) : v === null || v === undefined || v === "" ? "tom" : k === "billeder" ? antal(v.length, "billede", "billeder") : k === "kategori" ? KATEGORIER.find((x) => x[0] === v)?.[1] ?? v : k === "gennemgaaet" ? tid(v) : String(v));

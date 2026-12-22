@@ -31,6 +31,9 @@ async function kraevAdgang() {
 /** Er testtilstand slået til? Styrer den faste besked på siderne med formularer */
 export const hentTest = createServerFn({ method: "GET" }).handler(async () => { const { tilstand } = await import("./testside.server"); return { til: (await tilstand()).til }; });
 
+/** Det, der er ændret i admin siden flytningen: rettede, nye og skjulte varer */
+export const hentKatalog = createServerFn({ method: "GET" }).handler(async () => { await kraevAdgang(); return (await import("./katalog.server")).katalog(); });
+
 /** Booking, kontakt og Rolex-formularer. Alle felter kontrolleres her og igen i databasen, og kun serveren kan gemme */
 export const submitInquiry = createServerFn({ method: "POST" })
   .validator(z.record(z.string().max(60), z.unknown()))

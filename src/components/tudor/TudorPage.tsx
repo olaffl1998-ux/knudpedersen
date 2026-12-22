@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Catalog from "@/components/Catalog";
 import { Breadcrumbs } from "@/components/Seo";
+import { byPrice as sortPrice, priceText } from "@/lib/site";
 import { collectionSlug, getModelsForBrand, modelHref, priceBands } from "@/data/catalog";
 import { tudorCentury, tudorDefaultTone, tudorFamilyCover, tudorFamilyText, tudorFamilyTone, tudorFeaturedRefs, tudorSlides, tudorStyles } from "@/data/tudor";
 import { business, formatPrice } from "@/lib/site";
@@ -12,6 +13,8 @@ import { L, tr } from "@/lib/i18n";
 const FONT = "/fonts/archivo-wdth-wght-75-100-600-900.css";
 
 const Arrow = () => <svg className="td-arrow" viewBox="0 0 22 10" width="22" height="10" aria-hidden="true"><path d="M0 5h8M14 5h8M11 1.5L14.5 5 11 8.5 7.5 5z" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg>;
+
+const byPriceUp = sortPrice(1);
 
 // Godkendes mod Tudors Retailer Guidelines før lancering (spørg jeres Tudor-kontakt): billeder, video, skrift og layout.
 export default function TudorPage({ en = false }: { en?: boolean }) {
@@ -47,7 +50,7 @@ export default function TudorPage({ en = false }: { en?: boolean }) {
                 <img src={m.image} alt={`Tudor ${m.name}, ${m.ref}`} loading={k < 4 ? "eager" : "lazy"} />
                 <span className="td-feat__text">
                   <strong>Tudor {m.name}</strong>
-                  <span>{m.size}{m.size && " · "}{formatPrice(m.price)}</span>
+                  <span>{m.size}{m.size && " · "}{priceText(m.price, en)}</span>
                   <em><Arrow />{T("Se uret", "See the watch")}</em>
                 </span>
               </Link>
@@ -64,7 +67,7 @@ export default function TudorPage({ en = false }: { en?: boolean }) {
         <TudorRail label={T("Tudors kollektioner", "Tudor collections")}>
           {families.map((f) => {
             const g = byPrice.filter((m) => m.collection === f);
-            const cover = (tudorFamilyCover[f] && byRef(tudorFamilyCover[f])) || [...g].sort((a, b) => a.price - b.price)[0];
+            const cover = (tudorFamilyCover[f] && byRef(tudorFamilyCover[f])) || [...g].sort(byPriceUp)[0];
             return (
               <li key={f}>
                 <Link className="td-famcard" href={`${base}/tudor/${collectionSlug(f)}`}>

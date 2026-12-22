@@ -15,6 +15,7 @@ const MENU = [
   ["/admin", "Forside", () => true],
   ["/admin/bookinger", "Bookinger", (m) => m.maaSeBookinger, "nyeBookinger"],
   ["/admin/henvendelser", "Henvendelser", (m) => m.maaSeHenvendelser, "nyeHenvendelser"],
+  ["/admin/produkter", "Produkter", (m) => kan(m, "produkter")],
   ["/admin/brugere", "Brugere og adgang", (m) => kan(m, "brugere")],
   ["/admin/testtilstand", "Testtilstand", (m) => m.fuld],
   ["/admin/log", "Log", (m) => kan(m, "log")],

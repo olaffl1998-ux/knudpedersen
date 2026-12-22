@@ -3,11 +3,11 @@ import Catalog from "@/components/Catalog";
 import { Breadcrumbs } from "@/components/Seo";
 import { collectionSlug, getModelsForBrand, modelHref, priceBands, type Brand } from "@/data/catalog";
 import type { BrandMediaBlock, BrandStyle } from "@/data/brandStyles";
-import { business, formatPrice, thumb } from "@/lib/site";
+import { business, formatPrice, priceText, thumb } from "@/lib/site";
 import { toItems } from "@/lib/watchItems";
 import { TudorRail, TudorVideoEl } from "@/components/tudor/TudorClient";
 import { L, tr } from "@/lib/i18n";
-import { PENS_DA, PENS_LIVE, penHref, penName, pens } from "@/data/pens";
+import { PENS_DA, pensLive, penHref, penName, pens } from "@/data/pens";
 
 /** Billede eller film fra mærket. Toppen hentes med det samme, resten når man nærmer sig */
 export function Media({ m, top }: { m: BrandMediaBlock; top?: boolean }) {
@@ -79,7 +79,7 @@ export default function BrandStylePage({ b, s, en = false }: { b: Brand; s: Bran
                   <span className="bs-card__text">
                     {m.collection && m.collection !== m.name && <small>{m.collection}</small>}
                     <strong>{m.name}{m.name === m.collection && ` ${m.ref}`}</strong>
-                    <span>{m.size}{m.size && " · "}{formatPrice(m.price)}</span>
+                    <span>{m.size}{m.size && " · "}{priceText(m.price, en)}</span>
                   </span>
                 </Link>
               </li>
@@ -134,7 +134,7 @@ export default function BrandStylePage({ b, s, en = false }: { b: Brand; s: Bran
         </section>
       )}
 
-      {b.slug === "montblanc" && PENS_LIVE && (
+      {b.slug === "montblanc" && pensLive() && (
         <section className="bs-feat" id="penne">
           <div className="bs-head">
             <h2 className="bs-h2">{T("Penne og tilbehør", "Pens and accessories")}</h2>

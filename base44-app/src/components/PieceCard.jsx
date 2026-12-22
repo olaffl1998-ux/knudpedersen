@@ -1,14 +1,14 @@
 "use client";
 import Link from "@/lib/next/link";
 import { useEn } from "@/lib/useEn";
-import { L, trName } from "@/lib/i18n";
-import { getJewelleryBrand, pieceHref } from "@/data/jewellery";
+import { L } from "@/lib/i18n";
+import { getJewelleryBrand, pieceHref, pieceName } from "@/data/jewellery";
 import { formatPrice, thumb } from "@/lib/site";
 import { HeartButton } from "./Wishlist";
 export default function PieceCard({ piece }) {
     const brand = getJewelleryBrand(piece.brand);
     const en = useEn();
-    const name = trName(piece.name, en);
+    const name = pieceName(piece, en);
     const label = `${brand.name} ${name}`;
     return (<article className="card">
       <div className="card__media">

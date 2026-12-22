@@ -1,6 +1,7 @@
-import ProductZoom from "@/components/ProductZoom";
+import ProductMedia from "@/components/ProductMedia";
+import ProductStatus, { availability } from "@/components/ProductStatus";
 import Link from "@/lib/next/link";
-import { getJewelleryBrand, getPiece, jewelleryBrandList, pieceHref, pieceTypes, pieces, piecesFor } from "@/data/jewellery";
+import { getJewelleryBrand, getPiece, pieceName, jewelleryBrandList, pieceHref, pieceTypes, pieces, piecesFor } from "@/data/jewellery";
 import PieceCard from "@/components/PieceCard";
 import JewelleryFilter from "@/components/JewelleryFilter";
 import { Breadcrumbs, JsonLd } from "@/components/Seo";
@@ -9,8 +10,8 @@ import { jewelleryMedia } from "@/data/brandMedia";
 import JewelleryStylePage from "@/components/brand/JewelleryStylePage";
 import { jewelleryStyles } from "@/data/brandStyles";
 import { getJewelleryCategory, jewelleryCategories, piecesOfType } from "@/data/categories";
-import { MARC_HARIT_LIVE, SITE_URL, business, formatPrice } from "@/lib/site";
-import { L, altFor, tr, trName } from "@/lib/i18n";
+import { MARC_HARIT_LIVE, SITE_URL, absUrl, business, formatPrice } from "@/lib/site";
+import { L, altFor, tr } from "@/lib/i18n";
 /* ---------- Smykkemærker og smykketyper (/smykker/<mærke eller type>) ---------- */
 // Samme adresseniveau rummer både mærker (/smykker/marselis) og typer (/smykker/ringe)
 export const jewelleryParams = () => [...jewelleryBrandList.map((b) => ({ brand: b.slug })), ...jewelleryCategories.map((c) => ({ brand: c.slug })), ...(MARC_HARIT_LIVE ? [{ brand: "marc-harit" }] : [])];
@@ -120,7 +121,7 @@ export function pieceMeta(brand, piece, en) {
     const b = getJewelleryBrand(brand);
     if (!p0 || !b)
         return {};
-    const p = { ...p0, name: trName(p0.name, en) };
+    const p = { ...p0, name: pieceName(p0, en) };
     return {
         title: `${b.name} ${p.name}${p.ref ? ` ${p.ref}` : ""}${en ? " – jewellery in Aarhus" : ""}`,
         description: en
@@ -133,7 +134,7 @@ export function pieceMeta(brand, piece, en) {
 export function PieceView({ brand, piece, en = false }) {
     const p0 = getPiece(brand, piece);
     const b = getJewelleryBrand(brand);
-    const p = { ...p0, name: trName(p0.name, en) };
+    const p = { ...p0, name: pieceName(p0, en) };
     const T = (da, e) => (en ? e : da);
     const related = piecesFor(b.slug).filter((x) => x.type === p0.type && x.slug !== p0.slug).slice(0, 4);
     const subject = `${b.name} ${p.name}${p.ref ? ` ${p.ref}` : ""}`;
@@ -141,14 +142,14 @@ export function PieceView({ brand, piece, en = false }) {
     return (<>
       <div className="container"><Breadcrumbs en={en} items={[{ name: T("Smykker", "Jewellery"), href: L("/smykker", en) }, { name: b.name, href: L(`/smykker/${b.slug}`, en) }, { name: p.name, href }]}/></div>
       <section className="container pdp">
-        <div className="pdp__media">
-                    {p.image ? <><img src={p.image} alt={subject} fetchPriority="high"/><ProductZoom src={p.image} alt={subject} en={en}/></> : <div className="ph" aria-hidden="true">{T("[Produktbillede]", "[Product image]")}</div>}
-        </div>
+        <ProductMedia key={p.slug} image={p.image} images={p.billeder} name={subject} en={en}/>
         <div>
           <span className="label">{b.name}</span>
           <h1>{p.name}</h1>
           {p.ref && <p className="muted">{T("Varenr.", "Item no.")} {p.ref}</p>}
+          {(en ? p.tekst?.en : p.tekst?.da) && <p className="pdp__desc">{en ? p.tekst?.en : p.tekst?.da}</p>}
           <p className="pdp__price">{p.price ? <><small>{T("Vejledende udsalgspris", "Recommended retail price")}</small>{formatPrice(p.price)}</> : T("Pris på forespørgsel", "Price on request")}</p>
+          <ProductStatus status={p.status} en={en}/>
           <div className="btn-row">
             <Link className="btn" href={`${en ? "/en/book" : "/book-tid"}?emne=${encodeURIComponent(subject)}&formaal=smykker`}>{T("Book tid og se smykket", "Book an appointment to see it")}</Link>
             <a className="btn btn--outline" href={`tel:${business.phoneE164}`}>{T(`Ring ${business.phone}`, `Call +45 ${business.phone}`)}</a>
@@ -169,9 +170,9 @@ export function PieceView({ brand, piece, en = false }) {
         </section>)}
       <JsonLd data={{
             "@context": "https://schema.org", "@type": "Product", name: subject, sku: p.ref || undefined,
-            image: p.image ? `${SITE_URL}${p.image}` : undefined, brand: { "@type": "Brand", name: b.name },
+            image: p.image ? absUrl(p.image) : undefined, brand: { "@type": "Brand", name: b.name },
             url: `${SITE_URL}${href}`,
-            ...(p.price ? { offers: { "@type": "Offer", priceCurrency: "DKK", price: p.price, availability: "https://schema.org/InStoreOnly", seller: { "@id": `${SITE_URL}/#butik` } } } : {}),
+            ...(p.price ? { offers: { "@type": "Offer", priceCurrency: "DKK", price: p.price, availability: availability(p.status), seller: { "@id": `${SITE_URL}/#butik` } } } : {}),
         }}/>
     </>);
 }
