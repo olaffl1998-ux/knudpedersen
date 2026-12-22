@@ -45,6 +45,12 @@ do $$ declare foer int; r jsonb; begin
   if (r->>'efter')::int <> foer then raise exception 'Antallet af bookinger passer ikke'; end if;
   insert into public.kp_indstillinger (noegle, vaerdi) values ('bookinger_samlet', r);
 end $$;
+-- Personalet kan oprette en booking kun med telefon, og en anonymiseret kunde har ingen e-mail. Den gamle regel krævede altid en e-mail. Kundens egne formularer kontrolleres stadig i funktionerne
+do $$ declare c text; begin
+  for c in select conname from pg_constraint where conrelid = 'public.henvendelser'::regclass and contype = 'c' and pg_get_constraintdef(oid) ~ '\memail\M' and conname <> 'henvendelser_email_ok' loop execute format('alter table public.henvendelser drop constraint %I', c); end loop;
+end $$;
+alter table public.henvendelser drop constraint if exists henvendelser_email_ok;
+alter table public.henvendelser add constraint henvendelser_email_ok check (email is not null and length(email) <= 200);
 alter table public.henvendelser drop constraint if exists henvendelser_booking_ok;
 alter table public.henvendelser add constraint henvendelser_booking_ok check (mode <> 'Booking' or (status in ('Ny','Bekræftet','Gennemført','Aflyst','Udeblevet') and (kilde is null or kilde in ('Butik','Rolex','Personale'))));
 
