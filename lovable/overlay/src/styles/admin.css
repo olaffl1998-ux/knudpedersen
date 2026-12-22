@@ -41,6 +41,39 @@
 .a-velkommen h1 { margin-bottom: 4px; }
 .a-velkommen p { margin: 0; }
 .a-venter { display: grid; place-items: center; min-height: 40vh; }
+/* forsiden: "I dag" står først på mobil og til venstre på skærme med plads */
+.a-velkommen__rolle { font-size: .6em; color: var(--grey); white-space: nowrap; }
+.a-velkommen .a-aabent { margin-top: 6px; font-size: 14px; color: var(--grey); max-width: 90ch; }
+.a-venter--lav { min-height: 260px; }
+.a-overblik { display: grid; gap: 20px; margin-bottom: 28px; }
+.a-overblik > * { min-width: 0; }
+.a-overblik .a-kort { margin: 0; }
+.a-tal-kort { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.a-tal-kort li { display: grid; }
+.a-tal-kort a { display: grid; grid-template-columns: minmax(64px, auto) 1fr; align-items: center; gap: 4px 16px; padding: 14px 16px; background: var(--white); border: 1px solid var(--line); border-left: 3px solid var(--line); color: var(--ink); text-decoration: none; line-height: 1.35; }
+.a-tal-kort a:hover { background: #fbf6ee; border-color: var(--a-guld); color: var(--ink); }
+.a-tal-kort a.er-ny { border-left-color: var(--a-guld); }
+.a-tal-kort b { font-family: var(--font-display); font-size: 44px; font-weight: 400; line-height: 1; font-variant-numeric: lining-nums; }
+.a-idag ol { list-style: none; margin: 0; padding: 0; }
+.a-idag li a { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.a-idag li a:hover { background: #fbf6ee; }
+.a-idag time { font-size: 18px; font-variant-numeric: tabular-nums lining-nums; }
+.a-idag b { font-weight: 500; }
+.a-idag span { overflow-wrap: anywhere; }
+.a-genveje { margin-bottom: 28px; }
+.a-overblik__fejl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.a-overblik__fejl p { margin: 0; }
+@media (max-width: 559px) { .a-genveje .a-knap { flex: 1 1 100%; } }
+@media (min-width: 620px) {
+  .a-tal-kort { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .a-tal-kort a { grid-template-columns: none; align-content: start; gap: 10px; padding: 20px; min-height: 136px; border-left-width: 1px; border-top: 3px solid var(--line); }
+  .a-tal-kort a.er-ny { border-left-color: var(--line); border-top-color: var(--a-guld); }
+  .a-tal-kort b { font-size: 56px; }
+}
+@media (min-width: 1180px) { .a-overblik:not(.a-overblik--en) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+.a-raekker .a-produkter__knap .a-besked { margin: 8px 0 0; }
+.a-produkter__knap .a-knap { min-height: 44px; padding: 8px 16px; }
+@media (max-width: 759px) { .a-raekker .a-produkter__knap { grid-column: 1 / -1; } }
 /* felter og knapper */
 .a-felt { display: grid; gap: 6px; margin-bottom: 16px; align-content: start; }
 .a-felt label { font-size: 14px; font-weight: 500; }
@@ -79,8 +112,9 @@
 .a-liste b, .a-raekker b { font-weight: 500; }
 .a-raekker { background: var(--white); border: 1px solid var(--line); }
 .a-raekker li + li { border-top: 1px solid var(--line); }
-.a-raekker li > * { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; width: 100%; min-height: 72px; padding: 12px 16px; text-align: left; text-decoration: none; background: none; border: 0; color: inherit; cursor: pointer; }
-.a-raekker li > *:hover { background: #fbf6ee; color: inherit; }
+.a-raekker li > * { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; width: 100%; min-height: 72px; padding: 12px 16px; text-align: left; text-decoration: none; background: none; border: 0; color: inherit; }
+.a-raekker li > *:not(div) { cursor: pointer; }
+.a-raekker li > *:not(div):hover { background: #fbf6ee; color: inherit; }
 .a-raekker span { overflow-wrap: anywhere; }
 .a-raekker li > * > :nth-child(2) { grid-row: 2; grid-column: 1; }
 .a-raekker li > * > :nth-child(2) small { display: inline; margin-left: 8px; }

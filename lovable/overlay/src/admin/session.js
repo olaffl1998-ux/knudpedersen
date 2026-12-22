@@ -22,6 +22,15 @@ export async function hvemErJeg() {
   if (m.adgang) { gemt = m; hentet = Date.now(); }
   return m;
 }
+/** Spørger igen med det samme. false, hvis der ikke er forbindelse, og så beholdes det, vi ved */
+export async function opdaterMig() {
+  try {
+    const m = await hentMig();
+    if (m.adgang) { gemt = m; hentet = Date.now(); return true; }
+    if (!m.fejl) { gemt = null; window.location.assign("/admin/login"); }
+  } catch { /* uden forbindelse */ }
+  return false;
+}
 export async function kraevLogin() {
   const mig = await hvemErJeg();
   if (mig.adgang) return { mig };

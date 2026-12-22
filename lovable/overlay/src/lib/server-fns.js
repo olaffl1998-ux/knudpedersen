@@ -46,6 +46,7 @@ export const submitInquiry = createServerFn({ method: "POST" })
       r = await c.kald("/rest/v1/henvendelser", { method: "POST", service: true, body: { ...rec, status: "Ny" }, headers: { Prefer: "return=minimal" } });
       if (r.ok) return { ok: true };
     }
+    if (!r.ok) await c.noterFejl(`formular: ${rec.mode}`, r.data?.code || r.status);
     if (!r.ok) throw new Error(`Henvendelsen kunne ikke gemmes (${r.status})`);
     return { ok: true, kort };
   });
@@ -60,6 +61,7 @@ export const subscribeNewsletter = createServerFn({ method: "POST" })
     if (await tooMany(c)) throw new Error("For mange tilmeldinger. Prøv igen om lidt.");
     const r = await c.kald("/rest/v1/nyhedsbrev", { method: "POST", service: true, body: { email, consent: true }, headers: { Prefer: "return=minimal" } });
     // 409: e-mailen er allerede tilmeldt, og det er fint
+    if (!r.ok && r.status !== 409) await c.noterFejl("formular: nyhedsbrev", r.data?.code || r.status);
     if (!r.ok && r.status !== 409) throw new Error(`Tilmeldingen kunne ikke gemmes (${r.status})`);
     return { ok: true };
   });

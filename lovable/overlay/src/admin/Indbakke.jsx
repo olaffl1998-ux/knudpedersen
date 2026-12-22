@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { adminKald, eksporter } from "@/lib/admin-fns";
 import { dag, idag, tid } from "./navne";
 import { glemMig, kan } from "./session";
@@ -10,10 +10,11 @@ const omraade = (x) => `${x.mode === "Booking" ? "bookinger" : "henvendelser"}_$
 const kl = (t) => (t ? `kl. ${t.replace(":", ".")}` : "");
 
 /** Bookinger og henvendelser. Databasen sender kun de rækker, rollen må se */
-export default function Indbakke({ type, mig, raekker }) {
+const PERIODE = { idag: "Bookinger i dag", uge: "Bookinger de næste 7 dage" };
+export default function Indbakke({ type, mig, raekker, periode, aabn }) {
   const booking = type === "Booking";
-  const [filter, setFilter] = useState("Ny");
-  const [valgt, setValgt] = useState(null);
+  const [filter, setFilter] = useState(periode ? "Alle" : "Ny");
+  const [valgt, setValgt] = useState(() => raekker.find((x) => x.id === aabn) ?? null);
   const eks = useHandling();
   if (!(booking ? mig.maaSeBookinger : mig.maaSeHenvendelser)) return <Ingen />;
   const o = booking ? "bookinger" : "henvendelser";
@@ -25,10 +26,10 @@ export default function Indbakke({ type, mig, raekker }) {
   });
   return (
     <>
-      <div className="a-top"><h1>{booking ? "Bookinger" : "Henvendelser"}</h1>{maaEks && <GemKnap type="button" className="a-knap a-knap--let" venter={eks.venter} tekst="Henter …" onClick={hent}>Eksportér til Excel</GemKnap>}</div>
+      <div className="a-top"><h1>{PERIODE[periode] ?? (booking ? "Bookinger" : "Henvendelser")}</h1>{periode ? <Link to="/admin/bookinger" className="a-knap a-knap--let">Se alle bookinger</Link> : maaEks && <GemKnap type="button" className="a-knap a-knap--let" venter={eks.venter} tekst="Henter …" onClick={hent}>Eksportér til Excel</GemKnap>}</div>
       <Besked status={eks.status} />
-      <div className="a-filtre" role="group" aria-label="Vis status">{[...STATUS[type], "Alle"].map((s) => <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)}>{s} <span>{s === "Alle" ? raekker.length : raekker.filter((x) => x.status === s).length}</span></button>)}</div>
-      {vis.length === 0 ? <p className="a-kort a-tom">{filter === "Ny" ? "Du er helt ajour." : "Der er ingen at vise."}</p> : (
+      <div className="a-filtre" role="group" aria-label="Vis status">{[...STATUS[type].filter((s) => !periode || s !== "Aflyst"), "Alle"].map((s) => <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)}>{s} <span>{s === "Alle" ? raekker.length : raekker.filter((x) => x.status === s).length}</span></button>)}</div>
+      {vis.length === 0 ? <p className="a-kort a-tom">{filter === "Ny" && !periode ? "Du er helt ajour." : "Der er ingen at vise."}</p> : (
         <ul className="a-raekker">{vis.map((x) => (
           <li key={x.id}><button type="button" onClick={() => setValgt(x)}>
             <span><b>{x.name}</b><small>{[x.purpose || x.subject, x.brand].filter(Boolean).join(" · ") || "Uden emne"}</small></span>

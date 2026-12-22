@@ -221,9 +221,44 @@ export const adminKald = createServerFn({ method: "POST" })
   .validator(z.object({ fn: z.enum(TILLADT), args: z.record(z.string(), z.union([z.string().max(5000), z.number(), z.boolean(), z.null()])).default({}) }))
   .handler(async ({ data }) => (await core()).rpc(data.fn, data.args));
 
+/** periode: "idag" eller "uge" (de næste 7 dage) giver netop de bookinger, forsiden har talt */
 export const hentHenvendelser = createServerFn({ method: "GET" })
-  .validator(z.object({ type: z.enum(["Booking", "Besked"]) }))
-  .handler(async ({ data }) => (await core()).hent(`henvendelser?select=id,created_at,mode,name,email,phone,purpose,variant,date,time,subject,brand,message,status,note,bekraeftet&mode=eq.${data.type}&order=created_at.desc&limit=300`));
+  .validator(z.object({ type: z.enum(["Booking", "Besked"]), periode: z.enum(["idag", "uge"]).optional() }))
+  .handler(async ({ data }) => {
+    const { addDays, dkNow, isoDate } = await import("@/data/hours");
+    const n = dkNow(), u = addDays(n.y, n.m, n.d, 7), i = isoDate(n.y, n.m, n.d);
+    const kun = !data.periode ? "&order=created_at.desc" : `${data.periode === "idag" ? `&date=eq.${i}` : `&date=gt.${i}&date=lte.${isoDate(u.y, u.m, u.d)}`}&status=neq.Aflyst&order=date.asc,time.asc`;
+    return (await core()).hent(`henvendelser?select=id,created_at,mode,name,email,phone,purpose,variant,date,time,subject,brand,message,status,note,bekraeftet&mode=eq.${data.type}${kun}&limit=300`);
+  });
+
+/** Tallene til forsiden. Databasen sender kun det, rollen må se, og produkterne tælles her */
+export const hentOverblik = createServerFn({ method: "GET" }).handler(async () => {
+  const r = await (await core()).rpc("adm_overblik");
+  if (!r.ok) return r;
+  const { gennemgaaet, maaPris, ...d } = r.data;
+  if (!gennemgaaet) return { ok: true, data: d };
+  const { alleProdukter, produktTal } = await import("./admin-produkter.server");
+  return { ok: true, data: { ...d, produkter: produktTal(alleProdukter(), gennemgaaet, maaPris) } };
+});
+/** Produkter, der mangler noget eller ikke er gennemgået i 90 dage */
+export const hentProdukter = createServerFn({ method: "GET" })
+  .validator(z.object({ vis: z.enum(["mangler", "gennemgang"]) }))
+  .handler(async ({ data }) => {
+    const c = await core();
+    const m = await c.mig();
+    if (!m.adgang || !m.rettigheder.includes("produkter.se")) return { ok: false, fejl: m.fejl || "Du har ikke adgang til produkter." };
+    const g = await c.hent("kp_produkt_gennemgang?select=produkt_id,gennemgaaet&limit=5000");
+    if (!g.ok) return g;
+    const { alleProdukter, produktListe } = await import("./admin-produkter.server");
+    return { ok: true, data: produktListe(alleProdukter(), g.data, data.vis, m.rettigheder.includes("priser.se")) };
+  });
+export const produktGennemgaaet = createServerFn({ method: "POST" })
+  .validator(z.object({ id: z.string().max(200) }))
+  .handler(async ({ data }) => {
+    const { alleProdukter } = await import("./admin-produkter.server");
+    if (!alleProdukter().some((p) => p.id === data.id)) return { ok: false, fejl: "Produktet findes ikke længere." };
+    return (await core()).rpc("adm_produkt_gennemgaaet", { p_id: data.id });
+  });
 
 export const eksporter = createServerFn({ method: "POST" })
   .validator(z.object({ type: z.enum(["Booking", "Besked"]) }))

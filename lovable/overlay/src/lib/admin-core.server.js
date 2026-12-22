@@ -3,7 +3,7 @@ import { deleteCookie, getCookie, getRequestHeader, setCookie, setResponseHeader
 /**
  * ADMIN – kun på serveren. Loginet ligger i httpOnly-cookies, som browserens kode ikke kan læse.
  * Alle opslag sker med brugerens eget login, så databasens egne regler (row level security) altid gælder.
- * Service-nøglen bruges kun til fire ting: login-spærring, oprettelse fra en invitation, og de offentlige formularer/besøgskort.
+ * Service-nøglen bruges kun til login-spærring, oprettelse fra en invitation, de offentlige formularer/besøgskort og tælling af fejl.
  */
 const A = "__Host-kp-a";
 const R = "__Host-kp-r";
@@ -90,15 +90,17 @@ export async function rpc(fn, args = {}) {
   if (!t) return { ok: false, logind: true, fejl: "Du er logget ud. Log ind igen." };
   aktiv();
   const r = await kald(`/rest/v1/rpc/${fn}`, { method: "POST", token: t, body: args });
-  return svar(r);
+  return svar(r, fn);
 }
 export async function hent(path) {
   const t = await token();
   if (!t) return { ok: false, logind: true, fejl: "Du er logget ud. Log ind igen." };
   aktiv();
-  return svar(await kald(`/rest/v1/${path}`, { token: t }));
+  return svar(await kald(`/rest/v1/${path}`, { token: t }), path.split("?")[0]);
 }
-function svar(r) {
+/** Tæller en fejl til forsidens "System". Kun sted og fejlkode gemmes, aldrig kundeoplysninger */
+export const noterFejl = (sted, kode) => srv("srv_fejl", { p_sted: sted, p_kode: String(kode ?? "") }).catch(() => null);
+async function svar(r, sted) {
   if (r.ok) return { ok: true, data: r.data };
   const m = r.data?.message || "";
   if (m === "BEKRAEFT_LOGIN") return { ok: false, bekraeft: true, fejl: "Bekræft dit login for at fortsætte." };
@@ -107,6 +109,7 @@ function svar(r) {
   if ((r.data?.code === "42501" && !/permission denied|row-level/i.test(m)) || r.data?.code === "P0001") return { ok: false, fejl: m };
   if (r.data?.code === "42501") return { ok: false, fejl: "Du har ikke adgang til det." };
   console.error("admin-kald fejlede", r.status, r.data?.code);
+  await noterFejl(`admin: ${sted}`, r.data?.code || r.status);
   return { ok: false, fejl: FEJL };
 }
 
