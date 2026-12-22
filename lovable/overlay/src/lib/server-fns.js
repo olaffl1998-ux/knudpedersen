@@ -20,9 +20,14 @@ async function tooMany(c) {
 }
 /** Ledige tider til begge bookingforløb. Databasen fjerner optagede tider, spærringer og tider, der ligger for tæt på */
 export async function ledige(maaneder) {
-  await (await import("./indhold.server")).friskeTider();
-  const r = await (await core()).srv("srv_ledige", { p_dage: openDays(maaneder) });
-  return r.ok ? r.data : null;
+  const c = await core();
+  try {
+    await (await import("./indhold.server")).friskeTider();
+    const r = await c.srv("srv_ledige", { p_dage: openDays(maaneder) });
+    if (r.ok) return r.data;
+    await c.noterFejl("ledige tider", r.data?.code || r.status);
+  } catch (e) { await c.noterFejl("ledige tider", String(e?.message || e).slice(0, 80)); }
+  return null;
 }
 
 /** Testsiden er lukket for andre end inviterede. Det gælder også, når nogen kalder serveren uden om siderne */

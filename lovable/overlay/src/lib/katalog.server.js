@@ -21,13 +21,13 @@ export function forskel(db, faste, base) {
   return { b: base, r, n, s: db.skjult, f: db.fokus ?? null };
 }
 
-let gemt = null, hentet = 0, igang = null;
+let gemt = null, hentet = 0;
 const FRISK = 15_000;
 /** Kan databasen ikke svare, vises de sidst kendte varer eller den faste kopi */
 export async function katalog() {
   if (gemt && Date.now() - hentet < FRISK) return gemt;
-  igang ??= hentNyt().finally(() => { igang = null; });
-  return igang;
+  // Hver forespørgsel henter selv. På serveren må to forespørgsler ikke vente på det samme kald: afbryder den første kunde, hænger de andre
+  return hentNyt();
 }
 async function hentNyt() {
   const r = await Promise.race([

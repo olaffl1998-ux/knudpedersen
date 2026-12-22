@@ -1,14 +1,12 @@
 import { fastIndhold, saetIndhold } from "@/data/indhold";
 import { hash, kald, srv } from "./admin-core.server";
 
-let gemt = null, hentet = 0, igang = null;
+let gemt = null, hentet = 0;
 const FRISK = 15_000;
 /** Det offentliggjorte indhold. Kan databasen ikke svare, vises det sidst kendte eller den faste kopi */
 export async function indhold() {
-  if (!gemt || Date.now() - hentet >= FRISK) {
-    igang ??= hentNyt().finally(() => { igang = null; });
-    await igang;
-  }
+  // Hver forespørgsel henter selv. På serveren må to forespørgsler ikke vente på det samme kald: afbryder den første kunde, hænger de andre
+  if (!gemt || Date.now() - hentet >= FRISK) await hentNyt();
   saetIndhold(gemt);
   return gemt;
 }
