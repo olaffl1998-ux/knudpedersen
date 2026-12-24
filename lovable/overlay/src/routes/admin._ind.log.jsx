@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { HOEJTID } from "@/admin/aendring";
 import { handlingsnavn, omraadenavn, rollenavn, tid } from "@/admin/navne";
 import { kan } from "@/admin/session";
 import { Besked, GemKnap, Ingen, data, side, useHandling } from "@/admin/ui";
@@ -12,10 +13,10 @@ export const Route = createFileRoute("/admin/_ind/log")({
   ...side,
   component: Log,
 });
-const NAVN = { bruger: "Bruger", rolle: "Rolle", fra: "Fra", til: "Til", email: "E-mail", slutdato: "Slutdato", antal: "Antal", type: "Type", status: "Status", id: "Nr.", session: "Login-nr." };
+const NAVN = { bruger: "Bruger", rolle: "Rolle", fra: "Fra", til: "Til", email: "E-mail", slutdato: "Slutdato", antal: "Antal", type: "Type", status: "Status", id: "Nr.", session: "Login-nr.", foer: "Før", efter: "Nu" };
 function detaljer(d) {
   const { ret, tilladt, ...r } = d || {};
-  const l = Object.entries(r).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${NAVN[k] ?? k}: ${["rolle", "fra", "til"].includes(k) ? rollenavn(v) : v}`);
+  const l = Object.entries(r).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${NAVN[k] ?? k}: ${["rolle", "fra", "til"].includes(k) ? rollenavn(v) : HOEJTID[v] ?? v}`);
   if (ret) { const [o, h] = ret.split("."); l.push(`${omraadenavn(o)}: ${handlingsnavn(h).toLowerCase()} ${tilladt ? "tilladt" : "ikke tilladt"}`); }
   return l.join(" · ");
 }

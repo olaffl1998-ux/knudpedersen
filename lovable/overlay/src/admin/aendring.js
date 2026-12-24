@@ -7,7 +7,7 @@ const DAGE = ["Søndag", "Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "L�
 const TYPE = Object.fromEntries(Object.entries(TYPER).map(([t, x]) => [x.omraade ?? "historie", t]));
 const tiden = (t) => (t?.a && t?.l ? `${fmtTime(t.a)}–${fmtTime(t.l)}` : "lukket");
 const erDato = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
-const LOG = { bruger: "Bruger", rolle: "Rolle", fra: "Fra", til: "Til", email: "E-mail", slutdato: "Slutdato", antal: "Antal", type: "Type", status: "Status", grund: "Begrundelse", nyhedsbrev: "Tilmeldinger til nyhedsbrev", foer: "Før", maaneder: "Måneder", navn: "Navn" };
+const LOG = { bruger: "Bruger", rolle: "Rolle", fra: "Fra", til: "Til", email: "E-mail", slutdato: "Slutdato", antal: "Antal", type: "Type", status: "Status", grund: "Begrundelse", nyhedsbrev: "Tilmeldinger til nyhedsbrev", foer: "Før", efter: "Nu", maaneder: "Måneder", navn: "Navn" };
 const ANDRE = { dato: "Dato", tid: "Tid", status: "Status", kilde: "Kilde", ansvarlig: "Ansvarlig", grund: "Grund", fra: "Fra", til: "Til", i_fokus: "Produkt", antal: "Antal", raekkefoelge: "Rækkefølge", varighed: "Varighed", pause: "Pause", samtidige: "Samtidige bookinger", butik_mail: "Butikkens e-mail", personale: "Personale", formaal: "Formål" };
 const almindelig = (v) => (v === null || v === undefined || v === "" ? "tom" : typeof v === "boolean" ? (v ? "ja" : "nej") : Array.isArray(v) ? v.map(almindelig).join(", ") : typeof v === "object" ? Object.entries(v).map(([k, x]) => `${ANDRE[k] ?? k}: ${almindelig(x)}`).join(", ") : erDato(v) ? visDato(v) : /^\d{2}:\d{2}$/.test(v) ? visTid(v) : String(v));
 
@@ -26,10 +26,11 @@ export function forskelle(omraade, emne, foer, efter) {
   if (TYPE[omraade] && emne !== "raekke") return TYPER[TYPE[omraade]].felter.filter(([k]) => alle.includes(k)).map(([k, navn, x]) => [k, navn.replace(" (valgfrit)", ""), ...[foer, efter].map((d) => (x.type === "billede" ? (d?.[k] ? "billede" : "intet billede") : almindelig(d?.[k])))]).map(([k, n, a, b]) => (a === "billede" && b === "billede" ? [k, n, "det tidligere billede", "et andet billede"] : [k, n, a, b]));
   return alle.map((k) => [k, ANDRE[k] ?? k, almindelig(foer?.[k]), almindelig(efter?.[k])]);
 }
+export const HOEJTID = { fra: "slukket", auto: "følger kalenderen", jul: "jul", nytaar: "nytår", valentin: "Valentinsdag", paaske: "påske" };
 /** Linjer fra loggen (adgang, testtilstand, eksport, persondata) */
 export function logDetaljer(d) {
   const { ret, tilladt, id, booking, ...r } = d || {};
-  const l = Object.entries(r).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${LOG[k] ?? k}: ${["rolle", "fra", "til"].includes(k) ? rollenavn(v) : erDato(v) ? visDato(v) : v}`);
+  const l = Object.entries(r).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${LOG[k] ?? k}: ${["rolle", "fra", "til"].includes(k) ? rollenavn(v) : erDato(v) ? visDato(v) : HOEJTID[v] ?? v}`);
   if (ret) { const [o, h] = ret.split("."); l.push(`${omraadenavn(o)}: ${handlingsnavn(h).toLowerCase()} ${tilladt ? "tilladt" : "ikke tilladt"}`); }
   return l.join(" · ");
 }

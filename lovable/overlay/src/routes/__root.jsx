@@ -17,6 +17,7 @@ import NotFoundPage from "@/views/not-found";
 import { hentIndhold, hentKatalog, hentNyeste, hentTest } from "@/lib/server-fns";
 import { saetKatalog } from "@/data/katalog";
 import { saetIndhold } from "@/data/indhold";
+import Hoejtid from "@/hoejtid/Hoejtid";
 import TopBesked from "@/components/TopBesked";
 import { SHOW_PREVIEW_BANNER, business } from "@/lib/site";
 import globalsCss from "@/styles/globals.css?url";
@@ -131,6 +132,7 @@ function RootComponent() {
         <ConsentScripts />
         <Reveal />
         <ScrollFX />
+        <Hoejtid valg={data?.indhold?.hoejtid} />
       </ConsentProvider>
       <JsonLd data={storeJsonLd()} />
     </QueryClientProvider>

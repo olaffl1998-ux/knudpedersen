@@ -237,7 +237,7 @@ export const tagImodInvitation = createServerFn({ method: "POST" })
   });
 
 /** De handlinger, admin må kalde i databasen. Databasen kontrollerer rettigheden igen i hver enkelt */
-const TILLADT = ["adm_brugere", "adm_inviter", "adm_invitation_fortryd", "adm_skift_rolle", "adm_saet_rettighed", "adm_saet_slutdato", "adm_saet_aktiv", "adm_log_ud_alle", "adm_nulstil_tofaktor", "adm_fjern_bruger", "adm_log", "adm_henvendelse_gem", "adm_henvendelse_slet", "adm_set_velkommen", "adm_besked_laest", "adm_testtilstand", "adm_testtilstand_saet", "adm_testside_kode", "adm_testadresse"];
+const TILLADT = ["adm_brugere", "adm_inviter", "adm_invitation_fortryd", "adm_skift_rolle", "adm_saet_rettighed", "adm_saet_slutdato", "adm_saet_aktiv", "adm_log_ud_alle", "adm_nulstil_tofaktor", "adm_fjern_bruger", "adm_log", "adm_henvendelse_gem", "adm_henvendelse_slet", "adm_set_velkommen", "adm_besked_laest", "adm_testtilstand", "adm_testtilstand_saet", "adm_testside_kode", "adm_testadresse", "adm_hoejtid"];
 export const adminKald = createServerFn({ method: "POST" })
   .validator(z.object({ fn: z.enum(TILLADT), args: z.record(z.string(), z.union([z.string().max(5000), z.number(), z.boolean(), z.null()])).default({}) }))
   .handler(async ({ data }) => (await core()).rpc(data.fn, data.args));

@@ -27,6 +27,7 @@ const MENU = [
     ["/admin/produkter", "Produkter", (m) => kan(m, "produkter")],
     ["/admin/aabningstider", "Åbningstider", (m) => kan(m, "aabningstider")],
     ["/admin/indhold", "Indhold", (m) => ["topbesked", "medarbejdere", "servicepriser", "nyheder", "kampagner"].some((o) => kan(m, o))],
+    ["/admin/hoejtid", "Højtidseffekter", (m) => kan(m, "teknik")],
   ]],
   ["Indsigt", [
     ["/admin/statistik", "Statistik", (m) => kan(m, "statistik")],

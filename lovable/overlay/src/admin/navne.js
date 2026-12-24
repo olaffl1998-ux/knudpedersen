@@ -16,7 +16,7 @@ export const OMRAADER = [
   ["nyhedsbrev", "Nyhedsbrev"], ["nyheder", "Nyheder"], ["i_fokus", "I fokus"], ["kampagner", "Kampagnebannere"], ["aabningstider", "Faste åbningstider"], ["saerlige_tider", "Særlige åbningstider"], ["topbesked", "Besked øverst på siden"], ["medarbejdere", "Medarbejderprofiler"], ["medarbejdertekster", "Medarbejdertekster"], ["servicepriser", "Servicepriser"], ["statistik", "Statistik"],
 ];
 export const HANDLINGER = [["se", "Se"], ["opret", "Opret"], ["rediger", "Rediger"], ["offentliggoer", "Offentliggør"], ["eksporter", "Eksportér"], ["slet", "Slet"]];
-export const omraadenavn = (o) => OMRAADER.find((x) => x[0] === o)?.[1] ?? ({ brugere: "Brugere", login: "Login", eksport: "Eksport", testtilstand: "Testtilstand", moeder: "Mødetider", persondata: "Persondata", bookinger: "Bookinger", henvendelser: "Henvendelser", historie: "Historien", indhold: "Indhold" })[o] ?? o ?? "";
+export const omraadenavn = (o) => OMRAADER.find((x) => x[0] === o)?.[1] ?? ({ brugere: "Brugere", login: "Login", eksport: "Eksport", testtilstand: "Testtilstand", hoejtid: "Højtidseffekter", moeder: "Mødetider", persondata: "Persondata", bookinger: "Bookinger", henvendelser: "Henvendelser", historie: "Historien", indhold: "Indhold" })[o] ?? o ?? "";
 export const handlingsnavn = (h) => HANDLINGER.find((x) => x[0] === h)?.[1] ?? h;
 
 const TZ = "Europe/Copenhagen";

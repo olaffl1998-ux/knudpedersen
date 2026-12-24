@@ -23,6 +23,9 @@ export const fjernIndhold = createServerFn({ method: "POST" }).validator(En).han
 export const sletIndhold = createServerFn({ method: "POST" }).validator(En).handler(({ data: d }) => gem("adm_indhold_slet", { p_id: d.id, p_version: d.version }));
 export const flytIndhold = createServerFn({ method: "POST" }).validator(z.object({ type, ids: z.array(id).min(1).max(200) })).handler(({ data: d }) => gem("adm_indhold_raekke", { p_type: d.type, p_ids: d.ids }));
 
+/** Højtidseffekt på hjemmesiden (kun Digital Arkitekt) */
+export const gemHoejtid = createServerFn({ method: "POST" }).validator(z.object({ valg: z.enum(["fra", "auto", "jul", "nytaar", "valentin", "paaske"]) })).handler(({ data: d }) => gem("adm_hoejtid_saet", { p_valg: d.valg }));
+
 const Tid = z.object({ a: z.string().max(5), l: z.string().max(5) }).nullable();
 export const hentTider = createServerFn({ method: "GET" }).handler(async () => (await core()).rpc("adm_tider"));
 export const gemUge = createServerFn({ method: "POST" }).validator(z.object({ uge: z.array(Tid).length(7), version, alligevel: z.boolean() }))
