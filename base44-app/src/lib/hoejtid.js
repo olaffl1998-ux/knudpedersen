@@ -24,8 +24,8 @@ export function effekt(valg, dag = idag()) {
         return valg;
     return valg === "auto" ? HOEJTIDER.find((t) => periode(t, dag)[0] <= dag) ?? null : null;
 }
-export const STANDARD = { lag: true, fej: true, frost: true, lys: true, guldstoev: true, fyrvaerkeri: true, nedtaelling: true, grene: true, aeg: false };
-export const TIL_TEMA = { jul: ["lag", "fej", "frost", "lys"], nytaar: ["guldstoev", "fyrvaerkeri", "nedtaelling"], valentin: [], paaske: ["grene", "aeg"] };
+export const STANDARD = { guldstoev: true, fyrvaerkeri: true, nedtaelling: true, grene: true, aeg: false };
+export const TIL_TEMA = { jul: [], nytaar: ["guldstoev", "fyrvaerkeri", "nedtaelling"], valentin: [], paaske: ["grene", "aeg"] };
 export const effekter = (e) => ({ ...STANDARD, ...e });
 /** Næste nytår i dansk tid (midnat er kl. 23 i UTC). Null, når der er mere end en måned til */
 export function nytaarOm(nu = Date.now()) {

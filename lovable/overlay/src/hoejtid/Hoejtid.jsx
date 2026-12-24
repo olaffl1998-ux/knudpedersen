@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useRouterState } from "@tanstack/react-router";
 import { effekt, effekter } from "@/lib/hoejtid";
 import css from "@/styles/hoejtid.css?url";
@@ -14,14 +13,15 @@ const gem = (n, v) => { try { if (v) localStorage.setItem(n, v); else localStora
 /** Højtidseffekterne på hjemmesiden. Vælges af Digital Arkitekt i /admin/hoejtid. vis = forhåndsvisning i admin: { sti, rolig } */
 export default function Hoejtid({ valg, til, vis: proeve }) {
   const rigtig = useRouterState({ select: (s) => s.location.pathname }), sti = (proeve?.sti ?? rigtig).replace(/(.)\/$/, "$1");
-  const [type, setType] = useState(null), [rolig, setRolig] = useState(null), [stop, setStop] = useState(false), [rude, setRude] = useState(null), [hilsen, setHilsen] = useState(null);
+  const [type, setType] = useState(null), [rolig, setRolig] = useState(null), [stop, setStop] = useState(false), [hilsen, setHilsen] = useState(null);
   const laerred = useRef(null), motor = useRef(null);
   // Datoen og den besøgendes valg kendes først i browseren
   useEffect(() => {
     const t = effekt(valg), m = window.matchMedia("(prefers-reduced-motion: reduce)"), f = () => setRolig(m.matches);
     setType(t); setStop(!proeve && laes(HUSK) === t); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f);
   }, [valg, !proeve]);
-  const vis = type && !UDEN.test(sti) ? type : null, til1 = vis && !stop && rolig !== null, side = SIDE[sti] ?? null, en = /^\/en(\/|$)/.test(sti), e = effekter(til), noegle = JSON.stringify(e);
+  // Ved mindre bevægelse falder intet. Kun påskens grene, græs og æg bliver, og de står stille
+  const vis = type && !UDEN.test(sti) && (!rolig || type === "paaske") ? type : null, til1 = vis && !stop && rolig !== null, side = SIDE[sti] ?? null, en = /^\/en(\/|$)/.test(sti), e = effekter(til), noegle = JSON.stringify(e);
   useEffect(() => { const h = document.documentElement; if (vis && !stop) h.dataset.hoejtid = vis; return () => { delete h.dataset.hoejtid; }; }, [vis, stop]);
   const paaAeg = (hvor) => {
     const l = new Set((laes(AEG) || "").split(",").filter(Boolean)); l.add(hvor); gem(AEG, [...l].join()); const n = l.size;
@@ -36,8 +36,6 @@ export default function Hoejtid({ valg, til, vis: proeve }) {
     return () => { vaek = true; m?.slut(); motor.current = null; window.removeEventListener("kp-midnat", midnat); };
   }, [til1, vis, noegle, rolig, en]);
   useEffect(() => { motor.current?.side(side); }, [side, sti]);
-  // Mindre bevægelse: frosten står stille på ruden og fjernes med en knap
-  useEffect(() => { setRude(til1 && rolig && vis === "jul" && e.frost && side === "forside" ? document.querySelector("main .fx__media") : null); }, [til1, rolig, vis, noegle, side]);
   useEffect(() => { if (!hilsen) return; const u = setTimeout(() => setHilsen(null), 5000); return () => clearTimeout(u); }, [hilsen]);
   if (!vis) return null;
   const tekst = stop ? (en ? "Turn effects on" : "Slå effekter til") : en ? "Turn effects off" : "Slå effekter fra";
@@ -46,7 +44,6 @@ export default function Hoejtid({ valg, til, vis: proeve }) {
       <link rel="stylesheet" href={css} precedence="default" />
       {til1 && <canvas ref={laerred} key={`${vis}${rolig}`} className="ht-laerred" aria-hidden="true" />}
       {hilsen && <p key={hilsen.nr} className="ht-hilsen" aria-hidden="true">{hilsen.tekst}</p>}
-      {rude && createPortal(<button type="button" className="ht-frost" onClick={() => { motor.current?.fjernFrost(); setRude(null); }}>{en ? "Remove the frost" : "Fjern frosten"}</button>, rude)}
       <button type="button" className="ht-knap" onClick={() => { gem(HUSK, stop ? null : vis); setStop(!stop); }} aria-label={tekst} title={tekst}><Ikon type={vis} stop={stop} /></button>
     </>
   );

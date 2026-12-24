@@ -27,9 +27,9 @@ export function effekt(valg: string | null | undefined, dag = idag()): Hoejtid |
 }
 
 /** Effekterne i hvert tema, som Digital Arkitekt kan slå til og fra. De skjulte guldæg er slået fra, indtil nogen vælger dem */
-export type Effekt = "lag" | "fej" | "frost" | "lys" | "guldstoev" | "fyrvaerkeri" | "nedtaelling" | "grene" | "aeg";
-export const STANDARD: Record<Effekt, boolean> = { lag: true, fej: true, frost: true, lys: true, guldstoev: true, fyrvaerkeri: true, nedtaelling: true, grene: true, aeg: false };
-export const TIL_TEMA: Record<Hoejtid, Effekt[]> = { jul: ["lag", "fej", "frost", "lys"], nytaar: ["guldstoev", "fyrvaerkeri", "nedtaelling"], valentin: [], paaske: ["grene", "aeg"] };
+export type Effekt = "guldstoev" | "fyrvaerkeri" | "nedtaelling" | "grene" | "aeg";
+export const STANDARD: Record<Effekt, boolean> = { guldstoev: true, fyrvaerkeri: true, nedtaelling: true, grene: true, aeg: false };
+export const TIL_TEMA: Record<Hoejtid, Effekt[]> = { jul: [], nytaar: ["guldstoev", "fyrvaerkeri", "nedtaelling"], valentin: [], paaske: ["grene", "aeg"] };
 export const effekter = (e?: Partial<Record<Effekt, boolean>> | null): Record<Effekt, boolean> => ({ ...STANDARD, ...e });
 
 /** Næste nytår i dansk tid (midnat er kl. 23 i UTC). Null, når der er mere end en måned til */
