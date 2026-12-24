@@ -44,20 +44,24 @@ const lavPensler = () => Array.from({ length: 5 }, () => { const c = document.cr
 /** knap: tekst på knappen ved mindre bevægelse, hvor isen ellers står stille */
 export function lavFrost(vaert, { tekst, knap, rolig }) {
   const boks = document.createElement("div"); boks.className = "ht-is"; boks.setAttribute("aria-hidden", "true"); vaert.append(boks);
-  let is = null, laves = null, slut = false, ur = 0, k = null;
+  let is = null, laves = null, slut = false, vist = false, visY = 0, rulT = -1e9, ur = 0, venter = 0, k = null;
   const pause = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(() => f({ timeRemaining: () => 6 }), 30);
-  const fjern = () => { if (slut) return; slut = true; clearTimeout(ur); io.disconnect(); io2.disconnect(); boks.classList.add("er-vaek"); k?.remove(); setTimeout(() => boks.remove(), rolig ? 0 : TONER * 1000); };
+  const fjern = (smelt) => { if (slut) return; slut = true; clearTimeout(ur); clearTimeout(venter); window.removeEventListener("scroll", rul); if (smelt === true) boks.classList.add("er-smeltet"); else boks.classList.add("er-vaek"); io.disconnect(); io2.disconnect(); k?.remove(); setTimeout(() => boks.remove(), rolig ? 0 : TONER * 1000); };
   const faerdig = (r) => {
     is = r; r.c.className = "ht-is__rude"; boks.append(r.c);
     if (!rolig) {
       const h = document.createElement("span"); h.className = "ht-is__tekst"; h.textContent = tekst; boks.append(h);
       for (let i = 0; i < 9; i++) { const f = glimt(6).c, langs = rnd(4, 94), ud = rnd(2, 7), s = i % 4; f.className = "ht-is__glimt"; f.style.cssText = `width:20px;height:20px;animation-delay:${rnd(0, 2.4)}s;left:${[langs, langs, ud, 97 - ud][s]}%;top:${[ud, 95 - ud, langs, langs][s]}%`; boks.append(f); }
     } else { k = document.createElement("button"); k.type = "button"; k.className = "ht-frost"; k.textContent = knap; k.addEventListener("click", fjern); vaert.append(k); }
-    requestAnimationFrame(() => boks.classList.add("er-klar")); taend();
+    if (rolig) boks.classList.add("er-klar"); taend();
   };
   const arbejd = (d) => { if (slut) return; const t = performance.now(), maks = Math.max(3, Math.min(8, d.timeRemaining())); for (let n = laves.next(); ; n = laves.next()) { if (n.done) { faerdig(n.value); return; } if (performance.now() - t > maks) { pause(arbejd); return; } } };
-  // Isen laves, når ruden er halvanden skærm væk. De 6 sekunder tælles, fra det meste af den er på skærmen
-  let godtSynlig = false; const taend = () => { if (is && godtSynlig && !ur && !rolig) ur = setTimeout(fjern, (FROST_VAEK - TONER) * 1000); };
+  // Isen laves, når ruden er halvanden skærm væk. Den kommer frem, når man står stille ved billedet, og smelter, så snart man ruller videre
+  let godtSynlig = false; const taend = () => {
+    clearTimeout(venter); if (!is || !godtSynlig || vist || rolig || slut) return; const ro = performance.now() - rulT; if (ro < 250) { venter = setTimeout(taend, 260 - ro); return; }
+    vist = true; visY = window.scrollY; boks.classList.add("er-klar"); ur = setTimeout(fjern, (FROST_VAEK - TONER) * 1000);
+  };
+  const rul = () => { rulT = performance.now(); if (!vist) taend(); else if (Math.abs(window.scrollY - visY) > 24) fjern(true); }; if (!rolig) window.addEventListener("scroll", rul, { passive: true });
   const io = new IntersectionObserver(([e]) => {
     const r = e.boundingClientRect; if (!laves && r.width && e.isIntersecting) { laves = rim(r.width, r.height); pause(arbejd); }
   }, { rootMargin: "150% 0px", threshold: 0 });
@@ -67,12 +71,12 @@ export function lavFrost(vaert, { tekst, knap, rolig }) {
     vaert, synlig: false,
     /** Tørrer fra (x0, y0) til (x1, y1) i skærmens koordinater. Sandt, når musen eller fingeren er på ruden */
     toer(x0, y0, x1, y1) {
-      if (slut || !is || rolig) return false; const f = vaert.getBoundingClientRect(); if (x1 < f.left - PENSEL || x1 > f.right + PENSEL || y1 < f.top - PENSEL || y1 > f.bottom + PENSEL) return false;
+      if (!vist || slut || rolig) return false; const f = vaert.getBoundingClientRect(); if (x1 < f.left - PENSEL || x1 > f.right + PENSEL || y1 < f.top - PENSEL || y1 > f.bottom + PENSEL) return false;
       pensler ??= lavPensler(); const sx = is.c.width / is.p / f.width, sy = is.c.height / is.p / f.height; is.x.globalCompositeOperation = "destination-out"; const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 9));
       for (let i = 1; i <= n; i++) is.x.drawImage(pensler[i % 5], (x0 + ((x1 - x0) * i) / n - f.left) * sx - PENSEL, (y0 + ((y1 - y0) * i) / n - f.top) * sy - PENSEL);
       is.x.globalCompositeOperation = "source-over"; boks.classList.add("er-roert"); return true;
     },
-    slut() { slut = true; clearTimeout(ur); io.disconnect(); io2.disconnect(); boks.remove(); k?.remove(); },
+    slut() { slut = true; clearTimeout(ur); clearTimeout(venter); window.removeEventListener("scroll", rul); io.disconnect(); io2.disconnect(); boks.remove(); k?.remove(); },
   };
   io.observe(vaert); io2.observe(vaert); return F;
 }

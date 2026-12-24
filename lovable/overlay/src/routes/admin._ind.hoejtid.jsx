@@ -25,9 +25,9 @@ const VALG = [
   ["paaske", "Påske", "Kronblade, der daler, og græs med påskeæg på sidefoden."],
 ];
 const TEKST = {
-  lag: "Et tyndt lag bygges op på kort, header, knapper og sidefod.",
+  lag: "Et tyndt lag bygges op på kort, I fokus og sidefod.",
   fej: "Sneen fejes af med musen eller fingeren og vokser igen.",
-  frost: "Rim på billedet i I fokus, som kan tørres væk. Forsvinder selv efter 6 sekunder.",
+  frost: "Rim på billedet i I fokus, som kan tørres væk. Forsvinder selv efter 6 sekunder, og når man ruller videre.",
   lys: "En svag glød bag skjoldet, når der rulles meget langsomt.",
   guldstoev: "Et svagt drys efter musen på forsiden. Ikke på mobil.",
   fyrvaerkeri: "I baggrunden og ved tryk på nytårshilsenen.",

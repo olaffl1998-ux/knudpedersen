@@ -42,7 +42,7 @@ export default function Hoejtid({ valg, til, vis: proeve }) {
   return (
     <>
       <link rel="stylesheet" href={css} precedence="default" />
-      {til1 && <canvas ref={laerred} key={`${vis}${rolig}`} className="ht-laerred" aria-hidden="true" />}
+      {til1 && <div ref={laerred} key={`${vis}${rolig}`} className="ht-laerred" aria-hidden="true" />}
       {hilsen && <p key={hilsen.nr} className="ht-hilsen" aria-hidden="true">{hilsen.tekst}</p>}
       <button type="button" className="ht-knap" onClick={() => { gem(HUSK, stop ? null : vis); setStop(!stop); }} aria-label={tekst} title={tekst}><Ikon type={vis} stop={stop} /></button>
     </>
