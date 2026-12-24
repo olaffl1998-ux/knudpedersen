@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin/_ind/log")({
   ...side,
   component: Log,
 });
-const NAVN = { bruger: "Bruger", rolle: "Rolle", fra: "Fra", til: "Til", email: "E-mail", slutdato: "Slutdato", antal: "Antal", type: "Type", status: "Status", id: "Nr.", session: "Login-nr.", foer: "Før", efter: "Nu" };
+const NAVN = { bruger: "Bruger", rolle: "Rolle", fra: "Fra", til: "Til", email: "E-mail", slutdato: "Slutdato", antal: "Antal", type: "Type", status: "Status", id: "Nr.", session: "Login-nr.", foer: "Før", efter: "Nu", effekt: "Effekt" };
 function detaljer(d) {
   const { ret, tilladt, ...r } = d || {};
   const l = Object.entries(r).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${NAVN[k] ?? k}: ${["rolle", "fra", "til"].includes(k) ? rollenavn(v) : HOEJTID[v] ?? v}`);

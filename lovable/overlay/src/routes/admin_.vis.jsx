@@ -22,7 +22,7 @@ function Vis() {
     (async () => {
       let d = null;
       try { d = JSON.parse(sessionStorage.getItem("kp-vis")); } catch { /* ingen data */ }
-      if (d?.tider || d?.type) {
+      if (d?.tider || d?.type || d?.hoejtid) {
         vaelgEn(en);
         const [{ default: VisIndhold }, nu] = await Promise.all([import("@/admin/VisIndhold"), hentIndhold().catch(() => null)]);
         if (aktiv) setSide(() => () => <VisIndhold d={d} nu={nu} en={en} />);

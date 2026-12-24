@@ -22,6 +22,8 @@ const billede = (v) => (s(v).startsWith("lager/") ? `${nu?.b ?? ""}/storage/v1/o
 /** Bannere fylder hele skærmen og bruger den store udgave, når billedet er mindst 1.600 px bredt */
 const stort = (v) => (Number(s(v).match(/_m_(\d+)\./)?.[1]) >= 1600 ? billede(s(v).replace("_m_", "_z_")) : billede(v));
 const liste = (t) => nu?.l?.[t] ?? [];
+/** Højtidstemaet, der er valgt i admin, og hvilke af dets effekter der er slået til eller fra */
+export const hoejtid = () => ({ valg: nu?.hoejtid ?? "fra", e: nu?.hoejtid_e ?? null });
 export const topbesked = (en) => { const r = nu?.besked; return r ? { id: s(r.id), tekst: sprog(r, "tekst", en), dansk: en && !s(r.tekst_en) } : null; };
 export const medarbejdere = (en) => liste("medarbejder").map((r) => ({ id: r.id, navn: s(r.navn), foto: billede(r.billede), rolle: sprog(r, "rolle", en), tekst: sprog(r, "tekst", en) }));
 export const servicepriser = (en) => liste("servicepris").map((r) => ({ id: r.id, navn: sprog(r, "navn", en), note: sprog(r, "note", en), fra: Number(r.fra) }));

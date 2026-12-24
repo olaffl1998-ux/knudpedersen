@@ -6,6 +6,7 @@ import { enAlternates, enJewellery, enWatchBrands } from "@/data/en";
 import VisitBlock from "@/components/en/VisitBlock";
 import { showroomBrands } from "@/data/brands";
 import HomeIntro from "@/components/HomeIntro";
+import Nytaar from "@/components/Nytaar";
 import HistoryTimeline from "@/components/HistoryTimeline";
 import Reviews from "@/components/Reviews";
 import Social from "@/components/Social";
@@ -37,6 +38,7 @@ export default function HomeEn() {
       </section>
 
       <HomeIntro en/>
+      <Nytaar en/>
 
       <section className="ed-intro ed-welcome">
         <div className="container">

@@ -7,10 +7,11 @@
  */
 import { saetTider, type Tider } from "./hours";
 import { HISTORY, type Chapter } from "./history";
+import type { Effekt } from "@/lib/hoejtid";
 import { KAMPAGNER } from "./kampagner";
 
 type R = { id: string } & Record<string, string | number | null | undefined>;
-export type Indhold = { v: string; b: string; startet?: boolean; tider?: Tider | null; besked?: R | null; l?: Record<string, R[] | undefined> };
+export type Indhold = { v: string; b: string; startet?: boolean; tider?: Tider | null; besked?: R | null; hoejtid?: string; hoejtid_e?: Partial<Record<Effekt, boolean>> | null; l?: Record<string, R[] | undefined> };
 export type Medarbejder = { id: string; navn: string; foto: string; rolle: string; tekst: string };
 export type ServicePris = { id: string; navn: string; note: string; fra: number };
 export type Nyhed = { id: string; titel: string; dato: string; tekst: string; billede: string; alt: string };
@@ -29,6 +30,9 @@ const billede = (v: unknown) => (s(v).startsWith("lager/") ? `${nu?.b ?? ""}/sto
 /** Bannere fylder hele skærmen og bruger den store udgave, når billedet er mindst 1.600 px bredt */
 const stort = (v: unknown) => (Number(s(v).match(/_m_(\d+)\./)?.[1]) >= 1600 ? billede(s(v).replace("_m_", "_z_")) : billede(v));
 const liste = (t: string) => nu?.l?.[t] ?? [];
+
+/** Højtidstemaet, der er valgt i admin, og hvilke af dets effekter der er slået til eller fra */
+export const hoejtid = () => ({ valg: nu?.hoejtid ?? "fra", e: nu?.hoejtid_e ?? null });
 
 export const topbesked = (en: boolean) => { const r = nu?.besked; return r ? { id: s(r.id), tekst: sprog(r, "tekst", en), dansk: en && !s(r.tekst_en) } : null; };
 export const medarbejdere = (en: boolean): Medarbejder[] => liste("medarbejder").map((r) => ({ id: r.id, navn: s(r.navn), foto: billede(r.billede), rolle: sprog(r, "rolle", en), tekst: sprog(r, "tekst", en) }));

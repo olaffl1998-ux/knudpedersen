@@ -424,5 +424,12 @@ fieldset.a-kort > legend + * { clear: both; }
 .a-effekt:has(:focus-visible) { outline: 2px solid var(--a-guld); outline-offset: 2px; }
 .a-effekt input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
 .a-effekt b { font-weight: 500; }
-.a-effektvis { position: relative; display: grid; place-items: center; height: 240px; margin: 0 0 20px; overflow: hidden; background: var(--cream); border: 1px solid var(--line); font-family: var(--font-display); font-size: 28px; color: var(--grey); }
-.a-effektvis canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.a-temaer { display: grid; gap: 20px 32px; }
+@media (min-width: 900px) { .a-temaer { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.a-tema { border: 0; margin: 0; padding: 0; min-width: 0; }
+.a-tema legend { padding: 0; margin-bottom: 4px; font-weight: 500; }
+.a-tema .a-tjek { align-items: flex-start; padding-block: 8px; }
+.a-tema .a-tjek:has(:disabled) { color: var(--grey); }
+.a-proevevalg { margin: 0 0 12px; }
+.a-proeve { overflow: hidden; margin: 0 0 12px; background: var(--sand); outline: 1px solid var(--line); }
+.a-proeve iframe { display: block; border: 0; background: var(--cream); transform-origin: 0 0; }

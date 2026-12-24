@@ -132,7 +132,7 @@ function RootComponent() {
         <ConsentScripts />
         <Reveal />
         <ScrollFX />
-        <Hoejtid valg={data?.indhold?.hoejtid} />
+        <Hoejtid valg={data?.indhold?.hoejtid} til={data?.indhold?.hoejtid_e} />
       </ConsentProvider>
       <JsonLd data={storeJsonLd()} />
     </QueryClientProvider>

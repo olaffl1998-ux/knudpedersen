@@ -10,10 +10,16 @@ import NewsList from "@/components/NewsList";
 import { ServicePrices, StaffCards } from "@/components/StoreContent";
 import TopBesked from "@/components/TopBesked";
 import { historie, kampagner, saetIndhold } from "@/data/indhold";
+import { MobileBar } from "@/components/Shell";
+import Hoejtid from "@/hoejtid/Hoejtid";
+import { business } from "@/lib/site";
+import Forside from "@/views/page";
+import ForsideEn from "@/views/en/page";
 
 const efterDato = (a, b) => String(b.dato ?? "").localeCompare(String(a.dato ?? ""));
 /** Forhåndsvisning af indhold og åbningstider med hjemmesidens egne dele. d kommer fra formularen, nu er det, siden viser i dag */
 export default function VisIndhold({ d, nu, en }) {
+  if (d.hoejtid) return <VisForside d={d} nu={nu} en={en} />;
   const l = { ...nu?.l };
   if (d.liste && d.type !== "besked") l[d.type] = d.type === "nyhed" ? [...d.liste].sort(efterDato) : d.type === "historie" ? [...d.liste].sort((a, b) => String(a.aar ?? "").localeCompare(String(b.aar ?? ""))) : d.liste;
   saetIndhold({ ...nu, v: `vis-${JSON.stringify(d).length}-${en}-${d.denne?.id}`, b: d.lager || nu?.b || "", startet: true, l, ...(d.tider ? { tider: d.tider } : {}), ...(d.type === "besked" ? { besked: d.denne } : {}) });
@@ -33,3 +39,17 @@ export default function VisIndhold({ d, nu, en }) {
 }
 /** Den kampagne, der rettes, vises først */
 const foerst = (slides, d) => { const i = d.liste.findIndex((x) => x.id === d.denne.id); return [...slides.slice(i), ...slides.slice(0, i)]; };
+
+/** Hele forsiden med et højtidstema og de effekter, der er valgt i admin */
+function VisForside({ d, nu, en }) {
+  saetIndhold({ ...nu, v: `vis-${JSON.stringify(d)}-${en}`, hoejtid: d.hoejtid, hoejtid_e: d.effekter });
+  return (
+    <ConsentProvider>
+      {en ? <HeaderEn /> : <Header />}
+      <main>{en ? <ForsideEn /> : <Forside />}</main>
+      {en ? <FooterEn /> : <Footer />}
+      <MobileBar phone={business.phone} tel={business.phoneE164} />
+      <Hoejtid valg={d.hoejtid} til={d.effekter} vis={{ sti: en ? "/en" : "/" }} />
+    </ConsentProvider>
+  );
+}

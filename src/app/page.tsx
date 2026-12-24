@@ -9,6 +9,7 @@ import { rolexAssets } from "@/data/rolexAssets";
 import CampaignHero, { type Campaign } from "@/components/CampaignHero";
 import FeatureWatch, { focusFrom } from "@/components/FeatureWatch";
 import HomeIntro from "@/components/HomeIntro";
+import Nytaar from "@/components/Nytaar";
 import HistoryTimeline from "@/components/HistoryTimeline";
 import Reviews from "@/components/Reviews";
 import Hours, { SpecialHours } from "@/components/Hours";
@@ -81,6 +82,9 @@ export default function Home() {
 
       {/* 2. Kompakt intro med ægte butiksfoto, H1 og knapper */}
       <HomeIntro />
+
+      {/* 2a. Nytårshilsen (kun når nytårstemaet er tændt i admin) */}
+      <Nytaar />
 
       {/* 3. Velkomst */}
       <section className="ed-intro ed-welcome">
