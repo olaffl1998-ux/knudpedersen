@@ -1,11 +1,13 @@
 import { GULD, T, blad, en, glimt, guldaeg, hjerte, rnd, stoev, strimmel } from "./figurer";
+import { PENSEL_R, lavFrost } from "./frost";
 import { lavGren } from "./grene";
+import { lavKant } from "./kant";
 import { graesBillede } from "./graes";
-import { SNE } from "./sne";
+import { SNE, snefnug, strimmelBillede } from "./sne";
 
 /**
  * Alt, der falder og funkler, tegnes i ét lærred, som sidder fast på skærmen. Det følger derfor ikke med, når der rulles.
- * Det, der hører til et sted på siden (grene og guldæg), har sit eget lille lærred i siden, som browseren selv flytter.
+ * Det, der hører til et sted på siden (is, snekanter, grene og guldæg), har sit eget lille lærred i siden, som browseren selv flytter.
  * Højst 60 billeder i sekundet. Går i stå, når fanen er skjult, og bruger færre figurer på langsomme enheder.
  * Lærredet fanger hverken mus, fingre, tastatur eller skærmlæsere: det lytter kun med.
  */
@@ -29,6 +31,7 @@ export function start(laerred, v) {
   let trin = svag ? 1 : 0, side = v.side, B = 0, vh = 0, antal = 0, raf = 0, sidst = 0, billede = 0, soeg = 0, tider = [], doed = false;
   let dele = [], korn = [], ild = [], stoevet = [], ring = null, naeste = .8, vind = rnd(0, 60), sidsteTryk = -1e9;
   const grenene = new Map(), siden = laerred.parentElement; let aegget = null, aeg = null, fundet = 0;
+  const kanter = new Map(); let frost = null;
   const F = {}; const fig = (n, f) => (F[n] ??= f());
 
   // ---- størrelse og plads
@@ -47,9 +50,17 @@ export function start(laerred, v) {
   };
   const andet = (alle) => { const d = rnd(.55, 1), f = rnd(...S.v) * d; return { f: en(figurer), d, v: f, x: rnd(-10, B + 10), y: alle ? rnd(0, vh) : f > 0 ? -20 : vh + 20, fase: rnd(0, T), takt: rnd(.4, 1.1), r: S.tip ? rnd(-S.tip, S.tip) : rnd(0, T), dr: rnd(-S.drej, S.drej) }; };
 
+  // ---- snekanter og is. Rolex, logoer og mærkernes kampagnebilleder er aldrig med
+  const findJul = () => {
+    const hjem = side === "forside", l = new Map(), tag = (n, valg) => { if (n && !n.closest(ROLEX)) l.set(n, valg); }, rude = document.querySelector("main .fx__media");
+    if (e.lag) { tag(document.querySelector(".site-header"), { hoejde: 6 }); if (hjem) { document.querySelectorAll("main .hp-jw__tile").forEach((n) => tag(n, { hoejde: 7 })); tag(rude, { hoejde: 7, inde: true }); } }
+    kanter.forEach((G, n) => { if (!l.has(n)) { G.slut(); kanter.delete(n); } }); l.forEach((valg, n) => { if (!kanter.has(n)) kanter.set(n, lavKant(n, { ...valg, rolig: v.rolig })); });
+    const is = hjem && e.frost ? rude : null; if (is !== (frost?.vaert ?? null)) { frost?.slut(); frost = is ? lavFrost(is, { tekst: v.en ? "Wipe the frost off the glass" : "Tør frosten af glasset", knap: v.en ? "Remove the frost" : "Fjern frosten", rolig: v.rolig }) : null; }
+    if (e.lys) { const lo = document.querySelector(".site-header .logo"), im = lo?.querySelector(".logo__img"); if (im && !lo.style.getPropertyValue("--ht-x")) lo.style.setProperty("--ht-x", `${im.offsetLeft + im.offsetWidth / 2}px`); }
+  };
   // ---- grene og æg. Rolex er aldrig med
   const find = () => {
-    if (v.type !== "paaske") return;
+    if (jul) { findJul(); return; } if (v.type !== "paaske") return;
     const g = new Map(); if (e.grene && side === "forside") for (const [s, h] of HJORNER) { const n = document.querySelector(`main ${s}`), k = s + h; if (n && !n.closest(ROLEX)) g.set(k, grenene.get(k)?.el === n ? grenene.get(k) : lavGren(n, h, Math.min(230, B * .3), siden)); }
     grenene.forEach((G, k) => { if (g.get(k) !== G) G.slut(); }); grenene.clear(); g.forEach((G, k) => { grenene.set(k, G); G.plads(); G.maal(vh, v.rolig); });
     aegget = e.aeg && AEG_X[side] ? document.querySelector(".site-footer") : null;
@@ -61,15 +72,22 @@ export function start(laerred, v) {
 
   // ---- mus og fingre. Kun lyttere, der aldrig stopper klik eller rulning
   let px = null, py = 0, pt = 0;
-  const flyt = (ax, ay) => {
+  const flyt = (ax, ay, touch) => {
     const nu = performance.now(); if (px === null || nu - pt > 250) { px = ax; py = ay; pt = nu; return; }
-    const dx = ax - px, l = Math.hypot(dx, ay - py);
+    const dx = ax - px, dy = ay - py, l = Math.hypot(dx, dy), fart = l / Math.max(1, nu - pt);
+    if (jul && !v.rolig && l) {
+      if (frost?.synlig && frost.toer(px, py, ax, ay) && l > 2 && !touch && korn.length < 60) for (const s of [-1, 1]) korn.push({ f: fig("glimt", () => glimt(6)), x: ax + (-dy / l) * PENSEL_R * s + rnd(-6, 6), y: ay + (dx / l) * PENSEL_R * s + rnd(-6, 6), vx: 0, vy: 6, g: 0, t: 0, l: rnd(.35, .7), blink: true });
+      // På touch fejes kun ved langsom bevægelse, så almindelig rulning lader sneen ligge
+      if (e.fej && e.lag && (!touch || fart < .45)) kanter.forEach((G) => { if (G.synlig) G.fej(px, py, ax, ay, touch ? 16 : 11).forEach(([a, b], i) => { if (i % 2 === 0 && korn.length < 110) korn.push({ f: en(fig("korn", () => [1, 1.4, 1.9, 2.4].map((k) => snefnug(k, 0)))), x: a, y: b, vx: Math.sign(dx || rnd(-1, 1)) * rnd(20, 40 + Math.min(110, fart * 90)), vy: rnd(-46, -8), g: 210, t: 0, l: rnd(.9, 1.7) }); }); });
+    }
     if (v.type === "nytaar" && e.guldstoev && side === "forside" && !v.rolig && l > 3 && stoevet.length < 10) stoevet.push({ f: en(fig("stoev", () => ["#d6b46a", "#b8955e", "#e8d3a0"].map((f) => stoev(3.4, f)))), x: ax + rnd(-5, 5), y: ay + rnd(-3, 8), vx: dx * .4, t: 0 });
     if (!v.rolig) for (const G of grenene.values()) if (G.synlig) G.roer(ax, ay, dx);
     if (aegget) { const [a, b] = aegSted(); document.documentElement.classList.toggle("ht-peg", Math.hypot(ax - a, ay - b) < 20); }
     px = ax; py = ay; pt = nu;
   };
-  const mus = (ev) => { if (ev.pointerType !== "touch") flyt(ev.clientX, ev.clientY); };
+  const mus = (ev) => { if (ev.pointerType !== "touch") flyt(ev.clientX, ev.clientY, false); };
+  const finger = (ev) => { const t = ev.touches[0]; if (t) flyt(t.clientX, t.clientY, true); };
+  const ned = () => { px = null; };
   const klik = (ev) => {
     const m = ev.target.closest?.(".nytaar__tryk");
     if (m && e.fyrvaerkeri && !v.rolig && performance.now() - sidsteTryk > 5000) { sidsteTryk = performance.now(); const r = m.getBoundingClientRect(), a = r.left + r.width / 2, b = r.top; [-.26, 0, .26].forEach((k, i) => raket(a + r.width * k, b, b - rnd(90, 150) - (i === 1 ? 50 : 0), i * .22)); }
@@ -135,15 +153,21 @@ export function start(laerred, v) {
     // Kan enheden ikke følge med, sættes mængden et trin ned
     if (gik > 0 && gik < 400) tider.push(gik); if (tider.length >= 60) { const snit = tider.reduce((a, b) => a + b) / tider.length; tider = []; if (snit > 24 && trin < 3) { trin++; fyld(); laerred.dataset.trin = trin; } }
   };
+  // Varmt lys bag skjoldet ved meget langsom rulning: 10-220 punkter det seneste sekund. Her sættes kun en klasse, resten er CSS
+  let stier = [], slukker = 0; const lys = (til) => document.documentElement.classList.toggle("ht-lys", til);
+  const rul = () => { const nu = performance.now(); stier.push([nu, window.scrollY]); while (nu - stier[0][0] > 1000) stier.shift(); let vej = 0; for (let i = 1; i < stier.length; i++) vej += Math.abs(stier[i][1] - stier[i - 1][1]); lys(vej > 10 && vej < 220 && stier.length > 3); clearTimeout(slukker); slukker = setTimeout(() => lys(false), 900); };
   // Mindre bevægelse: ét stille billede, der kun tegnes igen, når siden ændrer sig
   let venter = 0; const stille = () => { cancelAnimationFrame(venter); venter = requestAnimationFrame(() => { maal(); find(); if (B) tegn(0); }); };
   const synlig = () => { cancelAnimationFrame(raf); sidst = 0; tider = []; if (!document.hidden && !doed) raf = requestAnimationFrame(loekke); };
-  const P = { passive: true }, lyt = [[window, "pointermove", mus, P], [document, "click", klik]]; lyt.forEach(([a, b, c, d]) => a.addEventListener(b, c, d));
+  const P = { passive: true }, lyt = [[window, "pointermove", mus, P], ...(jul ? [[window, "touchmove", finger, P], [window, "touchstart", ned, P]] : []), ...(jul && e.lys && !v.rolig ? [[window, "scroll", rul, P]] : []), [document, "click", klik]]; lyt.forEach(([a, b, c, d]) => a.addEventListener(b, c, d));
+  // Sneen på "Book tid", bundbjælken på mobil og sidefoden er billeder af den samme sne (styles/hoejtid.css). De laves i browserens pauser
+  const rod = document.documentElement.style, senere = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+  if (jul && e.lag) [["knap", 150, 13], ["bar", 420, 13, { ender: false, fyld: .8 }], ["fod", 900, 22, { ender: false }]].forEach(([n, ...a]) => senere(() => { if (!doed) rod.setProperty(`--ht-${n}`, strimmelBillede(...a)); }));
   if (v.type === "paaske") document.documentElement.style.setProperty("--ht-graes", graesBillede());
   laerred.dataset.trin = trin; const o = new ResizeObserver(() => { soeg = 0; if (v.rolig) stille(); }); o.observe(document.body);
   if (v.rolig) { window.addEventListener("resize", stille, P); stille(); document.fonts?.ready.then(stille); } else { document.addEventListener("visibilitychange", synlig); synlig(); }
   return {
     side(s) { side = s; soeg = 0; if (v.rolig) stille(); }, midnat,
-    slut() { doed = true; cancelAnimationFrame(raf); cancelAnimationFrame(venter); o.disconnect(); lyt.forEach(([a, b, c]) => a.removeEventListener(b, c)); window.removeEventListener("resize", stille); document.removeEventListener("visibilitychange", synlig); document.documentElement.classList.remove("ht-peg"); grenene.forEach((G) => G.slut()); aeg?.remove(); },
+    slut() { doed = true; cancelAnimationFrame(raf); cancelAnimationFrame(venter); o.disconnect(); lyt.forEach(([a, b, c]) => a.removeEventListener(b, c)); window.removeEventListener("resize", stille); document.removeEventListener("visibilitychange", synlig); document.documentElement.classList.remove("ht-peg"); grenene.forEach((G) => G.slut()); kanter.forEach((G) => G.slut()); frost?.slut(); clearTimeout(slukker); lys(false); for (const n of ["knap", "bar", "fod"]) rod.removeProperty(`--ht-${n}`); aeg?.remove(); },
   };
 }

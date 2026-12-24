@@ -25,6 +25,10 @@ const VALG = [
   ["paaske", "Påske", "Kronblade, der daler, og græs med påskeæg på sidefoden."],
 ];
 const TEKST = {
+  lag: "Et tyndt lag bygges op på kort, header, knapper og sidefod.",
+  fej: "Sneen fejes af med musen eller fingeren og vokser igen.",
+  frost: "Rim på billedet i I fokus, som kan tørres væk. Forsvinder selv efter 6 sekunder.",
+  lys: "En svag glød bag skjoldet, når der rulles meget langsomt.",
   guldstoev: "Et svagt drys efter musen på forsiden. Ikke på mobil.",
   fyrvaerkeri: "I baggrunden og ved tryk på nytårshilsenen.",
   nedtaelling: "Tæller ned til midnat, hvor guldet spreder sig fra skjoldet.",
@@ -61,8 +65,8 @@ function Hoejtid() {
             {Object.entries(TIL_TEMA).filter(([, l]) => l.length).map(([t, l]) => (
               <fieldset key={t} className="a-tema">
                 <legend>{navn(t)}</legend>
-                {l.map((k) => { return (
-                  <label key={k} className="a-tjek"><input type="checkbox" name={k} checked={e[k]} onChange={(ev) => { setE({ ...e, [k]: ev.target.checked }); setTema(t); }} /><span>{EFFEKTNAVN[k]}<small>{TEKST[k]}</small></span></label>
+                {l.map((k) => { const laast = k === "fej" && !e.lag; return (
+                  <label key={k} className="a-tjek"><input type="checkbox" name={k} checked={e[k] && !laast} disabled={laast} onChange={(ev) => { setE({ ...e, [k]: ev.target.checked }); setTema(t); }} /><span>{EFFEKTNAVN[k]}<small>{TEKST[k]}</small></span></label>
                 ); })}
               </fieldset>
             ))}
@@ -77,7 +81,7 @@ function Hoejtid() {
         <ul className="a-punkter">
           <li>Et tema som Jul bliver ved, indtil du vælger noget andet, også efter højtiden.</li>
           <li>Der er aldrig effekter på Rolex-siderne, på Rolex-billeder, i booking eller i admin.</li>
-          <li>Besøgende kan slå effekterne fra på knappen nederst til venstre. Har de slået bevægelse fra på deres enhed, falder der intet.</li>
+          <li>Besøgende kan slå effekterne fra på knappen nederst til venstre. Har de slået bevægelse fra på deres enhed, ser de en stille udgave.</li>
         </ul>
       </section>
     </>
@@ -108,7 +112,7 @@ function Proeve({ tema, setTema, e }) {
       <div ref={boks} className="a-proeve" style={{ height: hoej * skala }}>
         {klar === noegle && <iframe ref={ramme} key={noegle} title="Forsiden med effekterne" src={`/admin/vis${en ? "?en=1" : ""}`} style={{ width: w, height: hoej, transform: `scale(${skala})`, marginLeft: Math.max(0, (b - w * skala) / 2) }} />}
       </div>
-      <p className="a-graa">Du kan rulle i forhåndsvisningen. Intet gemmes, før du trykker Gem.</p>
+      <p className="a-graa">Du kan rulle, feje og tørre i forhåndsvisningen. Intet gemmes, før du trykker Gem.</p>
     </section>
   );
 }

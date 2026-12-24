@@ -20,8 +20,8 @@ export default function Hoejtid({ valg, til, vis: proeve }) {
     const t = effekt(valg), m = window.matchMedia("(prefers-reduced-motion: reduce)"), f = () => setRolig(m.matches);
     setType(t); setStop(!proeve && laes(HUSK) === t); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f);
   }, [valg, !proeve]);
-  // Ved mindre bevægelse falder intet. Kun påskens grene, græs og æg bliver, og de står stille
-  const vis = type && !UDEN.test(sti) && (!rolig || type === "paaske") ? type : null, til1 = vis && !stop && rolig !== null, side = SIDE[sti] ?? null, en = /^\/en(\/|$)/.test(sti), e = effekter(til), noegle = JSON.stringify(e);
+  // Ved mindre bevægelse falder intet. Kun det, der kan stå stille, bliver: snekanter og is til jul, grene, græs og æg til påske
+  const vis = type && !UDEN.test(sti) && (!rolig || type === "paaske" || type === "jul") ? type : null, til1 = vis && !stop && rolig !== null, side = SIDE[sti] ?? null, en = /^\/en(\/|$)/.test(sti), e = effekter(til), noegle = JSON.stringify(e);
   useEffect(() => { const h = document.documentElement; if (vis && !stop) h.dataset.hoejtid = vis; return () => { delete h.dataset.hoejtid; }; }, [vis, stop]);
   const paaAeg = (hvor) => {
     const l = new Set((laes(AEG) || "").split(",").filter(Boolean)); l.add(hvor); gem(AEG, [...l].join()); const n = l.size;

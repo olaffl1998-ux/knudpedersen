@@ -2,6 +2,27 @@
 .ht-laerred { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; }
 .ht-gren, .ht-aeg { position: absolute; z-index: 30; pointer-events: none; }
 .ht-peg, .ht-peg body { cursor: pointer; }
+/* Snekanter: vokser op på 20 sekunder uden at koste noget, når der rulles */
+html[data-hoejtid="jul"] .hp-jw__tile { position: relative; }
+.ht-kant { position: absolute; left: 0; width: 100%; z-index: 3; pointer-events: none; transform-origin: 50% calc(100% - 4px); transform: scaleY(0); opacity: 0; }
+.ht-kant.er-i-gang { animation: ht-gro 20s cubic-bezier(.3, .2, .5, 1) .4s forwards; }
+.ht-kant--stille { transform: none; opacity: 1; animation: none !important; }
+@keyframes ht-gro { 0% { transform: scaleY(0); opacity: 0; } 12% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+/* Is på "I fokus" */
+.ht-is { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .6s ease-out; }
+.ht-is.er-klar { opacity: 1; }
+.ht-is.er-vaek { opacity: 0; transition: opacity 1.1s ease-in; }
+.ht-is__rude { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ht-is__tekst { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 7px 16px; border-radius: 16px; background: rgba(247, 250, 253, .86); color: var(--ink); font: 500 13px/18px var(--font-body); white-space: nowrap; transition: opacity .35s; }
+.ht-is.er-roert .ht-is__tekst { opacity: 0; }
+.ht-is__glimt { position: absolute; margin: -10px; opacity: 0; animation: ht-glimt 2.4s ease-in-out infinite; }
+@keyframes ht-glimt { 0%, 55%, 100% { opacity: 0; transform: scale(.2); } 75% { opacity: 1; transform: none; } }
+.ht-frost { position: absolute; z-index: 4; left: 50%; bottom: 24px; transform: translateX(-50%); min-height: 44px; padding: 0 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--white); color: var(--ink); font: 500 14px var(--font-body); white-space: nowrap; cursor: pointer; }
+/* Stearinlys bag skjoldet ved meget langsom rulning */
+html[data-hoejtid="jul"] .site-header .logo { position: relative; isolation: isolate; }
+html[data-hoejtid="jul"] .site-header .logo::before { content: ""; position: absolute; z-index: -1; left: var(--ht-x, 14px); top: 50%; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 190, 92, .78), rgba(255, 176, 74, .34) 45%, transparent); opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+html[data-hoejtid="jul"].ht-lys .site-header .logo::before { opacity: 1; animation: ht-flamme 1.7s ease-in-out infinite alternate; }
+@keyframes ht-flamme { 0% { transform: none; } 30% { transform: scale(1.05); } 55% { transform: scale(.97); } 80% { transform: scale(1.03); } 100% { transform: scale(.99); } }
 .ht-hilsen { position: fixed; z-index: 47; left: 50%; bottom: 96px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 14px 24px; background: var(--white); border: 1px solid #b8955e; color: var(--ink); font-family: var(--font-display); font-size: 22px; line-height: 1.25; text-align: center; }
 @media (max-width: 767px) { .ht-hilsen { bottom: 150px; font-size: 20px; } }
 /* Rolex: billeder og felter ligger over effekten, så intet falder hen over dem */
@@ -15,7 +36,13 @@ body:has(.cookie) .ht-knap { display: none; }
   body:has(.mbar) .ht-knap { bottom: calc(76px + env(safe-area-inset-bottom)); }
   body:has(.testnote):has(.mbar) .ht-knap { bottom: calc(144px + env(safe-area-inset-bottom)); }
 }
-@media print { .ht-laerred, .ht-gren, .ht-aeg, .ht-hilsen, .ht-knap { display: none; } }
+@media print { .ht-laerred, .ht-gren, .ht-aeg, .ht-kant, .ht-is, .ht-frost, .ht-hilsen, .ht-knap { display: none; } }
+/* Jul: et lag sne oven på "Book tid", på bundbjælken på mobil og på sidefodens kant. Billederne laves i hoejtid/sne.js */
+html[data-hoejtid="jul"] .site-header .btn--sm { overflow: visible; }
+html[data-hoejtid="jul"] .site-header .btn--sm::after, html[data-hoejtid="jul"] .mbar::before, html[data-hoejtid="jul"] .site-footer::before { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; background: 50% 100% repeat-x; transform: none !important; }
+html[data-hoejtid="jul"] .site-header .btn--sm::after { inset: -11px 0 auto; z-index: 1; height: 13px; background-image: var(--ht-knap, none); background-size: 100% 100%; background-repeat: no-repeat; }
+html[data-hoejtid="jul"] .mbar::before { top: -11px; height: 13px; background-image: var(--ht-bar, none); background-size: 420px 13px; }
+html[data-hoejtid="jul"] .site-footer::before { top: -19px; height: 22px; background-image: var(--ht-fod, none); background-size: 900px 22px; }
 html[data-hoejtid="paaske"] .site-footer::before { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
 /* Påske: græs, bellis og æg på sidefodens kant. Billedet laves i hoejtid/graes.js */
 html[data-hoejtid="paaske"] .site-footer::before { top: -39px; height: 40px; background: var(--ht-graes, none) 50% 100% / 760px 40px repeat-x; }
