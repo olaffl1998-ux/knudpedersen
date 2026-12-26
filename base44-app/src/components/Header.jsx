@@ -4,9 +4,6 @@ import { usePathname } from "@/lib/next/navigation";
 import { enPathOf } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { mainNav, business, ROLEX_CLOCK_KEY, rolexClockSrc } from "@/lib/site";
-import { watchCategories, jewelleryCategories } from "@/data/categories";
-import { jewelleryBrandList } from "@/data/jewellery";
-import { nonRolexBrands } from "@/data/catalog";
 import { PENS_DA, pensLive } from "@/data/pens";
 import { rolexAssets } from "@/data/rolexAssets";
 import { harNyheder } from "@/data/indhold";
@@ -15,7 +12,7 @@ import { SearchIcon, HeartIcon } from "./Icons";
 import { WishlistCount } from "./Wishlist";
 import { CompareLink } from "./Compare";
 import Logo from "@/components/Logo";
-const otherBrands = nonRolexBrands.filter((b) => b.slug !== "tudor");
+import MegaMenu, { Fliser, SMYKKE_FLISER, SMYKKE_MAERKER, URE, URMAERKER } from "./MegaMenu";
 /** Rolex-uret leveres af Rolex (iframe med API-nøgle) og linker til Udforsk Rolex. Indtil nøglen er sat vises en pladsholder. */
 function RolexClock() {
     return ROLEX_CLOCK_KEY ? (<Link href="/rolex/discover" aria-label="Rolex hos Knud Pedersen" style={{ position: "relative", display: "block" }}>
@@ -24,94 +21,6 @@ function RolexClock() {
       {/* [Rolex-ur fra Rolex vises her, når API-nøglen er leveret] */}
             <img src={rolexAssets.plaque} alt="Officiel Rolex-forhandler" width={120} height={60}/>
     </Link>);
-}
-/** Smykke-menuen: faste links i den rækkefølge, Knud Pedersen ønsker */
-const SMYKKE_RINGE = [
-    { href: "/vielsesringe", label: "Vielsesringe" },
-    { href: "/vielsesringe", label: "Forlovelsesringe" },
-    { href: "/smykker/ringe", label: "Ringe med sten" },
-];
-const SMYKKE_SERVICE = [
-    { href: "/service", label: "Smykkeservice" },
-    { href: "/service", label: "Omtrækning af perlekæder" },
-];
-const SMYKKE_BRANDS = ["georg-jensen", "chopard", "gucci", "marselis"].map((s) => jewelleryBrandList.find((b) => b.slug === s)).filter(Boolean);
-const BRIDAL_IMG = "/billeder/shop/R-ASO4-S-GG-Aisling-Ring-Oval-Center-Round-Sides-GG-standing-1200.webp";
-/** Fremhævet kort med vielsesringe (bruges i mega-menuen og nederst i mobilmenuen) */
-function BridalCard() {
-    return (<div className="bridal-card">
-      <Link href="/vielsesringe" className="bridal-card__media" tabIndex={-1} aria-hidden="true">
-                <img src={BRIDAL_IMG} alt="" loading="eager"/>
-      </Link>
-      <div className="bridal-card__text">
-        <strong>Vielsesringe</strong>
-        <p>Find jeres ringe sammen med os i butikken på Skt. Clemens Torv.</p>
-        <Link className="btn" href="/book-tid?formaal=vielsesringe">Book tid til vielsesringe</Link>
-      </div>
-    </div>);
-}
-/** Penne og tilbehør ligger under Montblanc i menuen (vises kun, når der er varer) */
-const PensLink = () => (pensLive() ? <Link className="nav-sub" href={PENS_DA}>Penne og tilbehør</Link> : null);
-const col = (title, links, cls) => (<div className={cls}><h2>{title}</h2><ul>{links.map((l) => <li key={l.href + l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul></div>);
-function Mega({ id, onClose }) {
-    const popular = ["tudor", "omega", "breitling", "grand-seiko", "tag-heuer", "longines"].map((s) => nonRolexBrands.find((x) => x.slug === s)).filter(Boolean).map((b) => ({ href: `/maerker/${b.slug}`, label: b.name }));
-    let body = null;
-    if (id === "ure")
-        body = (<>
-      {col("Kategorier", [{ href: "/ure", label: "Alle ure" }, ...watchCategories.slice(0, 4).map((c) => ({ href: `/ure/${c.slug}`, label: c.label }))])}
-      {col("Populære mærker", [...popular, { href: "/maerker", label: "Alle mærker" }])}
-      {col("Rolex", [{ href: "/rolex/discover", label: "Udforsk Rolex" }, { href: "/rolex/watches", label: "Rolex-ure" }, { href: "/rolex/new-watches", label: "Nye Rolex-ure" }])}
-    </>);
-    else if (id === "smykker")
-        return (<div className="mega mega--smykker" id={`mega-${id}`} onKeyDown={(e) => e.key === "Escape" && onClose()}>
-      <div className="container mega__in">
-        <div className="mega__cols">
-          <div>
-            <h2>Smykker</h2>
-            <ul>
-              {jewelleryCategories.map((c) => <li key={c.slug}><Link href={`/smykker/${c.slug}`}>{c.label}</Link></li>)}
-              <li className="mega__all"><Link href="/smykker">Se alle smykker <span aria-hidden="true">→</span></Link></li>
-            </ul>
-          </div>
-          <div>
-            <h2>Ringe</h2>
-            <ul>{SMYKKE_RINGE.map((l) => <li key={l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul>
-            <h2 className="mega__sub">Service</h2>
-            <ul>{SMYKKE_SERVICE.map((l) => <li key={l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul>
-          </div>
-          <div>
-            <h2>Udvalgte mærker</h2>
-            <ul className="mega__brandlist">
-              {SMYKKE_BRANDS.map((b) => <li key={b.slug}><Link href={`/smykker/${b.slug}`}>{b.name}</Link></li>)}
-              <li className="mega__all"><Link href="/maerker">Alle mærker <span aria-hidden="true">→</span></Link></li>
-            </ul>
-          </div>
-        </div>
-        <BridalCard />
-      </div>
-    </div>);
-    else if (id === "maerker")
-        body = (<>
-      <div className="mega__top"><h2>Officiel forhandler</h2><ul><li><Link href="/rolex/discover">Rolex</Link></li><li><Link href="/maerker/tudor">Tudor</Link></li></ul></div>
-      <div className="mega__brands"><h2>Alle mærker</h2><ul>{otherBrands.map((b) => <li key={b.slug}><Link href={`/maerker/${b.slug}`}>{b.name}</Link>{b.slug === "montblanc" && <PensLink />}</li>)}<li><Link href="/maerker">Se alle mærker</Link></li></ul></div>
-    </>);
-    else if (id === "service")
-        body = (<>
-      {col("Service", [{ href: "/service", label: "Service og reparation" }, { href: "/service#proces", label: "Sådan foregår det" }, { href: "/book-tid?formaal=service", label: "Book tid til service" }])}
-      {col("Rolex", [{ href: "/rolex/servicing", label: "Rolex-serviceeftersyn" }, { href: "/rolex/knud-pedersen", label: "Rolex hos Knud Pedersen" }])}
-      {col("Smykker", [{ href: "/service", label: "Smykkeservice" }, { href: "/service", label: "Omtrækning af perlekæder" }])}
-      {col("Kontakt", [{ href: "/kontakt", label: "Kontakt os" }, { href: `tel:${business.phoneE164}`, label: `Ring ${business.phone}` }])}
-    </>);
-    else if (id === "om-os")
-        body = (<>
-      {col("Om Knud Pedersen", [{ href: "/om-os", label: "Vores historie" }, { href: "/om-os#vaerksted", label: "Værkstedet" }, { href: "/om-os#job", label: "Job hos os" }, ...(harNyheder() ? [{ href: "/nyheder", label: "Nyheder" }] : [])])}
-      {col("Besøg os", [{ href: "/kontakt", label: "Kontakt og åbningstider" }, { href: "/book-tid", label: "Book et møde" }])}
-      {col("Rolex", [{ href: "/rolex/knud-pedersen", label: "Rolex hos Knud Pedersen" }])}
-      {col("Mere", [{ href: "/oenskeliste", label: "Ønskeliste" }, { href: "/sammenlign", label: "Sammenlign ure" }, { href: "/handelsbetingelser", label: "Handelsbetingelser" }])}
-    </>);
-    return (<div className="mega" id={`mega-${id}`} onKeyDown={(e) => e.key === "Escape" && onClose()}>
-      <div className="container mega__in">{body}</div>
-    </div>);
 }
 export default function Header() {
     const path = usePathname() || "/";
@@ -187,7 +96,7 @@ export default function Header() {
                 <Link className="nav__link" href={n.href} aria-current={active(n.href) || (n.key === "rolex" && path.startsWith("/rolex")) ? "page" : undefined} onMouseEnter={() => setMega(null)} onFocus={() => setMega(null)}>{n.label}</Link>
               </div>) : (<div key={n.key} className={`nav__item${mega === n.mega ? " is-open" : ""}`} onMouseEnter={() => openMega(n.mega)} onMouseLeave={closeSoon}>
                 <Link className="nav__link" href={n.href} aria-haspopup="true" aria-expanded={mega === n.mega} aria-controls={`mega-${n.mega}`} aria-current={active(n.href) ? "page" : undefined} onFocus={() => openMega(n.mega)}>{n.label}</Link>
-                {mega === n.mega && <Mega id={n.mega} onClose={() => { setMega(null); document.querySelector(`[aria-controls="mega-${n.mega}"]`)?.focus(); }}/>}
+                {mega === n.mega && <MegaMenu id={n.mega} onValg={() => setMega(null)} onClose={() => { setMega(null); document.querySelector(`[aria-controls="mega-${n.mega}"]`)?.focus(); }}/>}
               </div>))}
           </nav>
           <Link className="logo" href="/" aria-label="Knud Pedersen, til forsiden"><Logo tagline/></Link>
@@ -201,7 +110,8 @@ export default function Header() {
           </div>
         </div>
       </header>
-      {menu && (<div className="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
+      {menu && (<div className="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={(e) => e.key === "Escape" && setMenu(false)} onClick={(e) => { if (e.target.closest("a"))
+            setMenu(false); }}>
           <div className="mobile-menu__top">
             <Link className="logo" href="/"><Logo /></Link>
             <button className="icon-btn" type="button" aria-label="Luk menu" onClick={() => setMenu(false)} autoFocus>✕</button>
@@ -209,15 +119,18 @@ export default function Header() {
           <nav aria-label="Mobilmenu">
             <Link className="mm-wish" href="/oenskeliste"><HeartIcon /> Ønskeliste <WishlistCount /></Link>
             <Link href="/rolex/discover">Rolex</Link>
-            <details><summary>Ure</summary><ul><li><Link href="/ure">Alle ure</Link></li>{watchCategories.map((c) => <li key={c.slug}><Link href={`/ure/${c.slug}`}>{c.label}</Link></li>)}<li><Link href="/brugte-ure">Brugte ure</Link></li></ul></details>
+            <details><summary>Ure</summary><ul>{URE.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul></details>
             <details className="mm-smykker"><summary>Smykker</summary>
-              <div className="mm-group"><h3>Smykker</h3><ul>{jewelleryCategories.map((c) => <li key={c.slug}><Link href={`/smykker/${c.slug}`}>{c.label}</Link></li>)}<li><Link href="/smykker"><b>Se alle smykker →</b></Link></li></ul></div>
-              <div className="mm-group"><h3>Ringe</h3><ul>{SMYKKE_RINGE.map((l) => <li key={l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul></div>
-              <div className="mm-group"><h3>Service</h3><ul>{SMYKKE_SERVICE.map((l) => <li key={l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul></div>
-              <div className="mm-group"><h3>Udvalgte mærker</h3><ul>{SMYKKE_BRANDS.map((b) => <li key={b.slug}><Link href={`/smykker/${b.slug}`}>{b.name}</Link></li>)}<li><Link href="/maerker"><b>Alle mærker →</b></Link></li></ul></div>
-              <BridalCard />
+              <Fliser fliser={SMYKKE_FLISER} cls="mega-fliser--mobil"/>
+              <h3>Mærker</h3><ul>{SMYKKE_MAERKER.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>
+              <Link className="mega__alle" href="/smykker">Se alle smykker <span aria-hidden="true">→</span></Link>
             </details>
-            <details><summary>Mærker</summary><ul><li><Link href="/rolex/discover">Rolex</Link></li><li><Link href="/maerker/tudor">Tudor</Link></li>{otherBrands.map((b) => <li key={b.slug}><Link href={`/maerker/${b.slug}`}>{b.name}</Link>{b.slug === "montblanc" && <PensLink />}</li>)}</ul></details>
+            <details><summary>Mærker</summary>
+              <h3>Officiel forhandler</h3><ul><li><Link href="/rolex/discover">Rolex</Link></li><li><Link href="/maerker/tudor">Tudor</Link></li></ul>
+              <h3>Ure</h3><ul>{URMAERKER.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>
+              <h3>Smykker</h3><ul>{SMYKKE_MAERKER.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>
+              {pensLive() && <><h3>Skriveredskaber</h3><Link href={PENS_DA}>Montblanc penne og tilbehør</Link></>}
+            </details>
             <Link href="/service">Service &amp; reparation</Link>
             <Link href="/om-os">Om os</Link>
             {harNyheder() && <Link href="/nyheder">Nyheder</Link>}

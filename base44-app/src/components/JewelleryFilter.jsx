@@ -67,7 +67,7 @@ export default function JewelleryFilter({ pieces, children }) {
             </div>
           </fieldset>))}
         <p className="jf__count" aria-live="polite">
-          {active ? T(`${list.length} ${list.length === 1 ? "smykke" : "smykker"}`, `${list.length} ${list.length === 1 ? "piece" : "pieces"}`) : ""}
+          <span>{T(`${list.length} ${list.length === 1 ? "smykke" : "smykker"}`, `${list.length} ${list.length === 1 ? "piece" : "pieces"}`)}</span>
           {active && <button type="button" className="linklike" onClick={() => setSel(empty)}>{T("Ryd filtre", "Clear filters")}</button>}
         </p>
       </div>

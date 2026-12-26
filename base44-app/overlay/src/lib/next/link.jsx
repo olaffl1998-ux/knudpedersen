@@ -8,6 +8,8 @@ import { forwardRef } from "react";
  * Et link med forespørgsel til den side, man allerede står på, laver en fuld indlæsning,
  * fordi siderne læser forespørgslen, når de åbnes.
  */
+// Uden "exact" ville fx "Alle ure" også stå som valgt på /ure/dameure
+const AKTIV = { exact: true, includeSearch: false, includeHash: true };
 const Link = forwardRef(function Link({ href, prefetch, scroll, replace, children, ...rest }, ref) {
   const h = typeof href === "string" ? href : String(href ?? "");
   const here = useRouterState({ select: (s) => s.location.pathname });
@@ -21,7 +23,7 @@ const Link = forwardRef(function Link({ href, prefetch, scroll, replace, childre
   }
   const search = query ? Object.fromEntries(new URLSearchParams(query)) : undefined;
   return (
-    <RouterLink ref={ref} to={to || "/"} search={search} hash={hash} replace={replace} resetScroll={scroll !== false} preload={prefetch === false ? false : "intent"} activeProps={{}} {...rest}>
+    <RouterLink ref={ref} to={to || "/"} search={search} hash={hash} replace={replace} resetScroll={scroll !== false} preload={prefetch === false ? false : "intent"} activeProps={{}} activeOptions={AKTIV} {...rest}>
       {children}
     </RouterLink>
   );
