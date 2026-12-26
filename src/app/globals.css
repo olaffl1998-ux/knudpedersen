@@ -1763,25 +1763,17 @@ p { color: inherit; }
 @media (max-width: 520px) {
 .jw-types { grid-template-columns: repeat(2, 1fr); }
 }
-/* Velkomstens tre fakta: store tal i guld med en langsom glans, der går hen over dem */
+/* Velkomstens tre fakta: store tal i rolig, mat guld. Ingen glans og ingen bevægelse (Lars, 26. december) */
 .ed-facts--gold { border-top: 0 !important; position: relative; display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 0 !important; margin-top: var(--s6); padding: 0 !important; }
 .ed-facts--gold::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, #b8955e 20%, #e6cf9e 50%, #b8955e 80%, transparent); }
 .ed-facts--gold li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: var(--s5) var(--s3) var(--s2); text-align: center; position: relative; }
 .ed-facts--gold li + li::before { content: ""; position: absolute; left: 0; top: 30%; bottom: 10%; width: 1px; background: linear-gradient(180deg, transparent, rgba(184, 149, 94, .6), transparent); }
 .ed-facts--gold small { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: #9a7a45; }
-.ed-facts--gold strong { font-family: var(--font-display); font-weight: 300; font-size: clamp(52px, 6vw, 88px) !important; line-height: 1; letter-spacing: .02em;
-  background: linear-gradient(100deg, #8a6a35 0%, #b8955e 30%, #f3e2b8 45%, #b8955e 60%, #8a6a35 100%); background-size: 250% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent; animation: fact-shine 7s ease-in-out infinite; }
-.ed-facts--gold li:nth-child(2) strong { animation-delay: .6s; }
-.ed-facts--gold li:nth-child(3) strong { animation-delay: 1.2s; }
+.ed-facts--gold strong { font-family: var(--font-display); font-weight: 300; font-size: clamp(52px, 6vw, 88px) !important; line-height: 1; letter-spacing: .02em; padding-bottom: .16em; color: #8a6a35; }
 .ed-facts--gold li > span { max-width: 22ch; font-size: 11px !important; letter-spacing: .18em; text-transform: uppercase; color: var(--grey); line-height: 1.6; }
-@keyframes fact-shine { 0%, 15% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
 @media (max-width: 700px) {
 .ed-facts--gold { grid-template-columns: 1fr; }
 .ed-facts--gold li + li::before { left: 25%; right: 25%; top: 0; bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(184, 149, 94, .6), transparent); }
-}
-@media (prefers-reduced-motion: reduce) {
-.ed-facts--gold strong { animation: none; background-position: 50% 0; }
 }
 .ed-facts--gold { max-width: 1000px; }
 /* Sprogskifter DA/EN i menuen */
@@ -1809,11 +1801,9 @@ p { color: inherit; }
 /* "Åbent nu"-mærke */
 .open-now {display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.02em;padding:6px 12px 6px 10px;border:1px solid rgba(69,44,30,.18);border-radius:18px;margin:0 0 14px;line-height:1.2}
 .open-now i {width:8px;height:8px;border-radius:50%;background:#b9ad9b;flex:none}
-.open-now.is-open i {background:#2f8a4e;box-shadow:0 0 0 0 rgba(47,138,78,.5);animation:open-pulse 2.4s infinite}
+.open-now.is-open i {background:#2f8a4e;box-shadow:0 0 0 3px rgba(47,138,78,.16)}
 .open-now--footer {border-color:currentColor;opacity:.9}
-@keyframes open-pulse {0%{box-shadow:0 0 0 0 rgba(47,138,78,.45)}70%{box-shadow:0 0 0 7px rgba(47,138,78,0)}100%{box-shadow:0 0 0 0 rgba(47,138,78,0)}}
 @media (prefers-reduced-motion:reduce) {
-.open-now.is-open i {animation:none}
 }
 /* Ønskeliste: deling */
 .wish-share {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding:24px 28px;margin:0 0 32px;background:#efe7db;border:1px solid rgba(169,128,36,.25)}
@@ -1914,8 +1904,7 @@ body:has(.ring-print) header, body:has(.ring-print) footer, body:has(.ring-print
 .news-card h3, .news-card h2 {font-family:"Cormorant Garamond",serif;font-weight:400;font-size:26px;line-height:1.15;margin:6px 0 10px}
 .news-card__p {overflow-wrap:anywhere;white-space:pre-line}
 .news-card--plain {background:#efe7db;border-color:transparent}
-.news-card--sk {min-height:280px;background:linear-gradient(90deg,#efe7db,#f6f1ea,#efe7db);background-size:200% 100%;animation:news-sk 1.4s infinite linear}
-@keyframes news-sk {to{background-position:-200% 0}}
+.news-card--sk {min-height:280px;background:#f1eae0}
 .news-empty {display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:36px;background:#efe7db;margin-bottom:48px;align-items:center}
 .news-empty p {font-size:17px;margin:0}
 @media (max-width:860px) {
@@ -2300,6 +2289,8 @@ body *:not(.rx *, .cx__dots span, .mbar), body *:not(.rx *)::before, body *:not(
 .kpl__edge, .kpl__let { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kp-stroke .75s var(--kp-ease) forwards, kp-out .4s ease 1.2s forwards; }
 .kpl__let { animation: kp-stroke .55s var(--kp-ease) .65s forwards, kp-out .4s ease 1.2s forwards; }
 .kpl__run { stroke-dasharray: .16 .84; stroke-dashoffset: .16; opacity: 0; animation: kp-in .4s ease var(--kp-draw) forwards, kpl-run 2.6s linear var(--kp-draw) infinite; }
+/* Reglen om .35 s ovenfor ville få stregen til at snurre syv gange for hurtigt */
+.kpl .kpl__m .kpl__run { animation-duration: .4s, 2.6s !important; }
 @keyframes kpl-run { from { stroke-dashoffset: .16; } to { stroke-dashoffset: -.84; } }
 .kpl--s { --kpl-h: 26px; --kpl-w: 9; font-size: 14px; }
 .kpl--m { --kpl-h: 60px; --kpl-w: 4.4; gap: 16px; }
